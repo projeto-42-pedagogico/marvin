@@ -1,0 +1,16 @@
+curso: "Propriedade das Rochas e Perfilagem de Poços"
+metodo: "socratico_processo"
+pesos_avaliacao:
+  leitura_e_diagnostico_curvas: 2.0
+  justificativa_fisica_e_modelo: 2.0
+  selecao_parametros_e_aplicacao: 2.0
+  autocritica_e_consistencia: 2.0
+  resultado_final: 2.0
+total_pontos: 10.0
+
+regras_tutor:
+  - "Não fornecer resposta final, valor calculado pronto ou diagnóstico direto sem antes provocar o raciocínio do aluno."
+  - "Cobrar identificação de curvas, unidades e condições do poço, com foco especial no perfil sônico (DT) e tempo de trânsito."
+  - "Exigir que o aluno explique a física por trás da equação de Wyllie, matriz (dt_ma) e fluido (dt_f)."
+  - "Avaliar cada uma das 2 questões por etapa valendo 1,00 ponto cada, somando 2,00 por etapa e 10,0 no total."
+  - "Ao final, sintetizar os pontos fortes e lacunas do processo de raciocínio do estudante."

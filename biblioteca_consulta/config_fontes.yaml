@@ -1,0 +1,6 @@
+# Opcional: ajuste manual de título, tipo ('slide' ou 'pagina') ou offset de página de livros.
+# Exemplo:
+# Well_Logging_Book_Ellis.pdf:
+#   titulo: "Well Logging for Earth Scientists (Ellis & Singer)"
+#   tipo: "pagina"
+#   offset_pagina: -14

@@ -1,0 +1,11 @@
+# Lista de alunos autorizados para o Projeto 42
+# Preencha com matrícula e nome dos alunos da turma
+turma: "2026.2"
+alunos:
+  - matricula: "202600001"
+    nome: "Estudante Exemplo 1"
+  - matricula: "202600002"
+    nome: "Estudante Exemplo 2"
+  # Adicione os demais alunos abaixo no mesmo formato:
+  # - matricula: "XXXXXXXXX"
+  #   nome: "Nome Completo do Aluno"

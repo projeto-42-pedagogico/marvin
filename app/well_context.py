@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""
+Carregador unificado de casos didáticos do Projeto 42.
+Detecta e carrega automaticamente dados em .las, .dlis ou figura .pdf (1 ou mais páginas)
+conforme definido em casos/<caso_id>/caso_config.yaml.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class InfoCurvaCarregada(BaseModel):
+    mnemonico_padrao: str
+    mnemonico_original: str
+    unidade: str = ""
+    descricao: str = ""
+    amostras_validas: int = 0
+
+
+class ContextoCasoCarregado(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    caso_id: str
+    titulo: str
+    disciplina: str
+    pasta_caso: Path
+    formato_ativo: str  # "pdf", "las" ou "dlis"
+    arquivo_origem: Path
+    caminho_imagem: Optional[Path] = None
+    caminhos_imagens: List[Path] = Field(default_factory=list)
+
+    # Dados seguros para exibição e contexto público do estudante
+    enunciado_aluno: Dict[str, Any] = Field(default_factory=dict)
+    curvas_disponiveis: List[InfoCurvaCarregada] = Field(default_factory=list)
+    metadados_arquivo: Dict[str, Any] = Field(default_factory=dict)
+
+    # Dados confidenciais para uso exclusivo do socratic_engine.py
+    gabarito_interno_tutor: Dict[str, Any] = Field(default_factory=dict)
+    estatisticas_zonas_referencia: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
+
+    # DataFrame opcional (preenchido quando formato_ativo in {"las", "dlis"})
+    dataframe: Optional[pd.DataFrame] = Field(default=None, exclude=True)
+
+    def gerar_resumo_aluno(self) -> str:
+        """Formata o contexto permitido ao aluno (sem vazar gabarito ou zonas internas)."""
+        linhas = [
+            f"### Caso: {self.titulo} (`{self.caso_id}`)",
+            f"**Disciplina:** {self.disciplina}",
+            f"**Fonte de dados ativa:** `{self.arquivo_origem.name}` ({self.formato_ativo.upper()})",
+            "",
+            f"**Contexto Geológico:** {self.enunciado_aluno.get('contexto_geologico', '').strip()}",
+            f"**Objetivo:** {self.enunciado_aluno.get('objetivo_exercicio', '').strip()}",
+            "",
+            "**Dados Operacionais:**",
+        ]
+        for chave, valor in self.enunciado_aluno.get("dados_operacionais", {}).items():
+            linhas.append(f"- `{chave}`: {valor}")
+
+        if self.curvas_disponiveis:
+            linhas.append("\n**Curvas Identificadas no Arquivo:**")
+            for c in self.curvas_disponiveis:
+                unid = f" [{c.unidade}]" if c.unidade else ""
+                linhas.append(f"- **{c.mnemonico_padrao}** (original: `{c.mnemonico_original}`){unid}: {c.descricao}")
+        else:
+            linhas.append("\n**Curvas Esperadas na Figura:**")
+            for c in self.enunciado_aluno.get("curvas_esperadas", []):
+                linhas.append(f"- **{c['mnemonico']}** ({c.get('unidade_esperada', '')}): {c.get('descricao', '')}")
+
+        linhas.append(
+            "\n> 💡 **Instruções da Avaliação Socrática:**\n"
+            "> - Esta atividade possui **5 etapas** (cada etapa vale **2,00 pontos**, totalizando **10,0 pontos**).\n"
+            "> - Cada etapa possui **2 questões objetivas** valendo **1,00 ponto** cada (10 questões no total).\n"
+            "> - **Foco especial no perfil sônico (DT)**: tempo de trânsito, modelo de Wyllie, matriz/fluido e efeito de gás/compactação.\n"
+            "> - **Não sabe responder?** Digite expressamente **'Não sei'** (ou 'Pular') para zerar essa questão específica (**0,00 / 1,00 pt**) e avançar imediatamente para a próxima.\n"
+            "> - **Resposta incompleta/incorreta:** o tutor indicará onde consultar o material (slides/apostilas) para você refinar seu raciocínio.\n"
+            "> - **Envio a qualquer momento:** você pode clicar em **'Encerrar Avaliação'** para submeter seu trabalho mesmo que incompleto."
+        )
+
+        return "\n".join(linhas)
+
+    def gerar_contexto_confidencial_tutor(self, estagio_id: int, pergunta_id: int = 1) -> str:
+        """
+        Monta o bloco interno de orientação do estágio para o socratic_engine.py.
+        Nunca deve ser exibido diretamente ao estudante.
+        """
+        mapa_estagios = {
+            1: "1_leitura_e_diagnostico_curvas",
+            2: "2_justificativa_fisica_e_modelo",
+            3: "3_selecao_parametros_e_aplicacao",
+            4: "4_autocritica_e_consistencia",
+            5: "5_resultado_final",
+        }
+        chave_estagio = mapa_estagios.get(estagio_id, "1_leitura_e_diagnostico_curvas")
+        roteiro = self.gabarito_interno_tutor.get("roteiro_por_estagio", {}).get(chave_estagio, {})
+        perguntas = roteiro.get("perguntas_guia", [])
+        texto_pergunta_atual = (
+            perguntas[pergunta_id - 1] if 1 <= pergunta_id <= len(perguntas) else ""
+        )
+
+        bloco: Dict[str, Any] = {
+            "regra_sigilo": self.gabarito_interno_tutor.get("regra_sigilo", ""),
+            "formato_ativo": self.formato_ativo,
+            "verificacao_formato": self.gabarito_interno_tutor.get("verificacao_por_formato", {}).get(
+                "pdf" if self.formato_ativo == "pdf" else "las_dlis", {}
+            ),
+            "estagio_atual": chave_estagio,
+            "pergunta_atual_numero": pergunta_id,
+            "pergunta_atual_total": len(perguntas) or 4,
+            "pergunta_atual_texto": texto_pergunta_atual,
+            "todas_perguntas_estagio": perguntas,
+            "roteiro_estagio": roteiro,
+            "zonas_referencia": self.gabarito_interno_tutor.get("zonas_referencia", {}),
+            "faixas_tolerancia_parametros": self.gabarito_interno_tutor.get("faixas_tolerancia_parametros", {}),
+        }
+        if self.estatisticas_zonas_referencia:
+            bloco["estatisticas_calculadas_por_zona"] = self.estatisticas_zonas_referencia
+
+        return json.dumps(bloco, ensure_ascii=False, indent=2)
+
+
+class WellContextLoader:
+    def __init__(self, pasta_casos: Path) -> None:
+        self.pasta_casos = pasta_casos
+
+    def listar_casos_disponiveis(self) -> List[Dict[str, str]]:
+        if not self.pasta_casos.exists():
+            return []
+        casos = []
+        for cfg_path in sorted(self.pasta_casos.glob("*/caso_config.yaml")):
+            dados = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+            casos.append({
+                "caso_id": dados.get("caso_id", cfg_path.parent.name),
+                "titulo": dados.get("titulo", cfg_path.parent.name),
+                "pasta": str(cfg_path.parent),
+            })
+        return casos
+
+    def carregar_caso(self, caso_id: str) -> ContextoCasoCarregado:
+        pasta_caso = self.pasta_casos / caso_id
+        cfg_path = pasta_caso / "caso_config.yaml"
+        if not cfg_path.exists():
+            raise FileNotFoundError(f"Arquivo caso_config.yaml não encontrado em: {cfg_path}")
+
+        cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        arq_cfg = cfg.get("arquivos_dados", {})
+        fontes_cfg = arq_cfg.get("fontes", {})
+
+        formato_ativo, caminho_origem = self._resolver_formato_ativo(pasta_caso, arq_cfg)
+
+        enunciado = cfg.get("enunciado_aluno", {})
+        gabarito = cfg.get("gabarito_interno_tutor", {})
+
+        caminhos_imagens: List[Path] = []
+        df: Optional[pd.DataFrame] = None
+        curvas_info: List[InfoCurvaCarregada] = []
+        meta_arquivo: Dict[str, Any] = {}
+        stats_zonas: Dict[str, Dict[str, Any]] = {}
+
+        if formato_ativo == "pdf":
+            caminhos_imagens, meta_arquivo = self._preparar_pdf(pasta_caso, fontes_cfg.get("pdf", {}))
+        elif formato_ativo == "las":
+            df, curvas_info, meta_arquivo = self._carregar_las(
+                caminho_origem,
+                fontes_cfg.get("las", {}),
+                enunciado.get("curvas_esperadas", []),
+            )
+            stats_zonas = self._calcular_estatisticas_zonas(df, gabarito.get("zonas_referencia", {}))
+        elif formato_ativo == "dlis":
+            df, curvas_info, meta_arquivo = self._carregar_dlis(
+                caminho_origem,
+                fontes_cfg.get("dlis", {}),
+                enunciado.get("curvas_esperadas", []),
+            )
+            stats_zonas = self._calcular_estatisticas_zonas(df, gabarito.get("zonas_referencia", {}))
+
+        return ContextoCasoCarregado(
+            caso_id=cfg.get("caso_id", caso_id),
+            titulo=cfg.get("titulo", caso_id),
+            disciplina=cfg.get("disciplina", ""),
+            pasta_caso=pasta_caso,
+            formato_ativo=formato_ativo,
+            arquivo_origem=caminho_origem,
+            caminho_imagem=caminhos_imagens[0] if caminhos_imagens else None,
+            caminhos_imagens=caminhos_imagens,
+            enunciado_aluno=enunciado,
+            curvas_disponiveis=curvas_info,
+            metadados_arquivo=meta_arquivo,
+            gabarito_interno_tutor=gabarito,
+            estatisticas_zonas_referencia=stats_zonas,
+            dataframe=df,
+        )
+
+    def _resolver_formato_ativo(self, pasta_caso: Path, arq_cfg: Dict[str, Any]) -> Tuple[str, Path]:
+        preferencial = str(arq_cfg.get("formato_preferencial", "auto")).lower().strip()
+        ordem = arq_cfg.get("ordem_deteccao_auto", ["las", "dlis", "pdf"])
+        fontes = arq_cfg.get("fontes", {})
+
+        candidatos = [preferencial] if preferencial != "auto" else list(ordem)
+
+        for fmt in candidatos:
+            info_fmt = fontes.get(fmt, {})
+            nome_arq = info_fmt.get("arquivo", "")
+            if not nome_arq:
+                continue
+            caminho = pasta_caso / nome_arq
+            if caminho.exists():
+                return fmt, caminho
+
+            if fmt == "pdf":
+                prefixo = info_fmt.get("prefixo_imagem", "perfil_poco")
+                pngs_existentes = sorted(pasta_caso.glob(f"{prefixo}*.png"))
+                if pngs_existentes:
+                    return "pdf", pngs_existentes[0]
+
+        arquivos_esperados = [fontes.get(fmt, {}).get("arquivo", fmt) for fmt in candidatos]
+        raise FileNotFoundError(
+            f"Nenhum arquivo de perfil encontrado em '{pasta_caso}'. "
+            f"Coloque um dos arquivos configurados: {arquivos_esperados}"
+        )
+
+    def _preparar_pdf(self, pasta_caso: Path, pdf_cfg: Dict[str, Any]) -> Tuple[List[Path], Dict[str, Any]]:
+        nome_pdf = pdf_cfg.get("arquivo", "perfil_poco.pdf")
+        prefixo = pdf_cfg.get("prefixo_imagem", "perfil_poco")
+        paginas_cfg = pdf_cfg.get("paginas", pdf_cfg.get("pagina", "todas"))
+        dpi = int(pdf_cfg.get("dpi_renderizacao", 300))
+
+        caminho_pdf = pasta_caso / nome_pdf
+
+        if caminho_pdf.suffix.lower() == ".png" and caminho_pdf.exists():
+            pngs = sorted(pasta_caso.glob(f"{prefixo}*.png")) or [caminho_pdf]
+            return pngs, {"origem": "png_direto", "paginas_renderizadas": len(pngs)}
+
+        import pymupdf
+
+        doc = pymupdf.open(str(caminho_pdf))
+        total_paginas = len(doc)
+
+        if str(paginas_cfg).lower() == "todas":
+            indices_0 = list(range(total_paginas))
+        elif isinstance(paginas_cfg, list):
+            indices_0 = [int(p) - 1 for p in paginas_cfg if 1 <= int(p) <= total_paginas]
+        else:
+            p_unica = max(1, min(int(paginas_cfg), total_paginas))
+            indices_0 = [p_unica - 1]
+
+        imagens_saida: List[Path] = []
+        resolucoes: List[str] = []
+        mtime_pdf = caminho_pdf.stat().st_mtime
+
+        for idx in indices_0:
+            num_pag = idx + 1
+            caminho_png = pasta_caso / f"{prefixo}_p{num_pag}.png"
+            precisa_renderizar = not caminho_png.exists() or mtime_pdf > caminho_png.stat().st_mtime
+
+            if precisa_renderizar:
+                pix = doc[idx].get_pixmap(dpi=dpi)
+                pix.save(str(caminho_png))
+                resolucoes.append(f"p{num_pag}:{pix.width}x{pix.height}")
+            else:
+                from PIL import Image
+                with Image.open(caminho_png) as im:
+                    resolucoes.append(f"p{num_pag}:{im.size[0]}x{im.size[1]}")
+
+            imagens_saida.append(caminho_png)
+
+        # Remove arquivo legado sem sufixo _p1 se existir para evitar duplicidade visual
+        legado_png = pasta_caso / f"{prefixo}.png"
+        if legado_png.exists() and legado_png not in imagens_saida:
+            legado_png.unlink()
+
+        return imagens_saida, {
+            "arquivo_pdf": caminho_pdf.name,
+            "total_paginas": total_paginas,
+            "paginas_renderizadas": [i + 1 for i in indices_0],
+            "dpi": dpi,
+            "resolucoes_px": resolucoes,
+        }
+
+    def _carregar_las(
+        self,
+        caminho_las: Path,
+        las_cfg: Dict[str, Any],
+        curvas_esperadas: List[Dict[str, Any]],
+    ) -> Tuple[pd.DataFrame, List[InfoCurvaCarregada], Dict[str, Any]]:
+        import lasio
+
+        las = lasio.read(str(caminho_las))
+        df = las.df().copy()
+        valor_nulo = float(las_cfg.get("valor_nulo", -999.25))
+        df.replace([valor_nulo, -999.25, -9999.0, -9999.25], np.nan, inplace=True)
+
+        unidades_originais = {c.mnemonic.upper(): (c.unit or "").strip() for c in las.curves}
+        df_canonico, curvas_info = self._padronizar_colunas(df, unidades_originais, curvas_esperadas)
+
+        meta = {
+            "formato": "LAS",
+            "profundidade_min": float(np.nanmin(df_canonico.index)),
+            "profundidade_max": float(np.nanmax(df_canonico.index)),
+            "total_amostras": int(len(df_canonico)),
+        }
+        return df_canonico, curvas_info, meta
+
+    def _carregar_dlis(
+        self,
+        caminho_dlis: Path,
+        dlis_cfg: Dict[str, Any],
+        curvas_esperadas: List[Dict[str, Any]],
+    ) -> Tuple[pd.DataFrame, List[InfoCurvaCarregada], Dict[str, Any]]:
+        from dlisio import dlis
+
+        logical_idx = int(dlis_cfg.get("logical_file_index", 0))
+        frame_alvo_nome = str(dlis_cfg.get("frame_nome", "")).strip()
+
+        with dlis.load(str(caminho_dlis)) as files:
+            if logical_idx >= len(files):
+                raise IndexError(f"logical_file_index={logical_idx} inválido (total={len(files)}).")
+            lf = files[logical_idx]
+            if not lf.frames:
+                raise ValueError(f"Nenhum frame encontrado no arquivo DLIS: {caminho_dlis.name}")
+
+            frame = None
+            if frame_alvo_nome:
+                for fr in lf.frames:
+                    if fr.name == frame_alvo_nome:
+                        frame = fr
+                        break
+            if frame is None:
+                frame = max(lf.frames, key=lambda fr: len(fr.channels))
+
+            curvas_raw = frame.curves()
+            unidades_originais = {
+                ch.name.upper(): (getattr(ch, "units", "") or "").strip()
+                for ch in frame.channels
+            }
+
+            dados_1d: Dict[str, np.ndarray] = {}
+            for nome_col in curvas_raw.dtype.names or ():
+                arr = np.asarray(curvas_raw[nome_col])
+                if arr.ndim == 1 and np.issubdtype(arr.dtype, np.number):
+                    dados_1d[nome_col] = arr.astype(float)
+
+            df = pd.DataFrame(dados_1d)
+            df.replace([-999.25, -9999.0, -9999.25], np.nan, inplace=True)
+
+            col_prof = None
+            for cand in ("TDEP", "DEPT", "DEPTH", "MD"):
+                for col in df.columns:
+                    if col.upper() == cand:
+                        col_prof = col
+                        break
+                if col_prof:
+                    break
+            if col_prof is None and len(df.columns) > 0:
+                col_prof = df.columns[0]
+
+            if col_prof:
+                unid_prof = unidades_originais.get(col_prof.upper(), "")
+                if unid_prof == "0.1 in":
+                    df[col_prof] = df[col_prof] * 0.00254
+                df = df.set_index(col_prof)
+
+            df_canonico, curvas_info = self._padronizar_colunas(df, unidades_originais, curvas_esperadas)
+
+            meta = {
+                "formato": "DLIS",
+                "logical_file": lf.name,
+                "frame": frame.name,
+                "profundidade_min": float(np.nanmin(df_canonico.index)),
+                "profundidade_max": float(np.nanmax(df_canonico.index)),
+                "total_amostras": int(len(df_canonico)),
+            }
+            return df_canonico, curvas_info, meta
+
+    def _padronizar_colunas(
+        self,
+        df: pd.DataFrame,
+        unidades_originais: Dict[str, str],
+        curvas_esperadas: List[Dict[str, Any]],
+    ) -> Tuple[pd.DataFrame, List[InfoCurvaCarregada]]:
+        cols_upper = {c.upper(): c for c in df.columns}
+        df_out = df.copy()
+        curvas_info: List[InfoCurvaCarregada] = []
+
+        for esp in curvas_esperadas:
+            canonico = esp["mnemonico"].upper()
+            aliases = [a.upper() for a in esp.get("aliases", [canonico])]
+            encontrada = next((cols_upper[a] for a in aliases if a in cols_upper), None)
+            if encontrada is not None:
+                if canonico not in df_out.columns:
+                    df_out[canonico] = df_out[encontrada]
+                curvas_info.append(
+                    InfoCurvaCarregada(
+                        mnemonico_padrao=canonico,
+                        mnemonico_original=encontrada,
+                        unidade=unidades_originais.get(encontrada.upper(), esp.get("unidade_esperada", "")),
+                        descricao=esp.get("descricao", ""),
+                        amostras_validas=int(df_out[canonico].notna().sum()),
+                    )
+                )
+
+        return df_out, curvas_info
+
+    def _calcular_estatisticas_zonas(
+        self,
+        df: pd.DataFrame,
+        zonas_referencia: Dict[str, Any],
+    ) -> Dict[str, Dict[str, Any]]:
+        resultados: Dict[str, Dict[str, Any]] = {}
+        if df.empty:
+            return resultados
+
+        for nome_zona, info_zona in zonas_referencia.items():
+            intervalo = info_zona.get("intervalo_sugerido_m")
+            if not intervalo or len(intervalo) != 2:
+                continue
+            z_topo, z_base = float(min(intervalo)), float(max(intervalo))
+            sub = df.loc[(df.index >= z_topo) & (df.index <= z_base)]
+            if sub.empty:
+                continue
+
+            stats_curvas: Dict[str, Dict[str, float]] = {}
+            for col in sub.columns:
+                serie = sub[col].dropna()
+                if len(serie) == 0:
+                    continue
+                stats_curvas[col] = {
+                    "min": round(float(serie.min()), 4),
+                    "p10": round(float(np.percentile(serie, 10)), 4),
+                    "mediana": round(float(serie.median()), 4),
+                    "media": round(float(serie.mean()), 4),
+                    "p90": round(float(np.percentile(serie, 90)), 4),
+                    "max": round(float(serie.max()), 4),
+                }
+
+            resultados[nome_zona] = {
+                "intervalo_m": [z_topo, z_base],
+                "amostras": int(len(sub)),
+                "curvas": stats_curvas,
+            }
+        return resultados
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Testa o carregamento de um caso do Projeto 42.")
+    parser.add_argument("--caso", type=str, default="poco_exercicio_01", help="Nome da pasta em casos/")
+    args = parser.parse_args()
+
+    base_dir = Path(__file__).resolve().parent.parent
+    loader = WellContextLoader(base_dir / "casos")
+    ctx = loader.carregar_caso(args.caso)
+
+    print(f"Caso carregado com sucesso: {ctx.caso_id}")
+    print(f"Formato ativo: {ctx.formato_ativo.upper()} | Arquivo: {ctx.arquivo_origem.name}")
+    if ctx.caminhos_imagens:
+        print("Imagens prontas:", [p.name for p in ctx.caminhos_imagens])
+    print(f"Metadados: {ctx.metadados_arquivo}")
+
+
+if __name__ == "__main__":
+    main()
