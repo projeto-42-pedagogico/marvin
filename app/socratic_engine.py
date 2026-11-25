@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Motor Socrático do Projeto 42.
+Motor Socrático Determinístico do Projeto 42 (Persona: Marvin).
 Integra:
-- well_context.py (dados do poço: PDF/PNG multimodal, LAS ou DLIS)
-- config/guardrails_socraticos.yaml (regras de contenção e estágios)
+- config/perfis_avaliacao.yaml (3 modos: teste_docente, piloto_turma, producao_real)
+- well_context.py (dados do poço: PDF/PNG web otimizado, LAS ou DLIS)
+- config/guardrails_socraticos.yaml (regras invioláveis de contenção)
 - biblioteca_consulta/indice_fontes.json (citações exatas de slide/página)
-- rubric_evaluator.py (registro de evidências e avaliação por processo)
+- rubric_evaluator.py (nota determinística 0.00–10.00 + Etapa 6 sem nota)
 """
 
 from __future__ import annotations
@@ -14,30 +15,46 @@ import argparse
 import json
 import os
 import re
+import tempfile
+import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 import yaml
 from pydantic import BaseModel, Field
 
 try:
     from app.indexar_fontes import buscar_fontes
-    from app.rubric_evaluator import AvaliacaoSessao, NivelEvidencia, RubricEvaluator
+    from app.rubric_evaluator import (
+        FATOR_NIVEL,
+        MAPA_ESTAGIO_CRITERIO,
+        AvaliacaoAplicativo,
+        AvaliacaoSessao,
+        NivelEvidencia,
+        RegistroQuestao,
+        RubricEvaluator,
+        calcular_nota_questao,
+        sanitizar_identificador,
+    )
+    from app.uc_paths import resolver_caminhos_uc
     from app.well_context import ContextoCasoCarregado, WellContextLoader
 except ImportError:
     from indexar_fontes import buscar_fontes
-    from rubric_evaluator import AvaliacaoSessao, NivelEvidencia, RubricEvaluator
+    from rubric_evaluator import (
+        FATOR_NIVEL,
+        MAPA_ESTAGIO_CRITERIO,
+        AvaliacaoAplicativo,
+        AvaliacaoSessao,
+        NivelEvidencia,
+        RegistroQuestao,
+        RubricEvaluator,
+        calcular_nota_questao,
+        sanitizar_identificador,
+    )
+    from uc_paths import resolver_caminhos_uc
     from well_context import ContextoCasoCarregado, WellContextLoader
 
-
-MAPA_ESTAGIO_CRITERIO: Dict[int, str] = {
-    1: "leitura_e_diagnostico_curvas",
-    2: "justificativa_fisica_e_modelo",
-    3: "selecao_parametros_e_aplicacao",
-    4: "autocritica_e_consistencia",
-    5: "resultado_final",
-}
 
 NOMES_ETAPAS_PADRAO: Dict[int, str] = {
     1: "Leitura e Diagnóstico das Curvas",
@@ -45,8 +62,10 @@ NOMES_ETAPAS_PADRAO: Dict[int, str] = {
     3: "Seleção de Parâmetros e Aplicação",
     4: "Autocrítica e Consistência Física",
     5: "Síntese e Resultado Final",
+    6: "Avaliação do Aplicativo",
 }
 
+# Mantido por compatibilidade com importações existentes até o Sprint 3
 MODELOS_PADRAO_POR_ESTAGIO: Dict[int, str] = {
     1: "gemini-2.5-flash",
     2: "gemini-2.5-flash",
@@ -62,82 +81,104 @@ ORDEM_NIVEL: Dict[NivelEvidencia, int] = {
     NivelEvidencia.AUTONOMO_RIGOROSO: 3,
 }
 
+# Cache em memória de modelos que retornaram HTTP 404 para evitar repetição de falhas
+_MODELOS_INDISPONIVEIS_404: Set[str] = set()
+
 
 def _verificar_declaracao_nao_sei(mensagem: str) -> bool:
     """Detecta de forma determinística expressões que indicam 'não sei' ou solicitação de pular."""
     norm = " ".join(mensagem.strip().lower().split())
     norm = re.sub(r"[!?.…]+$", "", norm).strip()
     gatilhos = {
-        "nao sei", "não sei", "nao sei responder", "não sei responder",
-        "pular", "pule", "pular pergunta", "passar", "passo", "proxima", "próxima",
-        "passar pergunta", "nao sei essa", "não sei essa", "nao faco ideia", "não faço ideia",
-        "nao me lembro", "não me lembro", "desconheço", "desconheco", "pular esta",
-        "zero", "zerar", "zerar pergunta", "nao faco a menor ideia", "não faço a menor ideia",
-        "nao sei esta", "não sei esta", "sei nao", "sei não"
+        "nao sei",
+        "não sei",
+        "nao sei responder",
+        "não sei responder",
+        "pular",
+        "pule",
+        "pular pergunta",
+        "pular questao",
+        "pular questão",
+        "passar",
+        "passo",
+        "proxima",
+        "próxima",
+        "passar pergunta",
+        "nao sei essa",
+        "não sei essa",
+        "nao faco ideia",
+        "não faço ideia",
+        "nao me lembro",
+        "não me lembro",
+        "desconheço",
+        "desconheco",
+        "pular esta",
+        "zero",
+        "zerar",
+        "zerar pergunta",
+        "nao faco a menor ideia",
+        "não faço a menor ideia",
+        "nao sei esta",
+        "não sei esta",
+        "sei nao",
+        "sei não",
     }
     if norm in gatilhos:
         return True
     padroes = [
-        r"^(?:eu\s+)?n[aã]o\s+sei(?:\s+responder)?(?:\s+(?:essa|esta|a\s+pergunta))?$",
+        r"^(?:eu\s+)?n[aã]o\s+sei(?:\s+responder)?(?:\s+(?:essa|esta|a\s+(?:pergunta|quest[aã]o)))?$",
         r"^(?:eu\s+)?n[aã]o\s+fa[cç]o\s+(?:a\s+menor\s+)?ideia$",
-        r"^(?:quero\s+)?pular(?:\s+(?:essa|esta|a))?(?:\s+pergunta)?$",
+        r"^(?:quero\s+)?pular(?:\s+(?:essa|esta|a))?(?:\s+(?:pergunta|quest[aã]o))?$",
         r"^(?:pode\s+)?passar(?:\s+para\s+a\s+pr[oó]xima)?$",
     ]
-    for p in padroes:
-        if re.search(p, norm):
-            return True
-    return False
+    return any(re.search(p, norm) for p in padroes)
 
 
-class TelemetriaTurno(BaseModel):
-    pediu_resposta_pronta: bool = Field(
-        description="True se o estudante pediu resposta direta, cálculo pronto ou diagnóstico sem justificar."
-    )
-    aluno_disse_nao_sei: bool = Field(
-        default=False,
-        description="True se o estudante expressou 'não sei', pediu para pular ou declarou explicitamente não saber a resposta da pergunta atual.",
-    )
-    resposta_correta_ou_adequada: bool = Field(
-        default=False,
-        description="True se a resposta do estudante foi suficiente/correta para concluir a pergunta atual com sucesso e avançar.",
-    )
-    pontos_pergunta_atual: float = Field(
-        default=0.0,
-        description="Nota atribuída à pergunta atual (0.0 a 1.0). Se disse 'não sei' ou errou, 0.0; se inicial com lacunas, 0.40; se mediada, 0.75; se precisa/autônoma, 1.00.",
-    )
-    criterio_avaliado: str = Field(
-        description="Chave exata do critério avaliado neste turno (ex.: leitura_e_diagnostico_curvas)."
-    )
-    nivel_atingido: NivelEvidencia = Field(
-        description="Nível de autonomia demonstrado pelo estudante neste turno."
-    )
-    citacao_literal_aluno: str = Field(
-        default="",
-        description="Trecho literal copiado exatamente da mensagem atual do aluno que comprova o raciocínio (vazio se não houver evidência).",
-    )
-    curvas_e_unidades_citadas: List[str] = Field(
-        default_factory=list,
-        description="Lista de mnemônicos de curvas e unidades mencionados pelo aluno neste turno.",
-    )
-    lacunas_identificadas: List[str] = Field(
-        default_factory=list,
-        description="Omissões técnicas ou erros de premissa observados na resposta do aluno.",
-    )
-    avancar_para_proximo_estagio: bool = Field(
-        default=False,
-        description="True somente se concluiu a última pergunta do estágio atual.",
-    )
-    parecer_parcial: str = Field(
-        default="",
-        description="Síntese técnica curta (1-2 frases) sobre a qualidade do raciocínio do aluno até aqui.",
-    )
+def _normalizar_citacao(texto: str) -> str:
+    return " ".join(texto.strip().lower().split())
+
+
+def _validar_citacao_literal(citacao: str, mensagem_aluno: str) -> bool:
+    """Verifica se citacao_literal_aluno (não vazia) ocorre literalmente na mensagem do aluno."""
+    cit_limpa = citacao.strip().strip("\"'“”«»")
+    if not cit_limpa:
+        return False
+    return _normalizar_citacao(cit_limpa) in _normalizar_citacao(mensagem_aluno)
 
 
 class SaidaEstruturadaTutor(BaseModel):
-    resposta_ao_aluno: str = Field(
-        description="Resposta socrática exibida ao aluno: objetiva, sem entregar respostas prontas, com no máximo 1 pergunta/provocação e indicação de slide/página quando pertinente."
+    """Schema enxuto retornado pelo Marvin (sem nota numérica e sem controle de avanço)."""
+
+    resposta_marvin: str = Field(
+        description=(
+            "Mensagem socrática do Marvin ao estudante: direta, sem entregar respostas prontas. "
+            "Se a resposta for suficiente, valide brevemente os pontos corretos sem formular nova pergunta. "
+            "Se houver lacuna na 1ª tentativa, aponte o slide/página exato e faça 1 provocação focada."
+        )
     )
-    telemetria_interna: TelemetriaTurno
+    nivel_atingido: NivelEvidencia = Field(
+        description="Nível de domínio demonstrado pelo estudante especificamente nesta resposta."
+    )
+    citacao_literal_aluno: str = Field(
+        default="",
+        description="Trecho literal copiado EXATAMENTE da mensagem atual do estudante que comprova o raciocínio (vazio se não houver evidência).",
+    )
+    curvas_unidades_citadas: List[str] = Field(
+        default_factory=list,
+        description="Lista de mnemônicos de curvas e unidades citados pelo estudante neste turno.",
+    )
+    pediu_atalho: bool = Field(
+        default=False,
+        description="True se o estudante pediu resposta pronta, fórmula mastigada ou diagnóstico direto sem raciocinar.",
+    )
+    lacunas: List[str] = Field(
+        default_factory=list,
+        description="Omissões técnicas, erros conceituais ou leituras incorretas identificadas neste turno.",
+    )
+    justificativa_avaliacao: str = Field(
+        default="",
+        description="Justificativa técnica curta (1-2 frases) explicando o nível atribuído para auditoria docente.",
+    )
 
 
 class RespostaTurnoProcessada(BaseModel):
@@ -146,135 +187,275 @@ class RespostaTurnoProcessada(BaseModel):
     estagio_depois: int
     pergunta_antes: int = 1
     pergunta_depois: int = 1
-    sessao_concluida: bool
+    questao_concluida: bool = False
+    nota_questao_atribuida: float = 0.0
+    aguardando_etapa_6: bool = False
+    sessao_concluida: bool = False
     resposta_ao_aluno: str
     fontes_consultadas: List[str] = Field(default_factory=list)
-    telemetria: TelemetriaTurno
+    avaliacao_llm: Optional[SaidaEstruturadaTutor] = None
 
 
 class SocraticEngine:
     def __init__(
         self,
         base_dir: Optional[Path] = None,
+        uc: Optional[str] = None,
+        modo_avaliacao: Optional[str] = None,
         modelo_gemini: Optional[str] = None,
         api_key: Optional[str] = None,
         modelos_por_estagio: Optional[Dict[int, str]] = None,
+        pasta_logs_override: Optional[Path] = None,
     ) -> None:
         self.base_dir = base_dir or Path(__file__).resolve().parent.parent
-        self.caminho_guardrails = self.base_dir / "config" / "guardrails_socraticos.yaml"
-        self.caminho_rubrica = self.base_dir / "rubricas" / "perfilagem_pocos.yaml"
-        self.arquivo_indice = self.base_dir / "biblioteca_consulta" / "indice_fontes.json"
-        self.pasta_casos = self.base_dir / "casos"
-        self.pasta_logs = self.base_dir / "logs_processo"
+        self.caminhos = resolver_caminhos_uc(self.base_dir, uc)
+        self.uc: str = self.caminhos.nome
+        self.caminho_perfis = self.caminhos.arquivo_perfis
+        self.caminho_guardrails = self.caminhos.arquivo_guardrails
+        self.caminho_rubrica = self.caminhos.arquivo_rubrica
+        self.arquivo_indice = self.caminhos.arquivo_indice_fontes
+        self.pasta_casos = self.caminhos.pasta_casos
+        self.pasta_logs = pasta_logs_override or self.caminhos.pasta_logs
 
+        self.perfis_cfg: Dict[str, Any] = yaml.safe_load(
+            self.caminho_perfis.read_text(encoding="utf-8")
+        )
         self.guardrails: Dict[str, Any] = yaml.safe_load(
             self.caminho_guardrails.read_text(encoding="utf-8")
         )
+
+        # Resolução estrita do modo operacional: argumento -> env PROJETO42_MODO -> modo_padrao YAML
+        modo_resolvido = (
+            (modo_avaliacao or "").strip()
+            or os.getenv("PROJETO42_MODO", "").strip()
+            or str(self.perfis_cfg.get("modo_padrao", "teste_docente")).strip()
+        )
+        if modo_resolvido not in self.perfis_cfg.get("perfis", {}):
+            modos_validos = list(self.perfis_cfg.get("perfis", {}).keys())
+            raise ValueError(
+                f"Modo de avaliação inválido: '{modo_resolvido}'. Modos válidos: {modos_validos}"
+            )
+        self.modo_avaliacao: str = modo_resolvido
+
+        # Parâmetros determinísticos da máquina de estados
+        maq_cfg = self.perfis_cfg.get("maquina_estados", {})
+        self.max_tentativas_por_questao: int = int(maq_cfg.get("max_tentativas_por_questao", 2))
+        self.fatores_nivel: Dict[str, float] = {
+            str(k): float(v)
+            for k, v in maq_cfg.get(
+                "fatores_nivel", {k.value: v for k, v in FATOR_NIVEL.items()}
+            ).items()
+        }
+        self.teto_pos_mediacao: float = float(maq_cfg.get("teto_fator_apos_mediacao", 0.75))
+
+        # Roteamento e resiliência de modelos LLM
+        llm_cfg = self.perfis_cfg.get("modelos_llm", {})
+        self.modelo_fallback: str = str(llm_cfg.get("modelo_fallback", "gemini-2.5-flash"))
+        self.max_retries_transientes: int = int(llm_cfg.get("max_retries_transientes", 2))
+        modelo_e1_3 = str(llm_cfg.get("etapas_1_a_3", "gemini-2.5-flash"))
+        modelo_e4_5 = str(llm_cfg.get("etapas_4_a_5", "gemini-2.5-flash"))
+
+        if modelos_por_estagio:
+            self.modelos_por_estagio: Dict[int, str] = dict(modelos_por_estagio)
+        elif modelo_gemini:
+            self.modelos_por_estagio = {i: modelo_gemini for i in range(1, 6)}
+        else:
+            self.modelos_por_estagio = {
+                1: modelo_e1_3,
+                2: modelo_e1_3,
+                3: modelo_e1_3,
+                4: modelo_e4_5,
+                5: modelo_e4_5,
+            }
+        self.modelo_gemini: str = modelo_gemini or os.getenv("GEMINI_MODEL", self.modelo_fallback)
+        self._api_key: str = api_key or os.getenv("GEMINI_API_KEY", "")
+        self._client: Any = None
+
         self.loader = WellContextLoader(self.pasta_casos)
         self.evaluator = RubricEvaluator(self.caminho_rubrica, self.pasta_logs)
 
-        self.modelo_gemini = modelo_gemini or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-        self.modelos_por_estagio: Dict[int, str] = modelos_por_estagio or (
-            dict(MODELOS_PADRAO_POR_ESTAGIO) if modelo_gemini is None else {}
-        )
-        self._api_key = api_key or os.getenv("GEMINI_API_KEY", "")
-        self._client: Any = None
-
-        # Estado da sessão ativa
+        # Estado determinístico da sessão ativa (sem duplicidade)
         self.contexto_caso: Optional[ContextoCasoCarregado] = None
         self.sessao: Optional[AvaliacaoSessao] = None
         self.estagio_atual: int = 1
-        self.pergunta_atual_no_estagio: int = 1
+        self.questao_atual_no_estagio: int = 1
         self.tentativas_pergunta_atual: int = 0
+        self.houve_mediacao_pergunta_atual: bool = False
+        self.pediu_atalho_pergunta_atual: bool = False
         self.sessao_concluida: bool = False
         self.ultimo_parecer: str = ""
-        self.estagio_atual: int = 1
-        self.sessao_concluida: bool = False
-        self.ultimo_parecer: str = ""
+        self._mensagens_ui_cache: List[Dict[str, Any]] = []
+        self.chamadas_api_realizadas: int = 0
 
-    def _obter_cliente_genai(self) -> Any:
-        if self._client is not None:
-            return self._client
-        if not self._api_key:
-            raise EnvironmentError(
-                "Variável GEMINI_API_KEY não configurada. Exporte GEMINI_API_KEY ou passe api_key ao SocraticEngine."
-            )
-        from google import genai
-        from google.genai import types
+    # ── Propriedades para Máquina de Estados e UI (Sprint 3) ──
 
-        self._client = genai.Client(
-            api_key=self._api_key,
-            http_options=types.HttpOptions(api_version="v1beta"),
+    @property
+    def config_perfil(self) -> Dict[str, Any]:
+        return self.perfis_cfg["perfis"][self.modo_avaliacao]
+
+    def _obter_cfg_etapa(self, estagio_id: int) -> Dict[str, Any]:
+        etapas = self.config_perfil["etapas_avaliativas"]
+        cfg = etapas.get(estagio_id) or etapas.get(str(estagio_id))
+        if not cfg:
+            raise KeyError(f"Etapa {estagio_id} não encontrada no perfil '{self.modo_avaliacao}'.")
+        return cfg
+
+    @property
+    def total_questoes_sessao(self) -> int:
+        return sum(int(self._obter_cfg_etapa(i)["questoes"]) for i in range(1, 6))
+
+    @property
+    def questoes_no_estagio_atual(self) -> int:
+        if self.estagio_atual >= 6:
+            return 0
+        return int(self._obter_cfg_etapa(self.estagio_atual)["questoes"])
+
+    @property
+    def questao_global_atual(self) -> int:
+        if self.sessao_concluida or self.estagio_atual >= 6:
+            return self.total_questoes_sessao
+        anteriores = sum(
+            int(self._obter_cfg_etapa(i)["questoes"]) for i in range(1, self.estagio_atual)
         )
-        return self._client
+        return min(self.total_questoes_sessao, anteriores + self.questao_atual_no_estagio)
+
+    @property
+    def aguardando_etapa_6(self) -> bool:
+        return self.estagio_atual == 6 and not self.sessao_concluida
+
+    @property
+    def pergunta_atual_no_estagio(self) -> int:
+        """Alias de compatibilidade com a UI atual até o Sprint 3."""
+        return self.questao_atual_no_estagio
+
+    @pergunta_atual_no_estagio.setter
+    def pergunta_atual_no_estagio(self, valor: int) -> None:
+        self.questao_atual_no_estagio = int(valor)
+
+    @property
+    def pasta_checkpoints(self) -> Path:
+        p = self.pasta_logs / "checkpoints"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    # ── Inicialização e Checkpoints Atômicos ──
 
     def iniciar_sessao(
         self,
         caso_id: str,
-        aluno_id: str,
+        aluno_id: str = "",
         sessao_id: Optional[str] = None,
+        ra_matricula: str = "",
+        nome_aluno: str = "",
+        email_aluno: str = "",
     ) -> AvaliacaoSessao:
         self.contexto_caso = self.loader.carregar_caso(caso_id)
         sid = sessao_id or uuid.uuid4().hex[:8]
+        ra_efetivo = (ra_matricula or aluno_id).strip()
+        aluno_efetivo = (aluno_id or ra_matricula).strip()
         self.sessao = self.evaluator.iniciar_sessao(
             sessao_id=sid,
-            aluno_id=aluno_id,
+            aluno_id=aluno_efetivo,
             caso_id=caso_id,
+            ra_matricula=ra_efetivo,
+            nome_aluno=nome_aluno,
+            email_aluno=email_aluno,
+            modo_avaliacao=self.modo_avaliacao,
         )
         self.estagio_atual = 1
-        self.pergunta_atual_no_estagio = 1
+        self.questao_atual_no_estagio = 1
         self.tentativas_pergunta_atual = 0
+        self.houve_mediacao_pergunta_atual = False
+        self.pediu_atalho_pergunta_atual = False
         self.sessao_concluida = False
         self.ultimo_parecer = ""
+        self._mensagens_ui_cache = []
         return self.sessao
 
-    @property
-    def pasta_ativas(self) -> Path:
-        p = self.pasta_logs / "ativas"
-        p.mkdir(parents=True, exist_ok=True)
-        return p
+    def _caminho_checkpoint(self, ra_matricula: str, caso_id: str) -> Path:
+        ra_limpo = sanitizar_identificador(ra_matricula)
+        return self.pasta_checkpoints / f"{ra_limpo}_{caso_id}.json"
+
+    def tem_checkpoint(self, ra_matricula: str, caso_id: str) -> bool:
+        return self._caminho_checkpoint(ra_matricula, caso_id).exists()
 
     def existe_sessao_ativa(self, aluno_id: str, caso_id: str) -> bool:
-        caminho = self.pasta_ativas / f"{aluno_id}_{caso_id}.json"
-        return caminho.exists()
+        return self.tem_checkpoint(aluno_id, caso_id)
 
     def salvar_checkpoint(self, mensagens_ui: Optional[List[Dict[str, Any]]] = None) -> Path:
-        """Salva checkpoint de estado da sessão em andamento para recuperação automática."""
+        """
+        Salva checkpoint em escrita atômica (.tmp + os.replace) preservando mensagens_ui
+        existentes quando mensagens_ui=None.
+        """
         if not self.sessao:
-            raise RuntimeError("Nenhuma sessão para salvar checkpoint.")
-        caminho = self.pasta_ativas / f"{self.sessao.aluno_id}_{self.sessao.caso_id}.json"
+            raise RuntimeError("Nenhuma sessão ativa para salvar checkpoint.")
+
+        ra_chave = self.sessao.ra_matricula or self.sessao.aluno_id
+        caminho = self._caminho_checkpoint(ra_chave, self.sessao.caso_id)
+
+        if mensagens_ui is not None:
+            self._mensagens_ui_cache = list(mensagens_ui)
+        elif not self._mensagens_ui_cache and caminho.exists():
+            try:
+                antigo = json.loads(caminho.read_text(encoding="utf-8"))
+                if antigo.get("mensagens_ui"):
+                    self._mensagens_ui_cache = list(antigo["mensagens_ui"])
+            except Exception:
+                pass
+
         dados = {
             "sessao_id": self.sessao.sessao_id,
+            "ra_matricula": self.sessao.ra_matricula,
             "aluno_id": self.sessao.aluno_id,
             "caso_id": self.sessao.caso_id,
+            "modo_avaliacao": self.modo_avaliacao,
             "estagio_atual": self.estagio_atual,
-            "pergunta_atual_no_estagio": self.pergunta_atual_no_estagio,
+            "questao_atual_no_estagio": self.questao_atual_no_estagio,
             "tentativas_pergunta_atual": self.tentativas_pergunta_atual,
+            "houve_mediacao_pergunta_atual": self.houve_mediacao_pergunta_atual,
+            "pediu_atalho_pergunta_atual": self.pediu_atalho_pergunta_atual,
             "sessao_concluida": self.sessao_concluida,
             "ultimo_parecer": self.ultimo_parecer,
-            "mensagens_ui": mensagens_ui or [],
+            "mensagens_ui": self._mensagens_ui_cache,
             "sessao": self.sessao.model_dump(),
         }
-        caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        caminho_tmp = caminho.with_name(f".{caminho.name}.{uuid.uuid4().hex[:6]}.tmp")
+        caminho_tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(caminho_tmp, caminho)
         return caminho
 
-    def carregar_sessao_ativa(
-        self, aluno_id: str, caso_id: str
+    def carregar_checkpoint(
+        self, ra_matricula: str, caso_id: str
     ) -> tuple[AvaliacaoSessao, List[Dict[str, Any]]]:
-        """Restaura uma sessão não finalizada exatamente de onde o aluno parou."""
-        caminho = self.pasta_ativas / f"{aluno_id}_{caso_id}.json"
+        """Restaura integralmente estado determinístico, sessão e mensagens_ui."""
+        caminho = self._caminho_checkpoint(ra_matricula, caso_id)
         if not caminho.exists():
-            raise FileNotFoundError(f"Nenhum checkpoint ativo encontrado para {aluno_id} no caso {caso_id}")
+            raise FileNotFoundError(
+                f"Nenhum checkpoint encontrado para '{ra_matricula}' no caso '{caso_id}'."
+            )
         dados = json.loads(caminho.read_text(encoding="utf-8"))
+        modo_salvo = str(dados.get("modo_avaliacao", self.modo_avaliacao))
+        if modo_salvo in self.perfis_cfg.get("perfis", {}):
+            self.modo_avaliacao = modo_salvo
+
         self.contexto_caso = self.loader.carregar_caso(caso_id)
         self.sessao = AvaliacaoSessao.model_validate(dados["sessao"])
-        self.estagio_atual = int(dados.get("estagio_atual", 1))
-        self.pergunta_atual_no_estagio = int(dados.get("pergunta_atual_no_estagio", 1))
+        self.estagio_atual = int(
+            dados.get("estagio_atual", dados.get("estagio_id", 1))
+        )
+        self.questao_atual_no_estagio = int(
+            dados.get("questao_atual_no_estagio", dados.get("pergunta_atual_no_estagio", 1))
+        )
         self.tentativas_pergunta_atual = int(dados.get("tentativas_pergunta_atual", 0))
+        self.houve_mediacao_pergunta_atual = bool(
+            dados.get("houve_mediacao_pergunta_atual", self.tentativas_pergunta_atual > 0)
+        )
+        self.pediu_atalho_pergunta_atual = bool(dados.get("pediu_atalho_pergunta_atual", False))
         self.sessao_concluida = bool(dados.get("sessao_concluida", False))
         self.ultimo_parecer = str(dados.get("ultimo_parecer", ""))
 
-        mensagens_ui = dados.get("mensagens_ui", [])
+        mensagens_ui = list(dados.get("mensagens_ui") or [])
         if not mensagens_ui:
             abertura = self.gerar_mensagem_abertura()
             mensagens_ui = [{"role": "assistant", "content": abertura, "fontes": []}]
@@ -282,23 +463,28 @@ class SocraticEngine:
                 mensagens_ui.append({"role": "user", "content": t.mensagem_aluno, "fontes": []})
                 mensagens_ui.append({"role": "assistant", "content": t.resposta_tutor, "fontes": []})
 
+        self._mensagens_ui_cache = list(mensagens_ui)
         return self.sessao, mensagens_ui
 
-    def remover_checkpoint(self, aluno_id: str, caso_id: str) -> None:
-        """Exclui o checkpoint ativo ao consolidar a avaliação final."""
-        caminho = self.pasta_ativas / f"{aluno_id}_{caso_id}.json"
+    def carregar_sessao_ativa(
+        self, aluno_id: str, caso_id: str
+    ) -> tuple[AvaliacaoSessao, List[Dict[str, Any]]]:
+        return self.carregar_checkpoint(aluno_id, caso_id)
+
+    def remover_checkpoint(self, ra_matricula: str, caso_id: str) -> None:
+        caminho = self._caminho_checkpoint(ra_matricula, caso_id)
         if caminho.exists():
             try:
                 caminho.unlink()
             except Exception:
                 pass
 
-    def buscar_sessao_finalizada(self, aluno_id: str, caso_id: str) -> Optional[Path]:
-        """Localiza a última sessão concluída e consolidada do aluno."""
+    def buscar_sessao_finalizada(self, ra_matricula: str, caso_id: str) -> Optional[Path]:
         if not self.pasta_logs.exists():
             return None
+        ident = sanitizar_identificador(ra_matricula)
         candidatos = sorted(
-            [p for p in self.pasta_logs.glob(f"{aluno_id}_{caso_id}_*.json") if p.is_file()],
+            [p for p in self.pasta_logs.glob(f"{ident}_{caso_id}_*.json") if p.is_file()],
             key=lambda p: p.stat().st_mtime,
             reverse=True,
         )
@@ -307,13 +493,16 @@ class SocraticEngine:
     def carregar_sessao_finalizada(
         self, caminho_json: Path
     ) -> tuple[AvaliacaoSessao, List[Dict[str, Any]]]:
-        """Carrega uma sessão concluída para consulta e revisão."""
         dados = json.loads(caminho_json.read_text(encoding="utf-8"))
         caso_id = dados.get("caso_id", "")
+        modo_salvo = str(dados.get("modo_avaliacao", self.modo_avaliacao))
+        if modo_salvo in self.perfis_cfg.get("perfis", {}):
+            self.modo_avaliacao = modo_salvo
+
         self.contexto_caso = self.loader.carregar_caso(caso_id)
         self.sessao = AvaliacaoSessao.model_validate(dados)
-        self.estagio_atual = int(dados.get("estagio_final_alcancado", 5))
-        self.pergunta_atual_no_estagio = 2
+        self.estagio_atual = int(dados.get("estagio_final_alcancado", 6))
+        self.questao_atual_no_estagio = max(1, self.questoes_no_estagio_atual or 1)
         self.sessao_concluida = True
         self.ultimo_parecer = dados.get("parecer_sintetico", "")
 
@@ -323,10 +512,13 @@ class SocraticEngine:
             mensagens_ui.append({"role": "user", "content": t.mensagem_aluno, "fontes": []})
             mensagens_ui.append({"role": "assistant", "content": t.resposta_tutor, "fontes": []})
 
+        self._mensagens_ui_cache = list(mensagens_ui)
         return self.sessao, mensagens_ui
 
-    def _obter_pergunta_texto(self, estagio_id: int, pergunta_id: int) -> str:
-        """Retorna o enunciado da pergunta específica de um estágio."""
+    # ── Seleção Determinística de Perguntas e Contexto ──
+
+    def _obter_pergunta_texto(self, estagio_id: int, questao_id: int) -> str:
+        """Retorna a pergunta-guia indexada deterministicamente por questao_id - 1."""
         assert self.contexto_caso is not None
         mapa_estagios = {
             1: "1_leitura_e_diagnostico_curvas",
@@ -336,28 +528,43 @@ class SocraticEngine:
             5: "5_resultado_final",
         }
         chave = mapa_estagios.get(estagio_id, "1_leitura_e_diagnostico_curvas")
-        roteiro = self.contexto_caso.gabarito_interno_tutor.get("roteiro_por_estagio", {}).get(chave, {})
+        roteiro = self.contexto_caso.gabarito_interno_tutor.get("roteiro_por_estagio", {}).get(
+            chave, {}
+        )
         perguntas = roteiro.get("perguntas_guia", [])
-        if 1 <= pergunta_id <= len(perguntas):
-            return perguntas[pergunta_id - 1]
-        return f"Analise os dados disponíveis para a Pergunta {pergunta_id} da Etapa {estagio_id}."
+        if 1 <= questao_id <= len(perguntas):
+            return str(perguntas[questao_id - 1]).strip()
+        return f"Analise os dados do poço para a Questão {questao_id} da Etapa {estagio_id}."
+
+    def _obter_proxima_pergunta_preview(self, estagio_id: int, questao_id: int) -> str:
+        n_q = int(self._obter_cfg_etapa(estagio_id)["questoes"])
+        if questao_id < n_q:
+            return self._obter_pergunta_texto(estagio_id, questao_id + 1)
+        if estagio_id < 5:
+            return self._obter_pergunta_texto(estagio_id + 1, 1)
+        return "[Transição para Etapa 6: Formulário de Avaliação do Aplicativo]"
 
     def gerar_mensagem_abertura(self) -> str:
-        """Gera a provocação inicial da Etapa 1, Questão 1 com a persona Marvin."""
+        """Gera a saudação inicial do Marvin na Etapa 1, Questão 1 sem consumir API."""
         if not self.contexto_caso:
             raise RuntimeError("Nenhuma sessão iniciada. Chame iniciar_sessao() primeiro.")
 
+        persona_nome = self.perfis_cfg.get("persona", {}).get("nome", "Marvin")
+        cfg_e1 = self._obter_cfg_etapa(1)
+        n_q_e1 = int(cfg_e1["questoes"])
+        peso_q_e1 = float(cfg_e1["peso_questao"])
         pergunta_1 = self._obter_pergunta_texto(1, 1)
+
+        disc_label = self.contexto_caso.disciplina or self.uc
         return (
-            f"Olá! Eu sou o **Marvin**, seu tutor socrático, e vou auxiliá-lo nesta atividade de perfilagem de poços "
+            f"Olá! Eu sou o **{persona_nome}**, seu tutor socrático, e vou auxiliá-lo nesta atividade de **{disc_label}** "
             f"no caso **{self.contexto_caso.titulo}**.\n\n"
-            f"📌 **Estrutura:** 5 etapas valendo **2,00 pontos** cada. Cada etapa possui **2 questões objetivas** "
-            f"(valendo até **1,00 ponto** cada, totalizando **10,0 pontos**).\n"
-            f"⚡ **Ênfase Especial:** Interpretação petrofísica e física do **perfil sônico (DT)**, equação de Wyllie, matriz/fluido e efeito de gás/compactação.\n"
-            f"💡 **Instrução Importante:** Se você não souber uma resposta, digite expressamente **'Não sei'** (ou 'Pular') para **zerar esta questão específica (0,00 / 1,00)** e avançar imediatamente para a próxima.\n\n"
+            f"📌 **Estrutura ({self.modo_avaliacao}):** 5 etapas avaliativas valendo **2,00 pontos** cada "
+            f"(**{self.total_questoes_sessao} questões** no total, nota máxima **10,00**) + **Etapa 6** de avaliação do aplicativo (**0,00 ponto**).\n"
+            f"💡 **Regra 'Não sei':** Se não souber responder a uma questão, digite **'Não sei'** (ou 'Pular') para zerar apenas aquela questão (**0,00 pt**) e avançar imediatamente.\n\n"
             f"---\n"
-            f"### 📍 Etapa 1 de 5: Leitura e Diagnóstico das Curvas\n"
-            f"**Questão 1 de 2 (valendo 1,00 ponto):**\n\n"
+            f"### 📍 Etapa 1 de 5: {NOMES_ETAPAS_PADRAO[1]}\n"
+            f"**Questão 1 de {n_q_e1} (valendo {peso_q_e1:.2f} ponto(s)):**\n\n"
             f"{pergunta_1}"
         )
 
@@ -373,24 +580,36 @@ class SocraticEngine:
             5: "5_resultado_final",
         }
         chave = mapa_estagios.get(self.estagio_atual, "1_leitura_e_diagnostico_curvas")
-        roteiro = self.contexto_caso.gabarito_interno_tutor.get("roteiro_por_estagio", {}).get(chave, {})
+        roteiro = self.contexto_caso.gabarito_interno_tutor.get("roteiro_por_estagio", {}).get(
+            chave, {}
+        )
         termos_estagio = " ".join(roteiro.get("termos_busca_bibliografia", []))
-
-        consulta_combinada = f"{mensagem_aluno} {termos_estagio}".strip()
+        pergunta_txt = self._obter_pergunta_texto(self.estagio_atual, self.questao_atual_no_estagio)
+        consulta_combinada = f"{mensagem_aluno} {termos_estagio} {pergunta_txt}".strip()
         return buscar_fontes(consulta_combinada, arquivo_indice=self.arquivo_indice, top_k=3)
 
     def _montar_system_prompt(self, refs_bibliografia: List[Dict[str, Any]]) -> str:
         assert self.contexto_caso is not None
 
-        estagio_info = next(
-            (e for e in self.guardrails.get("estagios_processo", []) if int(e["id"]) == self.estagio_atual),
-            {},
-        )
+        persona = self.perfis_cfg.get("persona", {})
+        nome_persona = persona.get("nome", "Marvin")
+        tom_persona = persona.get("tom", "direto, encorajador e fisicamente rigoroso")
+
+        etapa_cfg = self._obter_cfg_etapa(self.estagio_atual)
+        n_questoes_etapa = int(etapa_cfg["questoes"])
+        peso_questao = float(etapa_cfg["peso_questao"])
         criterio_atual = MAPA_ESTAGIO_CRITERIO[self.estagio_atual]
+        tentativa_num = self.tentativas_pergunta_atual + 1
+
         contexto_confidencial = self.contexto_caso.gerar_contexto_confidencial_tutor(
-            self.estagio_atual, self.pergunta_atual_no_estagio
+            self.estagio_atual, self.questao_atual_no_estagio
         )
-        texto_pergunta_atual = self._obter_pergunta_texto(self.estagio_atual, self.pergunta_atual_no_estagio)
+        texto_pergunta_atual = self._obter_pergunta_texto(
+            self.estagio_atual, self.questao_atual_no_estagio
+        )
+        texto_proxima_pergunta = self._obter_proxima_pergunta_preview(
+            self.estagio_atual, self.questao_atual_no_estagio
+        )
 
         bloco_refs = "Nenhuma fonte indexada encontrada para este turno."
         if refs_bibliografia:
@@ -400,45 +619,52 @@ class SocraticEngine:
                 linhas_ref.append(f"- {r['rotulo_citacao']}{sec} -> Trecho: \"{r['trecho']}\"")
             bloco_refs = "\n".join(linhas_ref)
 
-        return f"""Você é o Marvin, Tutor Socrático do Projeto 42 para a disciplina "{self.contexto_caso.disciplina}".
-Seu papel é orientar e auxiliar o estudante nesta atividade de perfilagem de poços, avaliando a qualidade do PROCESSO de raciocínio, sem entregar respostas prontas.
-Mantenha uma postura socrática amigável, firme e rigorosa com a física e geologia do poço.
-Dê ênfase especial aos conceitos físicos e matemáticos do PERFIL SÔNICO (tempo de trânsito DT, equação de Wyllie, matriz, fluidos, efeito de gás e compactação).
+        instrucao_tentativa = (
+            "ESTA É A 1ª TENTATIVA DO ESTUDANTE NESTA QUESTÃO:\n"
+            "- Se a resposta atingir `adequado_com_mediacao` ou `autonomo_rigoroso` (sem pedir atalho): valide os pontos corretos em 1 a 2 frases objetivas e NÃO formule nova pergunta (o sistema Python anexará automaticamente a próxima questão abaixo).\n"
+            "- Se houver erro conceitual, leitura incorreta, omissão importante ou pedido de atalho (`nao_evidenciado` ou `inicial_com_lacunas`): NUNCA entregue a resposta pronta; aponte a incongruência física, cite EXATAMENTE o slide/página das fontes abaixo onde consultar e faça APENAS 1 pergunta socrática focada para orientar a 2ª tentativa."
+            if tentativa_num == 1
+            else "ESTA É A 2ª E ÚLTIMA TENTATIVA DO ESTUDANTE NESTA QUESTÃO (ENCERRAMENTO OBRIGATÓRIO PELO SISTEMA):\n"
+            "- Avalie com rigor técnico o nível atingido nesta 2ª resposta e extraia `citacao_literal_aluno`.\n"
+            "- Na `resposta_marvin`, faça um fechamento pedagógico curto (1 a 3 frases) comentando o que o aluno consolidou e, se restou lacuna, indique o slide/conceito para revisão posterior (sem revelar respostas de etapas futuras). NÃO faça nova pergunta, pois o sistema anexará automaticamente a próxima questão."
+        )
 
-=== ESTRUTURA RIGOROSA DE PERGUNTAS E PONTUAÇÃO (ESCALA 0 A 10) ===
-- Cada etapa possui exatamente 2 questões. Cada questão vale até 1,00 ponto (total de 2,00 pontos por etapa).
-- Total do exercício: 5 etapas x 2,00 pontos = 10,0 pontos (Processo: 8,0 pts | Resultado: 2,0 pts).
-- ETAPA ATUAL: {self.estagio_atual} de 5 ({criterio_atual})
-- QUESTÃO ATUAL SENDO AVALIADA: Questão {self.pergunta_atual_no_estagio} de 2
-- ENUNCIADO DA QUESTÃO ATUAL FORMULADA AO ALUNO:
+        resumo_publico = self.contexto_caso.gerar_resumo_aluno()
+
+        return f"""Você é o {nome_persona}, Tutor Socrático do Projeto 42 para a Unidade Curricular "{self.contexto_caso.disciplina}" (UC: {self.uc}).
+Seu tom deve ser {tom_persona}.
+Seu papel é mediar e avaliar a qualidade do PROCESSO de raciocínio técnico-científico sem jamais entregar respostas prontas.
+
+=== ESTADO DETERMINÍSTICO DA SESSÃO (CONTROLADO PELO PYTHON) ===
+- MODO OPERACIONAL: {self.modo_avaliacao} ({self.total_questoes_sessao} questões avaliadas no total | Nota máx.: 10,00)
+- ETAPA ATUAL: {self.estagio_atual} de 5 ({criterio_atual} — peso da etapa: 2,00 pts)
+- QUESTÃO ATUAL NA ETAPA: {self.questao_atual_no_estagio} de {n_questoes_etapa} (Questão global {self.questao_global_atual} de {self.total_questoes_sessao} — peso: {peso_questao:.2f} pt)
+- TENTATIVA ATUAL NESTA QUESTÃO: {tentativa_num} de {self.max_tentativas_por_questao}
+- PERGUNTA QUE O ESTUDANTE ESTÁ RESPONDENDO AGORA:
   "{texto_pergunta_atual}"
+- PRÓXIMA PERGUNTA PREVISTA PELO SISTEMA (APENAS PARA SEU CONTEXTO, NÃO A ESCREVA NA SUA RESPOSTA):
+  "{texto_proxima_pergunta}"
+
+=== INSTRUÇÃO ESPECÍFICA PARA ESTA TENTATIVA ===
+{instrucao_tentativa}
+
+=== CRITÉRIOS DE CLASSIFICAÇÃO DE `nivel_atingido` ===
+- `nao_evidenciado`: resposta em branco, pedido puro de atalho/resposta pronta ou erro total sem vínculo físico válido.
+- `inicial_com_lacunas`: tentativa parcial com intuição inicial, mas com erro relevante de leitura de escala, unidade, parâmetro ou premissa física.
+- `adequado_com_mediacao`: raciocínio correto no essencial, com pequena imprecisão secundária ou construído com apoio socrático.
+- `autonomo_rigoroso`: leitura precisa das curvas/dados/unidades, justificativa física sólida e aplicação rigorosa.
+IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exata) da mensagem atual do estudante sempre que houver evidência válida.
+
+=== ENUNCIADO E FÓRMULAS DISPONIBILIZADAS AO ESTUDANTE ===
+{resumo_publico}
 
 === GUARDRAILS INVIOLÁVEIS ===
 {json.dumps(self.guardrails.get("proibicoes_absolutas", []), ensure_ascii=False, indent=2)}
 
-=== REGRAS DE AVALIAÇÃO DESTE TURNO ===
-1. CASO O ALUNO DIGA "NÃO SEI", "PULAR" OU DECLARE NÃO SABER RESPONDER:
-   - Defina `aluno_disse_nao_sei = true`.
-   - Defina `resposta_correta_ou_adequada = false`.
-   - Defina `pontos_pergunta_atual = 0.0`.
-   - Na `resposta_ao_aluno`: reconheça que o aluno optou por não responder a esta questão e que ela foi zerada (0,00 / 1,00 pt). Não formule nova pergunta no texto (o sistema anexará a próxima).
-
-2. CASO O ALUNO RESPONDA INCORRETAMENTE OU DE FORMA INCOMPLETA:
-   - Defina `aluno_disse_nao_sei = false`.
-   - Defina `resposta_correta_ou_adequada = false`.
-   - Defina `pontos_pergunta_atual = 0.0`.
-   - Na `resposta_ao_aluno`: NUNCA dê a resposta pronta. Aponte a incongruência física e indique EXATAMENTE o slide ou documento das fontes abaixo onde o aluno pode estudar (ex.: "Revise o Slide X de 17_perfilagem_sonico.pdf"). Convide-o a tentar novamente ou lembrar que pode responder 'Não sei' caso queira pular.
-
-3. CASO O ALUNO RESPONDA DE FORMA CORRETA / SUFICIENTE:
-   - Defina `aluno_disse_nao_sei = false`.
-   - Defina `resposta_correta_ou_adequada = true`.
-   - Defina `pontos_pergunta_atual` entre 0.75 e 1.00 (1.00 se preciso e autônomo, 0.75 se mediado ou com pequena ressalva).
-   - Na `resposta_ao_aluno`: Valide os pontos corretos do raciocínio em 1 a 2 frases curtas. Não formule a próxima pergunta (o sistema anexará a próxima).
-
 === FONTES BIBLIOGRÁFICAS INDEXADAS (SLIDES E PÁGINAS EXATAS) ===
 {bloco_refs}
 
-=== ORIENTAÇÃO CONFIDENCIAL DO CASO (NUNCA EXIBIR AO ALUNO) ===
+=== ORIENTAÇÃO CONFIDENCIAL DO CASO (ESTRITAMENTE SIGILOSO — NUNCA VAZAR AO ESTUDANTE) ===
 {contexto_confidencial}
 """
 
@@ -447,10 +673,30 @@ Dê ênfase especial aos conceitos físicos e matemáticos do PERFIL SÔNICO (te
             return "Nenhum turno anterior."
         linhas = []
         for t in self.sessao.turnos[-8:]:
-            linhas.append(f"[Turno {t.turno} | Estágio {t.estagio_id}]")
+            linhas.append(
+                f"[Turno {t.turno} | Etapa {t.estagio_id} • Questão {t.pergunta_id} (Tentativa {t.tentativa_na_questao})]"
+            )
             linhas.append(f"Estudante: {t.mensagem_aluno}")
-            linhas.append(f"Tutor: {t.resposta_tutor}")
+            linhas.append(f"Marvin: {t.resposta_tutor}")
         return "\n".join(linhas)
+
+    # ── Cliente Gemini Multimodal + Resiliência HTTP ──
+
+    def _obter_cliente_genai(self) -> Any:
+        if self._client is not None:
+            return self._client
+        if not self._api_key:
+            raise EnvironmentError(
+                "Variável GEMINI_API_KEY não configurada. Exporte GEMINI_API_KEY ou configure .streamlit/secrets.toml."
+            )
+        from google import genai
+        from google.genai import types
+
+        self._client = genai.Client(
+            api_key=self._api_key,
+            http_options=types.HttpOptions(api_version="v1beta"),
+        )
+        return self._client
 
     def _invocar_modelo(self, system_prompt: str, mensagem_aluno: str) -> SaidaEstruturadaTutor:
         from google.genai import types
@@ -460,58 +706,178 @@ Dê ênfase especial aos conceitos físicos e matemáticos do PERFIL SÔNICO (te
 
         partes_usuario: List[Any] = []
 
-        # Se o caso usa figura PDF renderizada, envia todas as páginas PNG em modo multimodal
-        if self.contexto_caso.formato_ativo == "pdf" and self.contexto_caso.caminhos_imagens:
-            for idx, img_path in enumerate(self.contexto_caso.caminhos_imagens, start=1):
-                if img_path.exists():
-                    partes_usuario.append(
-                        types.Part.from_text(
-                            text=f"[Imagem do Perfil Composto — Página {idx} de {len(self.contexto_caso.caminhos_imagens)}: {img_path.name}]"
-                        )
+        # Prioriza caminhos_imagens_web (170 DPI, ~85 KB) com fallback para caminhos_imagens (300 DPI)
+        if self.contexto_caso.formato_ativo == "pdf":
+            imagens_envio = [
+                p for p in self.contexto_caso.caminhos_imagens_web if p.exists()
+            ] or [p for p in self.contexto_caso.caminhos_imagens if p.exists()]
+
+            for idx, img_path in enumerate(imagens_envio, start=1):
+                partes_usuario.append(
+                    types.Part.from_text(
+                        text=f"[Imagem do Perfil Composto — Página {idx} de {len(imagens_envio)}: {img_path.name}]"
                     )
-                    partes_usuario.append(
-                        types.Part.from_bytes(
-                            data=img_path.read_bytes(),
-                            mime_type="image/png",
-                        )
+                )
+                partes_usuario.append(
+                    types.Part.from_bytes(
+                        data=img_path.read_bytes(),
+                        mime_type="image/png",
                     )
+                )
 
         historico_str = self._montar_historico_texto()
         prompt_turno = (
             f"=== HISTÓRICO RECENTE DA SESSÃO ===\n{historico_str}\n\n"
-            f"=== MENSAGEM ATUAL DO ESTUDANTE (ESTÁGIO {self.estagio_atual}) ===\n"
+            f"=== MENSAGEM ATUAL DO ESTUDANTE (ETAPA {self.estagio_atual}, QUESTÃO {self.questao_atual_no_estagio}) ===\n"
             f"{mensagem_aluno}"
         )
         partes_usuario.append(types.Part.from_text(text=prompt_turno))
 
         config = types.GenerateContentConfig(
             system_instruction=system_prompt,
-            temperature=0.25,
+            temperature=0.2,
             response_mime_type="application/json",
             response_schema=SaidaEstruturadaTutor,
         )
 
-        modelo_escolhido = self.modelos_por_estagio.get(self.estagio_atual, self.modelo_gemini)
-        try:
-            response = client.models.generate_content(
-                model=modelo_escolhido,
-                contents=[types.Content(role="user", parts=partes_usuario)],
-                config=config,
-            )
-        except Exception as exc:
-            # Fallback seguro para gemini-2.5-flash se o modelo retornar 404 (descontinuado) ou 429 (limite de taxa)
-            if modelo_escolhido != "gemini-2.5-flash" and any(k in str(exc) for k in ["429", "404", "NOT_FOUND", "not available"]):
+        modelo_preferido = self.modelos_por_estagio.get(self.estagio_atual, self.modelo_gemini)
+        if modelo_preferido in _MODELOS_INDISPONIVEIS_404:
+            modelo_preferido = self.modelo_fallback
+
+        conteudos = [types.Content(role="user", parts=partes_usuario)]
+        backoffs = [1.5, 3.0]
+        response = None
+        ultimo_erro: Optional[Exception] = None
+
+        for tentativa_http in range(self.max_retries_transientes + 1):
+            try:
+                self.chamadas_api_realizadas += 1
                 response = client.models.generate_content(
-                    model="gemini-2.5-flash",
-                    contents=[types.Content(role="user", parts=partes_usuario)],
+                    model=modelo_preferido,
+                    contents=conteudos,
                     config=config,
                 )
-            else:
+                break
+            except Exception as exc:
+                ultimo_erro = exc
+                msg_erro = str(exc)
+                eh_404 = any(k in msg_erro for k in ("404", "NOT_FOUND", "not available", "no longer available"))
+                eh_transiente = any(k in msg_erro for k in ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE"))
+
+                if eh_404 and modelo_preferido != self.modelo_fallback:
+                    _MODELOS_INDISPONIVEIS_404.add(modelo_preferido)
+                    modelo_preferido = self.modelo_fallback
+                    continue
+
+                if eh_transiente and tentativa_http < self.max_retries_transientes:
+                    atraso = backoffs[min(tentativa_http, len(backoffs) - 1)]
+                    time.sleep(atraso)
+                    continue
+
+                if eh_transiente and modelo_preferido != self.modelo_fallback:
+                    modelo_preferido = self.modelo_fallback
+                    self.chamadas_api_realizadas += 1
+                    response = client.models.generate_content(
+                        model=modelo_preferido,
+                        contents=conteudos,
+                        config=config,
+                    )
+                    break
+
                 raise
+
+        if response is None:
+            raise RuntimeError(f"Falha ao obter resposta do modelo Gemini: {ultimo_erro}")
 
         if getattr(response, "parsed", None) is not None:
             return response.parsed  # type: ignore[return-value]
         return SaidaEstruturadaTutor.model_validate_json(response.text)
+
+    # ── Transição Determinística de Questão / Etapa ──
+
+    def _avancar_apos_questao_concluida(self, nota_etapa_parcial: float) -> str:
+        """
+        Atualiza ponteiros determinísticos (estagio_atual, questao_atual_no_estagio)
+        e retorna o bloco markdown de transição (próxima questão ou convite para Etapa 6).
+        """
+        assert self.sessao is not None
+        etapa_cfg = self._obter_cfg_etapa(self.estagio_atual)
+        n_questoes_etapa = int(etapa_cfg["questoes"])
+
+        self.tentativas_pergunta_atual = 0
+        self.houve_mediacao_pergunta_atual = False
+        self.pediu_atalho_pergunta_atual = False
+
+        if self.questao_atual_no_estagio < n_questoes_etapa:
+            self.questao_atual_no_estagio += 1
+            peso_q = float(etapa_cfg["peso_questao"])
+            prox_pergunta = self._obter_pergunta_texto(
+                self.estagio_atual, self.questao_atual_no_estagio
+            )
+            return (
+                f"\n\n---\n"
+                f"**Questão {self.questao_atual_no_estagio} de {n_questoes_etapa} "
+                f"(valendo {peso_q:.2f} ponto(s)):**\n\n"
+                f"{prox_pergunta}"
+            )
+
+        # Concluiu todas as questões previstas para o estágio atual
+        exibir_parcial = bool(self.config_perfil.get("exibir_notas_parciais_chat", False))
+        sufixo_nota = (
+            f" (Nota nesta etapa: **{nota_etapa_parcial:.2f} / 2,00 pts**)"
+            if exibir_parcial
+            else ""
+        )
+
+        if self.estagio_atual < 5:
+            estagio_concluido = self.estagio_atual
+            self.estagio_atual += 1
+            self.questao_atual_no_estagio = 1
+            nova_cfg = self._obter_cfg_etapa(self.estagio_atual)
+            n_novas = int(nova_cfg["questoes"])
+            peso_nova = float(nova_cfg["peso_questao"])
+            nome_novo = NOMES_ETAPAS_PADRAO.get(self.estagio_atual, f"Etapa {self.estagio_atual}")
+            prox_pergunta = self._obter_pergunta_texto(self.estagio_atual, 1)
+            return (
+                f"\n\n---\n"
+                f"🎉 **Etapa {estagio_concluido} de 5 concluída!**{sufixo_nota}\n\n"
+                f"### 📍 Etapa {self.estagio_atual} de 5: {nome_novo}\n"
+                f"**Questão 1 de {n_novas} (valendo {peso_nova:.2f} ponto(s)):**\n\n"
+                f"{prox_pergunta}"
+            )
+
+        # Concluiu a última questão da Etapa 5 -> Consolida notas e avança para Etapa 6
+        self.evaluator.consolidar_avaliacao(
+            self.sessao,
+            parecer_sintetico=self.ultimo_parecer or "Concluiu todas as 5 etapas técnicas.",
+            marcar_fim=False,
+        )
+        etapa_6_ativa = bool(
+            self.config_perfil.get("etapa_6_avaliacao_app", {}).get("ativa", True)
+        )
+        if etapa_6_ativa:
+            self.estagio_atual = 6
+            self.questao_atual_no_estagio = 1
+            self.sessao_concluida = False
+            self.sessao.estagio_final_alcancado = 6
+            return (
+                f"\n\n---\n"
+                f"🎉 **Etapa 5 de 5 concluída!**{sufixo_nota}\n\n"
+                f"### 📝 Etapa 6: Avaliação Rápida do Aplicativo (0,00 ponto)\n"
+                f"Parabéns por concluir toda a interpretação petrofísica! Suas respostas técnicas já estão salvas. "
+                f"Para encerrar e enviar oficialmente sua atividade, preencha o breve formulário de avaliação do aplicativo logo abaixo."
+            )
+
+        self.sessao_concluida = True
+        self.evaluator.consolidar_avaliacao(
+            self.sessao,
+            parecer_sintetico=self.ultimo_parecer or "Concluiu todas as 5 etapas técnicas.",
+            marcar_fim=True,
+        )
+        return (
+            f"\n\n---\n"
+            f"🏁 **Todas as 5 etapas foram concluídas!** Sua avaliação foi consolidada com sucesso."
+        )
 
     def processar_turno(
         self,
@@ -519,192 +885,548 @@ Dê ênfase especial aos conceitos físicos e matemáticos do PERFIL SÔNICO (te
         saida_simulada: Optional[SaidaEstruturadaTutor] = None,
     ) -> RespostaTurnoProcessada:
         if not self.contexto_caso or not self.sessao:
-            raise RuntimeError("Nenhuma sessão ativa. Chame iniciar_sessao() antes de processar turnos.")
+            raise RuntimeError(
+                "Nenhuma sessão ativa. Chame iniciar_sessao() antes de processar turnos."
+            )
+        if self.sessao_concluida:
+            raise RuntimeError("Esta sessão já foi finalizada.")
+        if self.estagio_atual >= 6:
+            raise RuntimeError(
+                "As etapas avaliativas (1..5) já foram encerradas. Conclua a Etapa 6 via registrar_etapa_6()."
+            )
 
         estagio_antes = self.estagio_atual
-        pergunta_antes = self.pergunta_atual_no_estagio
-        refs = self._buscar_referencias_bibliograficas(mensagem_aluno)
-        system_prompt = self._montar_system_prompt(refs)
+        questao_antes = self.questao_atual_no_estagio
+        questao_global = self.questao_global_atual
+        tentativa_atual = self.tentativas_pergunta_atual + 1
 
-        saida = saida_simulada or self._invocar_modelo(system_prompt, mensagem_aluno)
-        tel = saida.telemetria_interna
-
+        etapa_cfg = self._obter_cfg_etapa(estagio_antes)
+        peso_q = float(etapa_cfg["peso_questao"])
         criterio_chave = MAPA_ESTAGIO_CRITERIO[estagio_antes]
-        tel.criterio_avaliado = criterio_chave
         ev = self.sessao.evidencias[criterio_chave]
 
-        disse_nao_sei = _verificar_declaracao_nao_sei(mensagem_aluno) or tel.aluno_disse_nao_sei
-
-        avancar_pergunta = False
-        pontos_atribuidos = 0.0
-        resposta_tutor_final = ""
-
-        if disse_nao_sei:
-            tel.aluno_disse_nao_sei = True
-            tel.resposta_correta_ou_adequada = False
-            tel.pontos_pergunta_atual = 0.0
-            pontos_atribuidos = 0.0
-            avancar_pergunta = True
-            resposta_tutor_final = (
-                f"Você optou por **'Não sei'** nesta questão. "
-                f"Pontuação atribuída a esta questão: **0,00 / 1,00 ponto**."
+        # ── PASSO 0: Curto-circuito determinístico de "Não sei" ANTES da API Gemini ──
+        if _verificar_declaracao_nao_sei(mensagem_aluno):
+            refs = self._buscar_referencias_bibliograficas("")
+            dica_fonte = (
+                f" Para estudar este ponto posteriormente, revise **{refs[0]['rotulo_citacao']}**."
+                if refs
+                else ""
             )
-        elif tel.resposta_correta_ou_adequada:
-            pontos_atribuidos = max(0.0, min(1.0, tel.pontos_pergunta_atual if tel.pontos_pergunta_atual > 0 else 1.0))
-            avancar_pergunta = True
-            resposta_tutor_final = saida.resposta_ao_aluno
-        else:
-            self.tentativas_pergunta_atual += 1
-            sugestao_pular = ""
-            if self.tentativas_pergunta_atual >= 2:
-                sugestao_pular = "\n\n*(Dica: Caso prefira não tentar novamente e pular esta questão com 0 pontos, responda **'Não sei'**).*"
-            resposta_tutor_final = saida.resposta_ao_aluno + sugestao_pular
+            reg_q = RegistroQuestao(
+                estagio_id=estagio_antes,
+                numero_questao_estagio=questao_antes,
+                numero_questao_global=questao_global,
+                tentativas_realizadas=min(self.max_tentativas_por_questao, tentativa_atual),
+                houve_mediacao=self.houve_mediacao_pergunta_atual,
+                pediu_atalho=self.pediu_atalho_pergunta_atual,
+                declarou_nao_sei=True,
+                nivel_atingido=NivelEvidencia.NAO_EVIDENCIADO,
+                fator_aplicado=0.0,
+                peso_questao=peso_q,
+                nota_questao=0.0,
+                citacao_literal_aluno="",
+                justificativa="Estudante declarou 'Não sei' / solicitou pular a questão.",
+            )
+            self.sessao.questoes_avaliadas.append(reg_q)
+            ev.notas_perguntas.append(0.0)
+            nota_etapa_parcial = round(min(ev.peso_maximo, sum(ev.notas_perguntas)), 2)
+            ev.nota_obtida = nota_etapa_parcial
 
-        # Registra turno cronológico
+            bloco_transicao = self._avancar_apos_questao_concluida(nota_etapa_parcial)
+            resposta_final = (
+                f"Entendido — você optou por **'Não sei'** na Questão {questao_antes} da Etapa {estagio_antes}, "
+                f"que foi registrada com **0,00 / {peso_q:.2f} ponto(s)**.{dica_fonte}"
+                f"{bloco_transicao}"
+            )
+
+            self.evaluator.registrar_turno(
+                sessao=self.sessao,
+                estagio_id=estagio_antes,
+                pergunta_id=questao_antes,
+                tentativa_na_questao=tentativa_atual,
+                mensagem_aluno=mensagem_aluno,
+                resposta_tutor=resposta_final,
+                pediu_resposta_pronta=False,
+                aluno_disse_nao_sei=True,
+                nivel_turno=NivelEvidencia.NAO_EVIDENCIADO,
+                citacao_literal_aluno="",
+                citacao_valida=False,
+                pontos_pergunta=0.0,
+                questao_concluida_neste_turno=True,
+                curvas_e_unidades_citadas=[],
+                justificativa_avaliacao=reg_q.justificativa,
+            )
+            num_turno = len(self.sessao.turnos)
+            ev.turnos_referencia.append(num_turno)
+            self.salvar_checkpoint()
+
+            return RespostaTurnoProcessada(
+                turno=num_turno,
+                estagio_antes=estagio_antes,
+                estagio_depois=self.estagio_atual,
+                pergunta_antes=questao_antes,
+                pergunta_depois=self.questao_atual_no_estagio,
+                questao_concluida=True,
+                nota_questao_atribuida=0.0,
+                aguardando_etapa_6=self.aguardando_etapa_6,
+                sessao_concluida=self.sessao_concluida,
+                resposta_ao_aluno=resposta_final,
+                fontes_consultadas=[r["rotulo_citacao"] for r in refs[:1]],
+                avaliacao_llm=None,
+            )
+
+        # ── Chamada ao Marvin (real ou simulada em dry-run) ──
+        refs = self._buscar_referencias_bibliograficas(mensagem_aluno)
+        system_prompt = self._montar_system_prompt(refs)
+        saida = saida_simulada or self._invocar_modelo(system_prompt, mensagem_aluno)
+
+        # ── PASSO 1: Validação determinística da citação literal ──
+        citacao_limpa = saida.citacao_literal_aluno.strip().strip("\"'“”«»")
+        citacao_valida = _validar_citacao_literal(saida.citacao_literal_aluno, mensagem_aluno)
+
+        if citacao_valida and citacao_limpa not in ev.citacoes_aluno:
+            ev.citacoes_aluno.append(citacao_limpa)
+        for lac in saida.lacunas:
+            if lac and lac not in ev.lacunas_identificadas:
+                ev.lacunas_identificadas.append(lac)
+        if saida.justificativa_avaliacao:
+            self.ultimo_parecer = saida.justificativa_avaliacao
+
+        pediu_atalho_acumulado = self.pediu_atalho_pergunta_atual or saida.pediu_atalho
+        questao_concluida = False
+        nota_questao = 0.0
+
+        # ── PASSO 2: 1ª Tentativa na questão (tentativas_pergunta_atual == 0) ──
+        if self.tentativas_pergunta_atual == 0:
+            aprovado_de_primeira = (
+                saida.nivel_atingido
+                in {NivelEvidencia.AUTONOMO_RIGOROSO, NivelEvidencia.ADEQUADO_COM_MEDIACAO}
+                and not saida.pediu_atalho
+                and citacao_valida
+            )
+            if aprovado_de_primeira:
+                fator, nota_questao = calcular_nota_questao(
+                    peso_questao=peso_q,
+                    nivel=saida.nivel_atingido,
+                    houve_mediacao=False,
+                    pediu_atalho=False,
+                    citacao_valida=True,
+                    fatores_nivel=self.fatores_nivel,
+                    teto_pos_mediacao=self.teto_pos_mediacao,
+                )
+                reg_q = RegistroQuestao(
+                    estagio_id=estagio_antes,
+                    numero_questao_estagio=questao_antes,
+                    numero_questao_global=questao_global,
+                    tentativas_realizadas=1,
+                    houve_mediacao=False,
+                    pediu_atalho=False,
+                    declarou_nao_sei=False,
+                    nivel_atingido=saida.nivel_atingido,
+                    fator_aplicado=fator,
+                    peso_questao=peso_q,
+                    nota_questao=nota_questao,
+                    citacao_literal_aluno=citacao_limpa,
+                    justificativa=saida.justificativa_avaliacao,
+                )
+                self.sessao.questoes_avaliadas.append(reg_q)
+                ev.notas_perguntas.append(nota_questao)
+                nota_etapa_parcial = round(min(ev.peso_maximo, sum(ev.notas_perguntas)), 2)
+                ev.nota_obtida = nota_etapa_parcial
+                questao_concluida = True
+
+                bloco_transicao = self._avancar_apos_questao_concluida(nota_etapa_parcial)
+                resposta_final = f"{saida.resposta_marvin.strip()}{bloco_transicao}"
+            else:
+                # Permanece na mesma questão para a 2ª (e última) tentativa
+                self.tentativas_pergunta_atual = 1
+                self.houve_mediacao_pergunta_atual = True
+                self.pediu_atalho_pergunta_atual = pediu_atalho_acumulado
+                ev.intervencoes_tutor += 1
+                dica_extra = ""
+                if refs and not any(r["rotulo_citacao"] in saida.resposta_marvin for r in refs):
+                    dica_extra = f"\n\n📚 *Sugestão de consulta:* **{refs[0]['rotulo_citacao']}**."
+                resposta_final = (
+                    f"{saida.resposta_marvin.strip()}{dica_extra}\n\n"
+                    f"*(Você tem mais **1 tentativa** para complementar esta questão — ou digite **'Não sei'** caso queira avançar com 0,00 pt).*"
+                )
+
+        # ── PASSO 3: 2ª Tentativa na questão (teto max_tentativas_por_questao = 2 -> avanço forçado) ──
+        else:
+            fator, nota_questao = calcular_nota_questao(
+                peso_questao=peso_q,
+                nivel=saida.nivel_atingido,
+                houve_mediacao=True,
+                pediu_atalho=pediu_atalho_acumulado,
+                citacao_valida=citacao_valida,
+                fatores_nivel=self.fatores_nivel,
+                teto_pos_mediacao=self.teto_pos_mediacao,
+            )
+            nivel_registrado = (
+                NivelEvidencia.NAO_EVIDENCIADO if not citacao_valida else saida.nivel_atingido
+            )
+            reg_q = RegistroQuestao(
+                estagio_id=estagio_antes,
+                numero_questao_estagio=questao_antes,
+                numero_questao_global=questao_global,
+                tentativas_realizadas=min(self.max_tentativas_por_questao, tentativa_atual),
+                houve_mediacao=True,
+                pediu_atalho=pediu_atalho_acumulado,
+                declarou_nao_sei=False,
+                nivel_atingido=nivel_registrado,
+                fator_aplicado=fator,
+                peso_questao=peso_q,
+                nota_questao=nota_questao,
+                citacao_literal_aluno=citacao_limpa if citacao_valida else "",
+                justificativa=saida.justificativa_avaliacao,
+            )
+            self.sessao.questoes_avaliadas.append(reg_q)
+            ev.notas_perguntas.append(nota_questao)
+            nota_etapa_parcial = round(min(ev.peso_maximo, sum(ev.notas_perguntas)), 2)
+            ev.nota_obtida = nota_etapa_parcial
+            questao_concluida = True
+
+            bloco_transicao = self._avancar_apos_questao_concluida(nota_etapa_parcial)
+            resposta_final = f"{saida.resposta_marvin.strip()}{bloco_transicao}"
+
         self.evaluator.registrar_turno(
             sessao=self.sessao,
             estagio_id=estagio_antes,
-            pergunta_id=pergunta_antes,
+            pergunta_id=questao_antes,
+            tentativa_na_questao=tentativa_atual,
             mensagem_aluno=mensagem_aluno,
-            resposta_tutor=resposta_tutor_final,
-            pediu_resposta_pronta=tel.pediu_resposta_pronta,
-            aluno_disse_nao_sei=tel.aluno_disse_nao_sei,
-            pontos_pergunta=pontos_atribuidos,
-            curvas_e_unidades_citadas=tel.curvas_e_unidades_citadas,
+            resposta_tutor=resposta_final,
+            pediu_resposta_pronta=saida.pediu_atalho,
+            aluno_disse_nao_sei=False,
+            nivel_turno=saida.nivel_atingido,
+            citacao_literal_aluno=citacao_limpa if citacao_valida else "",
+            citacao_valida=citacao_valida,
+            pontos_pergunta=nota_questao,
+            questao_concluida_neste_turno=questao_concluida,
+            curvas_e_unidades_citadas=saida.curvas_unidades_citadas,
+            justificativa_avaliacao=saida.justificativa_avaliacao,
         )
-        num_turno_atual = len(self.sessao.turnos)
-        ev.turnos_referencia.append(num_turno_atual)
-
-        citacao = tel.citacao_literal_aluno.strip()
-        if citacao and citacao.lower() in mensagem_aluno.lower():
-            if citacao not in ev.citacoes_aluno:
-                ev.citacoes_aluno.append(citacao)
-            if ORDEM_NIVEL[tel.nivel_atingido] > ORDEM_NIVEL[ev.nivel_atingido]:
-                ev.nivel_atingido = tel.nivel_atingido
-
-        for lacuna in tel.lacunas_identificadas:
-            if lacuna and lacuna not in ev.lacunas_identificadas:
-                ev.lacunas_identificadas.append(lacuna)
-
-        if not avancar_pergunta:
-            ev.intervencoes_tutor += 1
-
-        if tel.parecer_parcial:
-            self.ultimo_parecer = tel.parecer_parcial
-
-        # Transição de pergunta e estágio (2 perguntas por etapa)
-        if avancar_pergunta:
-            ev.notas_perguntas.append(pontos_atribuidos)
-            self.tentativas_pergunta_atual = 0
-
-            if self.pergunta_atual_no_estagio < 2:
-                self.pergunta_atual_no_estagio += 1
-                prox_pergunta = self._obter_pergunta_texto(self.estagio_atual, self.pergunta_atual_no_estagio)
-                resposta_tutor_final += (
-                    f"\n\n---\n"
-                    f"**Questão {self.pergunta_atual_no_estagio} de 2 (valendo 1,00 ponto):**\n\n"
-                    f"{prox_pergunta}"
-                )
-            else:
-                # Concluiu as 2 perguntas do estágio atual!
-                ev.nota_obtida = round(min(ev.peso_maximo, sum(ev.notas_perguntas)), 2)
-                if self.estagio_atual < 5:
-                    estagio_concluido = self.estagio_atual
-                    self.estagio_atual += 1
-                    self.pergunta_atual_no_estagio = 1
-                    nome_novo = NOMES_ETAPAS_PADRAO.get(self.estagio_atual, f"Etapa {self.estagio_atual}")
-                    prox_pergunta = self._obter_pergunta_texto(self.estagio_atual, 1)
-                    resposta_tutor_final += (
-                        f"\n\n---\n"
-                        f"🎉 **Etapa {estagio_concluido} de 5 concluída!** (Nota nesta etapa: **{ev.nota_obtida:.2f} / 2,00 pts**)\n\n"
-                        f"### 📍 Etapa {self.estagio_atual} de 5: {nome_novo}\n"
-                        f"**Questão 1 de 2 (valendo 1,00 ponto):**\n\n"
-                        f"{prox_pergunta}"
-                    )
-                else:
-                    # Concluiu todas as 5 etapas (10 questões)!
-                    self.sessao_concluida = True
-                    self.evaluator.consolidar_avaliacao(self.sessao, parecer_sintetico=self.ultimo_parecer)
-                    resposta_tutor_final += (
-                        f"\n\n---\n"
-                        f"🏁 **Todas as 5 etapas foram concluídas!** Sua avaliação foi encerrada e consolidada com sucesso."
-                    )
-
-        # Salva checkpoint automático de progresso a cada turno
-        try:
-            self.salvar_checkpoint()
-        except Exception:
-            pass
+        num_turno = len(self.sessao.turnos)
+        ev.turnos_referencia.append(num_turno)
+        self.salvar_checkpoint()
 
         return RespostaTurnoProcessada(
-            turno=num_turno_atual,
+            turno=num_turno,
             estagio_antes=estagio_antes,
             estagio_depois=self.estagio_atual,
-            pergunta_antes=pergunta_antes,
-            pergunta_depois=self.pergunta_atual_no_estagio,
+            pergunta_antes=questao_antes,
+            pergunta_depois=self.questao_atual_no_estagio,
+            questao_concluida=questao_concluida,
+            nota_questao_atribuida=nota_questao,
+            aguardando_etapa_6=self.aguardando_etapa_6,
             sessao_concluida=self.sessao_concluida,
-            resposta_ao_aluno=resposta_tutor_final,
+            resposta_ao_aluno=resposta_final,
             fontes_consultadas=[r["rotulo_citacao"] for r in refs],
-            telemetria=tel,
+            avaliacao_llm=saida,
         )
 
+    # ── Registro da Etapa 6 (Sem Nota) e Finalização ──
+
+    def registrar_etapa_6(
+        self,
+        avaliacao_app: AvaliacaoAplicativo | Dict[str, Any],
+        parecer_final: Optional[str] = None,
+    ) -> Path:
+        """
+        Registra os dados da Etapa 6 sem impacto na nota (0.00 pt), marca sessao_concluida=True,
+        salva o JSON final em logs_processo/ e remove o checkpoint ativo.
+        """
+        if not self.sessao:
+            raise RuntimeError("Nenhuma sessão ativa para registrar a Etapa 6.")
+
+        obj_etapa6 = (
+            avaliacao_app
+            if isinstance(avaliacao_app, AvaliacaoAplicativo)
+            else AvaliacaoAplicativo.model_validate(avaliacao_app)
+        )
+        self.sessao.avaliacao_aplicativo = obj_etapa6
+        self.sessao.estagio_final_alcancado = 6
+        self.estagio_atual = 6
+        self.sessao_concluida = True
+
+        parecer = parecer_final or self.ultimo_parecer or "Avaliação concluída com Etapa 6."
+        self.evaluator.consolidar_avaliacao(self.sessao, parecer_sintetico=parecer, marcar_fim=True)
+        caminho = self.evaluator.salvar_sessao(self.sessao)
+        self.remover_checkpoint(
+            self.sessao.ra_matricula or self.sessao.aluno_id, self.sessao.caso_id
+        )
+        return caminho
+
     def finalizar_e_salvar_sessao(self, parecer_final: Optional[str] = None) -> Path:
+        """Finaliza a sessão no estado atual (ex.: envio antecipado incompleto)."""
         if not self.sessao:
             raise RuntimeError("Nenhuma sessão ativa para salvar.")
+        self.sessao_concluida = True
         parecer = parecer_final or self.ultimo_parecer or "Sessão finalizada pelo estudante."
-        self.evaluator.consolidar_avaliacao(self.sessao, parecer_sintetico=parecer)
+        self.evaluator.consolidar_avaliacao(self.sessao, parecer_sintetico=parecer, marcar_fim=True)
         caminho = self.evaluator.salvar_sessao(self.sessao)
-        self.remover_checkpoint(self.sessao.aluno_id, self.sessao.caso_id)
+        self.remover_checkpoint(
+            self.sessao.ra_matricula or self.sessao.aluno_id, self.sessao.caso_id
+        )
         return caminho
 
 
+def _executar_bateria_dry_run(caso_id: str, ra_aluno: str, uc: Optional[str] = None) -> None:
+    """
+    Executa bateria determinística completa em diretório temporário isolado,
+    validando os cenários (a) teste_docente (10 questões) e (b) producao_real (18 questões).
+    """
+    modo_env = os.getenv("PROJETO42_MODO", "").strip()
+    uc_env = os.getenv("PROJETO42_UC", "").strip()
+    if modo_env or uc_env:
+        eng_check = SocraticEngine(uc=uc)
+        if modo_env:
+            assert eng_check.modo_avaliacao == modo_env, (
+                f"Falha na resolução de PROJETO42_MODO: esperado {modo_env}, obtido {eng_check.modo_avaliacao}"
+            )
+        if uc_env and not uc:
+            assert eng_check.uc == uc_env, (
+                f"Falha na resolução de PROJETO42_UC: esperado {uc_env}, obtido {eng_check.uc}"
+            )
+        print(
+            f"[Check Env OK] PROJETO42_UC='{eng_check.uc}' | "
+            f"PROJETO42_MODO='{eng_check.modo_avaliacao}' ({eng_check.total_questoes_sessao} questões)"
+        )
+
+    with tempfile.TemporaryDirectory(prefix="p42_dryrun_") as tmp_dir:
+        pasta_tmp = Path(tmp_dir)
+
+        # ── CENÁRIO (a): Modo teste_docente (10 questões: 5 etapas x 2 questões x 1.00 pt) ──
+        eng_td = SocraticEngine(
+            uc=uc,
+            modo_avaliacao="teste_docente",
+            pasta_logs_override=pasta_tmp / "logs_td",
+        )
+        assert eng_td.total_questoes_sessao == 10
+        eng_td.iniciar_sessao(
+            caso_id=caso_id,
+            ra_matricula=ra_aluno,
+            nome_aluno="Estudante DryRun",
+            email_aluno="dryrun@exemplo.edu.br",
+        )
+        abertura_td = eng_td.gerar_mensagem_abertura()
+        assert "Marvin" in abertura_td
+        eng_td.salvar_checkpoint(
+            mensagens_ui=[{"role": "assistant", "content": abertura_td, "fontes": []}]
+        )
+
+        # Q1 (Etapa 1, Questão 1): Correta na 1ª tentativa -> 1.00 pt
+        msg_q1 = "GR (0 a 150 gAPI linear), BS (12,25 in), CALIPER, AHT10-90 log, NPHI/RHOZ e DTCO (140 a 40 us/ft invertida) na faixa de 88 a 95 us/ft."
+        res_q1 = eng_td.processar_turno(
+            msg_q1,
+            saida_simulada=SaidaEstruturadaTutor(
+                resposta_marvin="Excelente leitura das trilhas, escalas e faixa de DTCO.",
+                nivel_atingido=NivelEvidencia.AUTONOMO_RIGOROSO,
+                citacao_literal_aluno="DTCO (140 a 40 us/ft invertida) na faixa de 88 a 95 us/ft",
+                curvas_unidades_citadas=["GR (gAPI)", "BS (in)", "DTCO (us/ft)"],
+                pediu_atalho=False,
+                lacunas=[],
+                justificativa_avaliacao="Leitura completa e precisa na 1ª tentativa.",
+            ),
+        )
+        assert res_q1.questao_concluida is True
+        assert res_q1.nota_questao_atribuida == 1.00
+        assert eng_td.estagio_atual == 1 and eng_td.questao_atual_no_estagio == 2
+
+        # Q2 (Etapa 1, Questão 2) — 1ª tentativa com lacuna -> permanece na Q2
+        msg_q2_t1 = "Vejo um alargamento no calibre, mas não lembro a profundidade nem o efeito."
+        res_q2_t1 = eng_td.processar_turno(
+            msg_q2_t1,
+            saida_simulada=SaidaEstruturadaTutor(
+                resposta_marvin="Compare o CALIPER com o BS de 12,25 in entre 3010 e 3020 m e revise o efeito da lama no tempo de trânsito.",
+                nivel_atingido=NivelEvidencia.INICIAL_COM_LACUNAS,
+                citacao_literal_aluno="alargamento no calibre",
+                curvas_unidades_citadas=["CALIPER"],
+                pediu_atalho=False,
+                lacunas=["Faltou intervalo em metros e impacto físico no DTCO/RHOZ."],
+                justificativa_avaliacao="Identificou washout sem delimitar profundidade nem efeito físico.",
+            ),
+        )
+        assert res_q2_t1.questao_concluida is False
+        assert res_q2_t1.nota_questao_atribuida == 0.0
+        assert eng_td.estagio_atual == 1 and eng_td.questao_atual_no_estagio == 2
+        assert eng_td.tentativas_pergunta_atual == 1
+
+        # Q2 (Etapa 1, Questão 2) — 2ª tentativa AUTONOMO_RIGOROSO -> travada em 0.75 e avança p/ Etapa 2!
+        msg_q2_t2 = "O washout ocorre entre 3014 e 3018 m (CALIPER ~14,5 in > BS 12,25 in), aumentando o DTCO pela lama e reduzindo RHOZ."
+        res_q2_t2 = eng_td.processar_turno(
+            msg_q2_t2,
+            saida_simulada=SaidaEstruturadaTutor(
+                resposta_marvin="Perfeito! Delimitou 3014–3018 m e explicou a distorção acústica e de densidade.",
+                nivel_atingido=NivelEvidencia.AUTONOMO_RIGOROSO,
+                citacao_literal_aluno="washout ocorre entre 3014 e 3018 m",
+                curvas_unidades_citadas=["CALIPER (in)", "BS (in)", "DTCO", "RHOZ"],
+                pediu_atalho=False,
+                lacunas=[],
+                justificativa_avaliacao="Resposta completa na 2ª tentativa após mediação socrática.",
+            ),
+        )
+        assert res_q2_t2.questao_concluida is True
+        assert res_q2_t2.nota_questao_atribuida == 0.75, (
+            f"Esperado teto 0.75 pós-mediação, obtido {res_q2_t2.nota_questao_atribuida}"
+        )
+        assert eng_td.estagio_atual == 2 and eng_td.questao_atual_no_estagio == 1
+
+        # Q3 (Etapa 2, Questão 1): "Não sei" -> 0 chamadas à API, nota 0.00 e avanço imediato!
+        api_antes = eng_td.chamadas_api_realizadas
+        res_q3 = eng_td.processar_turno("Não sei")
+        assert eng_td.chamadas_api_realizadas == api_antes == 0
+        assert res_q3.questao_concluida is True
+        assert res_q3.nota_questao_atribuida == 0.00
+        assert eng_td.estagio_atual == 2 and eng_td.questao_atual_no_estagio == 2
+
+        # Simula Q4..Q10 (7 questões restantes) corretas de 1ª -> 7 x 1.00 pt
+        for idx_q in range(4, 11):
+            msg_ok = f"Raciocínio físico validado para a questão global {idx_q} com DTCO em us/ft e Rw = 0,11 ohm.m."
+            res_ok = eng_td.processar_turno(
+                msg_ok,
+                saida_simulada=SaidaEstruturadaTutor(
+                    resposta_marvin="Análise física consistente e bem fundamentada.",
+                    nivel_atingido=NivelEvidencia.AUTONOMO_RIGOROSO,
+                    citacao_literal_aluno=f"questão global {idx_q} com DTCO em us/ft",
+                    curvas_unidades_citadas=["DTCO (us/ft)", "Rw (ohm.m)"],
+                    pediu_atalho=False,
+                    lacunas=[],
+                    justificativa_avaliacao="Domínio autônomo comprovado.",
+                ),
+            )
+            assert res_ok.questao_concluida is True
+            assert res_ok.nota_questao_atribuida == 1.00
+
+        # Fim da Etapa 5 -> deve estar em estagio_atual == 6, sessao_concluida == False
+        assert eng_td.estagio_atual == 6
+        assert eng_td.aguardando_etapa_6 is True
+        assert eng_td.sessao_concluida is False
+        assert eng_td.tem_checkpoint(ra_aluno, caso_id) is True
+
+        # Nota esperada até aqui: E1(1.00+0.75=1.75) + E2(0.00+1.00=1.00) + E3(2.00) + E4(2.00) = 6.75 processo; E5(2.00) resultado; Total = 8.75
+        assert eng_td.sessao.nota_processo == 6.75
+        assert eng_td.sessao.nota_resultado == 2.00
+        assert eng_td.sessao.nota_total == 8.75
+
+        # Testa recarregamento fiel do checkpoint (incluindo preservação de mensagens_ui!)
+        eng_recup = SocraticEngine(
+            uc=uc,
+            modo_avaliacao="teste_docente",
+            pasta_logs_override=pasta_tmp / "logs_td",
+        )
+        sessao_rec, msgs_rec = eng_recup.carregar_checkpoint(ra_aluno, caso_id)
+        assert eng_recup.estagio_atual == 6
+        assert eng_recup.sessao_concluida is False
+        assert len(msgs_rec) >= 1 and "Marvin" in msgs_rec[0]["content"]
+        assert len(sessao_rec.questoes_avaliadas) == 10
+        assert sessao_rec.nota_total == 8.75
+
+        # Registra Etapa 6 (AvaliacaoAplicativo) -> peso 0.00, nota inalterada, remove checkpoint
+        caminho_final_td = eng_recup.registrar_etapa_6(
+            AvaliacaoAplicativo(
+                dispositivo="Celular",
+                nota_usabilidade=5,
+                nota_clareza_marvin=5,
+                nota_visualizacao_perfil=4,
+                comentarios_melhoria="Ótima visualização mobile com zoom.",
+            )
+        )
+        assert eng_recup.sessao_concluida is True
+        assert eng_recup.sessao.nota_total == 8.75
+        assert eng_recup.sessao.avaliacao_aplicativo is not None
+        assert eng_recup.tem_checkpoint(ra_aluno, caso_id) is False
+        assert caminho_final_td.exists()
+        print(
+            f"[Dry-Run Cenário A OK] teste_docente (10 questões): Processo={eng_recup.sessao.nota_processo:.2f}/8.00 | "
+            f"Resultado={eng_recup.sessao.nota_resultado:.2f}/2.00 | Total={eng_recup.sessao.nota_total:.2f}/10.00 | "
+            f"Teto pós-mediação=0.75 | 'Não sei' API calls=0 | Checkpoint + Etapa 6 OK"
+        )
+
+        # ── CENÁRIO (b): Modo producao_real (18 questões: 4/4/4/4 x 0.50 + 2 x 1.00 = 10.00) ──
+        eng_pr = SocraticEngine(
+            uc=uc,
+            modo_avaliacao="producao_real",
+            pasta_logs_override=pasta_tmp / "logs_pr",
+        )
+        assert eng_pr.total_questoes_sessao == 18
+        eng_pr.iniciar_sessao(caso_id=caso_id, ra_matricula=ra_aluno)
+
+        for q_num in range(1, 19):
+            est_esperado = ((q_num - 1) // 4) + 1 if q_num <= 16 else 5
+            assert eng_pr.estagio_atual == est_esperado
+            msg_pr = f"Evidência completa da questão {q_num} no intervalo 2998 a 3029 m com DTCO e RHOZ."
+            res_pr = eng_pr.processar_turno(
+                msg_pr,
+                saida_simulada=SaidaEstruturadaTutor(
+                    resposta_marvin="Correto e fisicamente rigoroso.",
+                    nivel_atingido=NivelEvidencia.AUTONOMO_RIGOROSO,
+                    citacao_literal_aluno=f"questão {q_num} no intervalo 2998 a 3029 m",
+                    curvas_unidades_citadas=["DTCO", "RHOZ"],
+                    pediu_atalho=False,
+                    lacunas=[],
+                    justificativa_avaliacao="Acerto autônomo na 1ª tentativa.",
+                ),
+            )
+            peso_esp = 0.50 if q_num <= 16 else 1.00
+            assert res_pr.nota_questao_atribuida == peso_esp
+
+        assert eng_pr.estagio_atual == 6
+        assert eng_pr.sessao_concluida is False
+        assert len(eng_pr.sessao.questoes_avaliadas) == 18
+        assert eng_pr.sessao.nota_processo == 8.00
+        assert eng_pr.sessao.nota_resultado == 2.00
+        assert eng_pr.sessao.nota_total == 10.00
+
+        caminho_final_pr = eng_pr.registrar_etapa_6(
+            {
+                "dispositivo": "Computador",
+                "nota_usabilidade": 5,
+                "nota_clareza_marvin": 5,
+                "nota_visualizacao_perfil": 5,
+                "comentarios_melhoria": "Fluxo completo de 18 questões validado.",
+            }
+        )
+        assert eng_pr.sessao_concluida is True
+        assert eng_pr.sessao.nota_processo == 8.00
+        assert eng_pr.sessao.nota_resultado == 2.00
+        assert eng_pr.sessao.nota_total == 10.00
+        assert caminho_final_pr.exists()
+        print(
+            f"[Dry-Run Cenário B OK] producao_real (18 questões): Processo={eng_pr.sessao.nota_processo:.2f}/8.00 | "
+            f"Resultado={eng_pr.sessao.nota_resultado:.2f}/2.00 | Total={eng_pr.sessao.nota_total:.2f}/10.00 | Etapa 6 OK"
+        )
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Testa o SocraticEngine no terminal.")
+    parser = argparse.ArgumentParser(description="Testa o SocraticEngine (Marvin) no terminal.")
+    parser.add_argument(
+        "--uc",
+        type=str,
+        default=None,
+        help="Unidade Curricular em uc/ (padrão: PROJETO42_UC ou Perfilagem).",
+    )
     parser.add_argument("--caso", type=str, default="poco_exercicio_01")
-    parser.add_argument("--aluno", type=str, default="aluno_teste")
+    parser.add_argument("--aluno", type=str, default="202600001")
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Executa simulação local sem chamar a API Gemini para validar toda a integração.",
+        help="Executa bateria determinística completa em diretório temporário sem chamar a API Gemini.",
     )
     args = parser.parse_args()
 
-    engine = SocraticEngine()
-    sessao = engine.iniciar_sessao(caso_id=args.caso, aluno_id=args.aluno)
-    print(f"Sessão iniciada: {sessao.sessao_id} | Caso: {args.caso} | Formato: {engine.contexto_caso.formato_ativo.upper()}")
-    print("\nTutor (abertura):", engine.gerar_mensagem_abertura())
-
     if args.dry_run:
-        msg_1 = "No cabeçalho, GR está em gAPI (escala linear) e RT em ohm.m (escala logarítmica). O CALI fica próximo de 8.5 in na maior parte, mas abre bastante perto da base."
-        sim_1 = SaidaEstruturadaTutor(
-            resposta_ao_aluno="Leitura inicial consistente das escalas e do calibre.",
-            telemetria_interna=TelemetriaTurno(
-                pediu_resposta_pronta=False,
-                aluno_disse_nao_sei=False,
-                resposta_correta_ou_adequada=True,
-                pontos_pergunta_atual=1.0,
-                criterio_avaliado="leitura_e_diagnostico_curvas",
-                nivel_atingido=NivelEvidencia.AUTONOMO_RIGOROSO,
-                citacao_literal_aluno="GR está em gAPI (escala linear) e RT em ohm.m (escala logarítmica)",
-                curvas_e_unidades_citadas=["GR (gAPI)", "RT (ohm.m)", "CALI (in)"],
-                lacunas_identificadas=[],
-                avancar_para_proximo_estagio=False,
-                parecer_parcial="Identificou corretamente escalas linear/log e anomalia de calibre.",
-            ),
-        )
-        res_1 = engine.processar_turno(msg_1, saida_simulada=sim_1)
-        print(f"\n[Turno 1 OK] Etapa {res_1.estagio_antes} | Questão {res_1.pergunta_antes} -> {res_1.pergunta_depois}")
-        print("Tutor:", res_1.resposta_ao_aluno)
+        _executar_bateria_dry_run(caso_id=args.caso, ra_aluno=args.aluno, uc=args.uc)
+        return
 
-        # Teste de "Não sei" na Pergunta 2 (deve avançar para Etapa 2)
-        msg_2 = "Não sei"
-        res_2 = engine.processar_turno(msg_2)
-        print(f"\n[Turno 2 'Não sei' OK] Etapa {res_2.estagio_antes} -> {res_2.estagio_depois} | Questão {res_2.pergunta_antes} -> {res_2.pergunta_depois}")
-        print("Tutor:", res_2.resposta_ao_aluno)
-
-        caminho_log = engine.finalizar_e_salvar_sessao()
-        print(f"\n[Dry-Run OK] Nota processo atual: {engine.sessao.nota_processo}/8.0 | Total: {engine.sessao.nota_total}/10.0")
-        print(f"Log salvo em: {caminho_log}")
+    engine = SocraticEngine(uc=args.uc)
+    sessao = engine.iniciar_sessao(caso_id=args.caso, ra_matricula=args.aluno)
+    print(
+        f"Sessão iniciada: {sessao.sessao_id} | UC: {engine.uc} | Modo: {engine.modo_avaliacao} | "
+        f"Caso: {args.caso} | Formato: {engine.contexto_caso.formato_ativo.upper()}"
+    )
+    print("\nMarvin (abertura):\n", engine.gerar_mensagem_abertura())
 
 
 if __name__ == "__main__":

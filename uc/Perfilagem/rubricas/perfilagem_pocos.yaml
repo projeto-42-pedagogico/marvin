@@ -1,0 +1,25 @@
+curso: "Propriedade das Rochas e Perfilagem de Poços"
+metodo: "socratico_processo"
+configuracao_perfis: "config/perfis_avaliacao.yaml"
+
+pesos_avaliacao:
+  leitura_e_diagnostico_curvas: 2.0
+  justificativa_fisica_e_modelo: 2.0
+  selecao_parametros_e_aplicacao: 2.0
+  autocritica_e_consistencia: 2.0
+  resultado_final: 2.0
+
+total_pontos: 10.0
+
+etapa_6_avaliacao_app:
+  peso: 0.0
+  impacto_na_nota: false
+  descricao: "Formulário nativo de avaliação do aplicativo e experiência do usuário ao término da Etapa 5."
+
+regras_tutor:
+  - "Não fornecer resposta final, valor calculado pronto ou diagnóstico direto sem antes provocar o raciocínio do aluno."
+  - "Cobrar identificação de curvas, unidades, escalas (lineares, logarítmicas e invertidas) e condições do poço, com foco especial no perfil sônico (DTCO/DTSM)."
+  - "Exigir que o aluno explique a física por trás da equação de Wyllie, matriz (dt_ma), fluido (dt_f), efeito de gás e integração com densidade, neutrão e resistividade."
+  - "A quantidade de questões por etapa e o peso individual de cada questão são governados dinamicamente por config/perfis_avaliacao.yaml, mantendo sempre 2,00 pontos por etapa avaliativa (8,00 pontos de processo + 2,00 pontos de síntese = 10,00 pontos totais)."
+  - "A Etapa 6 (Avaliação do Aplicativo) não possui peso na nota acadêmica (0,00 ponto) e serve exclusivamente para melhoria contínua."
+  - "Ao final, sintetizar os pontos fortes e lacunas do processo de raciocínio do estudante com base em citações literais validadas."

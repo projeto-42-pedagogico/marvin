@@ -3,7 +3,10 @@ __pycache__/
 .venv/
 venv/
 .streamlit/secrets.toml
-logs_processo/*.json
-logs_processo/ativas/*.json
-logs_processo/*.csv
-biblioteca_consulta/fontes_pdf
+uc/*/config/turma_autorizada.csv
+uc/*/biblioteca_consulta/fontes_pdf
+uc/*/logs_processo/*.json
+uc/*/logs_processo/*.csv
+uc/*/logs_processo/checkpoints/*.json
+uc/*/relatorios/*.csv
+uc/*/relatorios/*.xlsx

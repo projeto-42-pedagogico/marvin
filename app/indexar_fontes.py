@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Indexa PDFs de aulas (slides) e bibliografia em biblioteca_consulta/fontes_pdf/
-gerando biblioteca_consulta/indice_fontes.json com número exato de slide ou página.
+Indexa PDFs de aulas (slides) e bibliografia em uc/<UC>/biblioteca_consulta/fontes_pdf/
+gerando uc/<UC>/biblioteca_consulta/indice_fontes.json com número exato de slide ou página.
 
 Uso:
-    ~/venvs/projeto42/bin/python ~/dev/agentes/projeto_42/app/indexar_fontes.py
-    ~/venvs/projeto42/bin/python ~/dev/agentes/projeto_42/app/indexar_fontes.py --buscar "Larionov"
+    /home/fabio/venvs/projeto42/bin/python app/indexar_fontes.py --uc Perfilagem
+    /home/fabio/venvs/projeto42/bin/python app/indexar_fontes.py --uc Perfilagem --buscar "Wyllie"
 """
 
 from __future__ import annotations
@@ -22,16 +22,16 @@ import yaml
 from pypdf import PdfReader
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-PASTA_BIBLIOTECA = BASE_DIR / "biblioteca_consulta"
-PASTA_PDFS = PASTA_BIBLIOTECA / "fontes_pdf"
-ARQUIVO_CONFIG = PASTA_BIBLIOTECA / "config_fontes.yaml"
-ARQUIVO_INDICE = PASTA_BIBLIOTECA / "indice_fontes.json"
+
+try:
+    from app.uc_paths import resolver_caminhos_uc
+except ImportError:
+    from uc_paths import resolver_caminhos_uc
 
 
 def _normalizar_busca(texto: str) -> str:
     sem_acento = "".join(
-        c for c in unicodedata.normalize("NFD", texto)
-        if unicodedata.category(c) != "Mn"
+        c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn"
     )
     return " ".join(sem_acento.lower().split())
 
@@ -49,10 +49,10 @@ def _extrair_titulo_pagina(texto_bruto: str) -> str:
     return ""
 
 
-def _carregar_config_fontes() -> Dict[str, Any]:
-    if not ARQUIVO_CONFIG.exists():
+def _carregar_config_fontes(arquivo_config: Path) -> Dict[str, Any]:
+    if not arquivo_config.exists():
         return {}
-    with ARQUIVO_CONFIG.open("r", encoding="utf-8") as f:
+    with arquivo_config.open("r", encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
 
@@ -60,13 +60,11 @@ def _detectar_tipo_fonte(nome_arquivo: str, pagina_pdf: Any, override: Dict[str,
     if "tipo" in override and override["tipo"] in {"slide", "pagina"}:
         return override["tipo"]
 
-    # Heurística 1: arquivos numerados de aula (ex.: 01_perfilagem_introducao.pdf) ou com 'slide'/'aula'
     if re.match(r"^\d{1,2}_", nome_arquivo) or any(
         chave in nome_arquivo.lower() for chave in ("slide", "aula", "apresentacao")
     ):
         return "slide"
 
-    # Heurística 2: orientação paisagem (largura > altura) típica de slides exportados
     try:
         largura = float(pagina_pdf.mediabox.width)
         altura = float(pagina_pdf.mediabox.height)
@@ -79,12 +77,19 @@ def _detectar_tipo_fonte(nome_arquivo: str, pagina_pdf: Any, override: Dict[str,
 
 
 def indexar_biblioteca(
-    pasta_pdfs: Path = PASTA_PDFS,
-    arquivo_saida: Path = ARQUIVO_INDICE,
+    pasta_pdfs: Optional[Path] = None,
+    arquivo_saida: Optional[Path] = None,
+    arquivo_config: Optional[Path] = None,
+    uc: Optional[str] = None,
 ) -> Dict[str, Any]:
-    pasta_pdfs.mkdir(parents=True, exist_ok=True)
-    config_custom = _carregar_config_fontes()
-    pdfs = sorted(pasta_pdfs.glob("*.pdf"))
+    caminhos = resolver_caminhos_uc(BASE_DIR, uc)
+    dir_pdfs = pasta_pdfs or caminhos.pasta_fontes_pdf
+    arq_saida = arquivo_saida or caminhos.arquivo_indice_fontes
+    arq_cfg = arquivo_config or caminhos.arquivo_config_fontes
+
+    dir_pdfs.mkdir(parents=True, exist_ok=True)
+    config_custom = _carregar_config_fontes(arq_cfg)
+    pdfs = sorted(dir_pdfs.glob("*.pdf"))
 
     fontes_resumo: List[Dict[str, Any]] = []
     entradas: List[Dict[str, Any]] = []
@@ -134,26 +139,29 @@ def indexar_biblioteca(
 
     indice = {
         "gerado_em_iso": datetime.now(timezone.utc).isoformat(),
+        "uc": caminhos.nome,
         "total_arquivos": len(fontes_resumo),
         "total_entradas": len(entradas),
         "fontes": fontes_resumo,
         "entradas": entradas,
     }
 
-    arquivo_saida.parent.mkdir(parents=True, exist_ok=True)
-    arquivo_saida.write_text(json.dumps(indice, ensure_ascii=False, indent=2), encoding="utf-8")
+    arq_saida.parent.mkdir(parents=True, exist_ok=True)
+    arq_saida.write_text(json.dumps(indice, ensure_ascii=False, indent=2), encoding="utf-8")
     return indice
 
 
 def buscar_fontes(
     consulta: str,
-    arquivo_indice: Path = ARQUIVO_INDICE,
+    arquivo_indice: Optional[Path] = None,
     top_k: int = 5,
+    uc: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-    if not arquivo_indice.exists():
+    arq_ind = arquivo_indice or resolver_caminhos_uc(BASE_DIR, uc).arquivo_indice_fontes
+    if not arq_ind.exists():
         return []
 
-    indice = json.loads(arquivo_indice.read_text(encoding="utf-8"))
+    indice = json.loads(arq_ind.read_text(encoding="utf-8"))
     termos = [t for t in _normalizar_busca(consulta).split() if len(t) > 2]
     if not termos:
         return []
@@ -165,7 +173,6 @@ def buscar_fontes(
             continue
 
         score = sum(texto_norm.count(t) for t in termos)
-        # Bônus se todos os termos aparecerem no mesmo slide/página
         if all(t in texto_norm for t in termos):
             score += 5 * len(termos)
 
@@ -186,7 +193,13 @@ def buscar_fontes(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Indexa PDFs por página/slide e permite testar buscas de citação."
+        description="Indexa PDFs por página/slide de uma UC e permite testar buscas de citação."
+    )
+    parser.add_argument(
+        "--uc",
+        type=str,
+        default=None,
+        help="Unidade Curricular em uc/ (padrão: PROJETO42_UC ou Perfilagem).",
     )
     parser.add_argument(
         "--buscar",
@@ -197,12 +210,14 @@ def main() -> None:
     parser.add_argument("--top", type=int, default=5, help="Número máximo de resultados na busca.")
     args = parser.parse_args()
 
+    caminhos = resolver_caminhos_uc(BASE_DIR, args.uc)
+
     if args.buscar:
-        achados = buscar_fontes(args.buscar, top_k=args.top)
+        achados = buscar_fontes(args.buscar, arquivo_indice=caminhos.arquivo_indice_fontes, top_k=args.top)
         if not achados:
-            print(f"Nenhum resultado encontrado para '{args.buscar}'. Verifique se há PDFs indexados.")
+            print(f"Nenhum resultado encontrado para '{args.buscar}' na UC '{caminhos.nome}'.")
             return
-        print(f"\n=== RESULTADOS PARA: '{args.buscar}' ===")
+        print(f"\n=== RESULTADOS ({caminhos.nome}) PARA: '{args.buscar}' ===")
         for r in achados:
             print(f"\n[{r['rotulo_citacao']}] (relevância={r['score']})")
             if r["titulo_secao"]:
@@ -210,9 +225,17 @@ def main() -> None:
             print(f"  Trecho: {r['trecho']}")
         return
 
-    indice = indexar_biblioteca()
-    print(f"Indexação concluída: {indice['total_arquivos']} arquivo(s), {indice['total_entradas']} slide(s)/página(s).")
-    print(f"Arquivo salvo em: {ARQUIVO_INDICE}")
+    indice = indexar_biblioteca(
+        pasta_pdfs=caminhos.pasta_fontes_pdf,
+        arquivo_saida=caminhos.arquivo_indice_fontes,
+        arquivo_config=caminhos.arquivo_config_fontes,
+        uc=caminhos.nome,
+    )
+    print(
+        f"Indexação concluída (UC={caminhos.nome}): "
+        f"{indice['total_arquivos']} arquivo(s), {indice['total_entradas']} slide(s)/página(s)."
+    )
+    print(f"Arquivo salvo em: {caminhos.arquivo_indice_fontes}")
     for f in indice["fontes"]:
         print(f"  - {f['arquivo']} [{f['tipo']}]: {f['total_paginas']} entradas")
 

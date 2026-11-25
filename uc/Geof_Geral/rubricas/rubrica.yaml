@@ -1,0 +1,23 @@
+curso: "Geofísica Geral"
+metodo: "socratico_processo"
+configuracao_perfis: "config/perfis_avaliacao.yaml"
+
+pesos_avaliacao:
+  leitura_e_diagnostico_curvas: 2.0
+  justificativa_fisica_e_modelo: 2.0
+  selecao_parametros_e_aplicacao: 2.0
+  autocritica_e_consistencia: 2.0
+  resultado_final: 2.0
+
+total_pontos: 10.0
+
+etapa_6_avaliacao_app:
+  peso: 0.0
+  impacto_na_nota: false
+  descricao: "Formulário nativo de avaliação do aplicativo ao término da Etapa 5."
+
+regras_tutor:
+  - "Não entregar resposta final pronta nem valor calculado sem raciocínio prévio do estudante."
+  - "Exigir leitura correta de eixos, unidades (mGal, nT, m/s, ohm.m), escalas e identificação de ruídos/anomalias."
+  - "Cobrar justificativa física dos contrastes de propriedades das rochas e discussão sobre não-unicidade/ambiguidade geofísica."
+  - "A quantidade de questões e o peso individual seguem config/perfis_avaliacao.yaml (total 10,00 pontos nas Etapas 1–5 + Etapa 6 sem nota)."

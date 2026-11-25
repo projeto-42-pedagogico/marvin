@@ -1,0 +1,114 @@
+# Molde de Caso — Geofísica Geral
+# Substitua os campos abaixo e coloque o arquivo figura.pdf (ex.: perfil gravimétrico/sísmico) nesta pasta.
+caso_id: caso_exercicio_01
+titulo: "Molde — Interpretação Integrada em Geofísica Geral"
+disciplina: "Geofísica Geral"
+versao: "1.0"
+
+arquivos_dados:
+  formato_preferencial: pdf
+  ordem_deteccao_auto:
+    - pdf
+  unidade_profundidade: m
+  fontes:
+    pdf:
+      arquivo: dados_exercicio.pdf
+      prefixo_imagem: dados_exercicio
+      paginas: todas
+      dpi_renderizacao: 300
+      dpi_web: 170
+
+enunciado_aluno:
+  contexto_geologico: >
+    [Descreva aqui o contexto geológico regional e o alvo de investigação — ex.: corpo intrusivo,
+    embasamento cristalino ou contato estratigráfico raso.]
+  dados_operacionais:
+    metodo_geofisico: "Gravimetria / Sísmica de Refração / Eletrorresistividade (ajustar)"
+    espacamento_estacoes_m: 25.0
+    contraste_referencia: "Preencher conforme o exercício"
+  objetivo_exercicio: >
+    Inspecionar os dados geofísicos disponibilizados, verificar escalas, unidades e qualidade do sinal,
+    justificar o modelo físico aplicável, estimar profundidade/dimensões do corpo anômalo, avaliar
+    limitações/ambiguidades e apresentar a interpretação geológica final.
+  curvas_esperadas:
+    - mnemonico: ANOM
+      aliases: [ANOM, BOUGUER, MAG]
+      unidade_esperada: mGal
+      descricao: "Sinal geofísico observado ao longo do perfil (ajustar ao método)"
+  formulas_referencia:
+    - nome: "Anomalia Bouguer de Placa Infinita (Gravimetria)"
+      latex: '\Delta g_B = 2 \pi G \, \Delta \rho \, h'
+      observacao: "Aproximação de placa horizontal infinita com contraste de densidade Δρ e espessura h."
+    - nome: "Profundidade Máxima por Meia-Largura — Esfera (Gravimetria)"
+      latex: 'z = 1.305 \, x_{1/2}'
+      observacao: "Estimativa da profundidade do centro de massa de um corpo aproximadamente esférico."
+    - nome: "Lei de Snell / Tempo de Trânsito de Refração (Duas Camadas Horizontais)"
+      latex: 't(x) = \frac{x}{V_2} + \frac{2 h \sqrt{V_2^2 - V_1^2}}{V_1 V_2}'
+      observacao: "Válida para V2 > V1 em interfaces planas e horizontais."
+
+gabarito_interno_tutor:
+  regra_sigilo: >
+    Nunca revelar diretamente profundidades, contrastes calculados ou diagnóstico pronto.
+    Conduza o estudante por perguntas socráticas e citações exatas de biblioteca_consulta/indice_fontes.json.
+  verificacao_por_formato:
+    pdf:
+      armadilhas_frequentes:
+        - "Confundir unidades (ex.: mGal vs. u.g., km vs. m, ms vs. s)."
+        - "Ignorar tendência regional antes de medir a meia-largura da anomalia residual."
+  zonas_referencia:
+    alvo_principal:
+      descricao: "[Descrever posição lateral/profundidade real do alvo no exercício]"
+      intervalo_sugerido_m: [0.0, 100.0]
+      comportamento_esperado: "[Descrever amplitude e formato esperados da anomalia]"
+  roteiro_por_estagio:
+    1_leitura_e_diagnostico_curvas:
+      verificacoes_obrigatorias:
+        - "Identificar grandezas, eixos, unidades e qualidade dos dados."
+        - "Localizar posição, amplitude e polaridade da anomalia principal."
+      perguntas_guia:
+        - "Observando a figura do levantamento, quais grandezas geofísicas e unidades estão representadas nos eixos e qual é a extensão total do perfil?"
+        - "Onde se concentra a principal anomalia observada (posição e amplitude aproximada) e há sinais de tendência regional ou ruído nos dados?"
+        - "Qual é a simetria e a largura aproximada (meia-largura) da anomalia principal identificada no perfil?"
+        - "Com base apenas na forma qualitativa do sinal, o alvo aparenta ser raso e localizado ou profundo e amplo? Justifique visualmente."
+      termos_busca_bibliografia:
+        - anomalia regional residual leitura perfil geofisico
+    2_justificativa_fisica_e_modelo:
+      verificacoes_obrigatorias:
+        - "Explicar a propriedade física responsável pela anomalia."
+        - "Justificar a escolha do modelo geométrico/físico."
+      perguntas_guia:
+        - "Qual propriedade física das rochas gera a anomalia observada neste levantamento e que tipo de contraste (positivo ou negativo) ela indica?"
+        - "Qual modelo físico-geométrico simplificado melhor representa a fonte dessa anomalia e quais premissas ele assume?"
+        - "Por que é necessário separar o campo regional do residual antes de aplicar fórmulas de inversão/profundidade?"
+        - "Como variações laterais na camada rasa (intemperismo ou topografia) podem distorcer a resposta desse método geofísico?"
+      termos_busca_bibliografia:
+        - contraste propriedade fisica modelo interpretacao geofisica
+    3_selecao_parametros_e_aplicacao:
+      verificacoes_obrigatorias:
+        - "Declarar parâmetros físicos plausíveis para a geologia local."
+        - "Executar o cálculo quantitativo passo a passo."
+      perguntas_guia:
+        - "Quais parâmetros físicos (ex.: contraste de densidade, velocidades ou resistividades) você adota com base nas litologias esperadas?"
+        - "Aplicando a equação de referência selecionada com os valores lidos no gráfico, qual profundidade ou espessura você estima para o alvo?"
+        - "Mostre a verificação dimensional das unidades utilizadas no seu cálculo para garantir coerência do resultado."
+        - "Como mudaria sua estimativa se o contraste de propriedade física adotado fosse 20% maior ou menor?"
+      termos_busca_bibliografia:
+        - calculo profundidade meia largura velocidade contraste
+    4_autocritica_e_consistencia:
+      verificacoes_obrigatorias:
+        - "Avaliar plausibilidade geológica e princípio da ambiguidade."
+      perguntas_guia:
+        - "O valor de profundidade/dimensão encontrado é geologicamente plausível para o contexto apresentado? Por quê?"
+        - "Explique como o princípio da ambiguidade (não-unicidade) em geofísica afeta a confiança do seu modelo único."
+        - "Quais incertezas de leitura ou premissas simplificadoras do modelo representam a maior fonte de erro na sua estimativa?"
+        - "Qual método geofísico complementar você recomendaria para reduzir a ambiguidade desta interpretação?"
+      termos_busca_bibliografia:
+        - ambiguidade nao unicidade resolucao integracao metodos geofisicos
+    5_resultado_final:
+      verificacoes_obrigatorias:
+        - "Sintetizar localização, profundidade e interpretação geológica."
+      perguntas_guia:
+        - "Sintetize sua interpretação geofísica final indicando posição, profundidade/dimensão estimada e natureza geológica provável do alvo."
+        - "Qual recomendação técnica final você propõe para a próxima etapa de investigação (levantamento complementar ou sondagem direta)?"
+      termos_busca_bibliografia:
+        - interpretacao integrada conclusao geofisica

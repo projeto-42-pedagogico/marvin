@@ -1,0 +1,249 @@
+caso_id: poco_exercicio_01
+titulo: Avaliação Petrofísica em Reservatório Siliciclástico
+disciplina: Propriedade das Rochas e Perfilagem de Poços
+versao: "2.1"
+
+arquivos_dados:
+  formato_preferencial: auto
+  ordem_deteccao_auto:
+    - las
+    - dlis
+    - pdf
+  unidade_profundidade: m
+  fontes:
+    pdf:
+      arquivo: perfil_poco.pdf
+      prefixo_imagem: perfil_poco
+      paginas: todas
+      dpi_renderizacao: 300
+      dpi_web: 170
+    las:
+      arquivo: poco.las
+      valor_nulo: -999.25
+    dlis:
+      arquivo: poco.dlis
+      logical_file_index: 0
+      frame_nome: ""
+
+enunciado_aluno:
+  contexto_geologico: >
+    Poço exploratório vertical perfurado em sequência siliciclástica (folhelhos selantes
+    no topo e na base intercalando um reservatório arenítico principal no intervalo perfilado
+    de aproximadamente 2975 m a 3055 m, escala MD 1:500).
+  dados_operacionais:
+    intervalo_perfilado_m: "2975 – 3055"
+    diametro_broca_pol: 12.25
+    fluido_perfuracao: "Lama base água (WBM)"
+    matriz_assumida: "Arenito (quartzo)"
+    rw_ohm_m: 0.11
+    rmf_ohm_m: 0.12
+    temperatura_formacao_c: 85.0
+  objetivo_exercicio: >
+    Inspecionar o perfil composto no intervalo de 2975 a 3055 m, conferir cabeçalhos,
+    unidades, escalas (lineares, logarítmicas e invertidas) e qualidade do poço (CALIPER vs. BS),
+    destacar a interpretação física e quantitativa do perfil sônico (DTCO e DTSM), identificar
+    as zonas de folhelho e o reservatório arenítico principal, avaliar indícios de gás/hidrocarboneto
+    e invasão, estimar argilosidade (Vsh), porosidade sônica (phi_S), porosidade densidade-neutrão
+    e saturação de água (Sw) — adotando matriz arenito e Rw = 0,11 ohm.m à temperatura da formação —
+    justificando cada leitura, modelo e parâmetro.
+  curvas_esperadas:
+    - mnemonico: GR
+      aliases: [GR, SGR, CGR, ECGR]
+      unidade_esperada: gAPI
+      descricao: "Raios Gama naturais (Trilha 1, escala linear 0 a 150 gAPI)"
+    - mnemonico: BS
+      aliases: [BS, BIT, BITSIZE]
+      unidade_esperada: in
+      descricao: "Diâmetro nominal da broca (Trilha 1, escala linear 10 a 20 in; valor nominal 12,25 in)"
+    - mnemonico: CALI
+      aliases: [CALIPER, CALI, CAL, HCAL]
+      unidade_esperada: in
+      descricao: "Calibre do poço (Trilha 1, escala linear 10 a 20 in — comparar com BS)"
+    - mnemonico: RT
+      aliases:
+        [
+          AHT90.CRC,
+          AHT90,
+          AHT60.CRC,
+          AHT30.CRC,
+          AHT20.CRC,
+          AHT10.CRC,
+          RT,
+          ILD,
+          RESD,
+        ]
+      unidade_esperada: ohm.m
+      descricao: "Resistividades de indução array (Trilha 2, escala logarítmica 0,2 a 200 ohm.m: AHT10 rasa a AHT90 profunda)"
+    - mnemonico: NPHI
+      aliases: [NPHI.CRC, NPHI, TNPH, PHIN, NPOR]
+      unidade_esperada: m3/m3
+      descricao: "Porosidade neutrônica (Trilha 3, escala invertida 0,45 a -0,15 m3/m3)"
+    - mnemonico: RHOB
+      aliases: [RHOZ, RHOB, DEN, BD]
+      unidade_esperada: g/cm3
+      descricao: "Densidade total da formação (Trilha 3, escala linear 2 a 3 g/cm3)"
+    - mnemonico: DT
+      aliases: [DTCO, DT, DTC, AC, DT4P]
+      unidade_esperada: us/ft
+      descricao: "Tempo de trânsito sônico compressional (Trilha 4, escala invertida 140 a 40 us/ft)"
+    - mnemonico: DTS
+      aliases: [DTSM, DTS]
+      unidade_esperada: us/ft
+      descricao: "Tempo de trânsito sônico cisalhante (Trilha 4, escala invertida 240 a 140 us/ft)"
+  formulas_referencia:
+    - nome: "Índice de Raios Gama (IGR)"
+      latex: 'I_{GR} = \frac{GR - GR_{\min}}{GR_{\max} - GR_{\min}}'
+      observacao: "Base linear para estimativa de argilosidade a partir das leituras de GR_min (arenito limpo) e GR_max (folhelho)."
+    - nome: "Volume de Argila (Vsh — Linear e Larionov)"
+      latex:
+        - 'V_{sh} = I_{GR} \quad (\text{Linear})'
+        - 'V_{sh} = 0.083\,(2^{3.7 \cdot I_{GR}} - 1) \quad (\text{Larionov — Rochas Terciárias})'
+        - 'V_{sh} = 0.33\,(2^{2 \cdot I_{GR}} - 1) \quad (\text{Larionov — Rochas Antigas})'
+      observacao: "Selecione o modelo coerente com o grau de compactação e a idade geológica da formação."
+    - nome: "Porosidade Sônica — Equação de Tempo Médio de Wyllie (phi_S)"
+      latex:
+        - '\phi_S = \frac{\Delta t_{\log} - \Delta t_{ma}}{\Delta t_f - \Delta t_{ma}}'
+        - '\phi_{S,\text{corr}} = \phi_S - V_{sh}\cdot\phi_{S,sh}'
+      observacao: "A segunda equação aplica correção de argilosidade quando Vsh é significativo."
+    - nome: "Porosidade Densidade (phi_D)"
+      latex:
+        - '\phi_D = \frac{\rho_{ma} - \rho_b}{\rho_{ma} - \rho_f}'
+        - '\phi_{D,\text{corr}} = \phi_D - V_{sh}\cdot\phi_{D,sh}'
+      observacao: "A segunda equação corrige o efeito da argilosidade na estimativa de porosidade por densidade."
+    - nome: "Resistividade da Água de Formação (Rw — Zona 100% Água, Sw = 1, Rt = R0)"
+      latex: 'R_w = \frac{R_0 \cdot \phi^m}{a}'
+      observacao: "Aplicável a zonas aquíferas limpas (neste exercício, Rw também consta nos dados operacionais)."
+    - nome: "Saturação de Água — Equação de Archie (Sw)"
+      latex: 'S_w = \left(\frac{a \cdot R_w}{\phi^m \cdot R_t}\right)^{1/n}'
+      observacao: "Válida para formações limpas (baixo Vsh); justifique os parâmetros a, m e n adotados."
+
+gabarito_interno_tutor:
+  regra_sigilo: >
+    Nunca revelar intervalos, valores lidos ou diagnósticos diretamente.
+    Use os dados carregados (imagem PNG ou estatísticas do LAS/DLIS) e as referências
+    abaixo apenas para formular provocações socráticas, detectar omissões e acionar
+    dicas de leitura exatas no indice_fontes.json.
+
+  verificacao_por_formato:
+    pdf:
+      descricao_trilhas:
+        trilha_1_litologia: "GR (0–150 gAPI), BS (10–20 in, linha vertical fixa em ~12,25 in) e CALIPER (10–20 in) em escala linear. Não existe curva SP nesta figura."
+        trilha_2_resistividade: "AHT90.CRC (profunda), AHT60.CRC, AHT30.CRC, AHT20.CRC e AHT10.CRC (rasa) em escala logarítmica de 0,2 a 200 ohm.m (3 décadas)."
+        trilha_3_porosidade: "NPHI.CRC em escala invertida (0,45 à esquerda a -0,15 m3/m3 à direita) e RHOZ em escala linear (2 a 3 g/cm3)."
+        trilha_4_sonico: "DTCO compressional em escala invertida (140 à esquerda a 40 us/ft à direita) e DTSM cisalhante em escala invertida (240 a 140 us/ft)."
+      armadilhas_frequentes:
+        - "Ler valores da trilha de resistividade (0,2–200 ohm.m) como escala linear em vez de logarítmica."
+        - "Errar o sentido invertido das escalas de DTCO (140 -> 40 us/ft), DTSM (240 -> 140 us/ft) e NPHI.CRC (0,45 -> -0,15 m3/m3)."
+        - "Assumir diâmetro de broca genérico (8,5 in) sem ler o cabeçalho de BS/CALIPER (10–20 in, broca de 12,25 in)."
+        - "Ignorar o alargamento de parede (washout) no CALIPER entre 3014 e 3018 m e a camada densa fina em ~3018,5–3019 m."
+        - "Procurar curva SP inexistente na figura ou ignorar o Rw = 0,11 ohm.m fornecido nos dados operacionais."
+    las_dlis:
+      armadilhas_frequentes:
+        - "Não converter unidades de NPHI (percentual 0–100 vs. fração m3/m3 0–1) antes de aplicar equações."
+        - "Não filtrar valores nulos (-999.25 ou NaN) ao calcular médias de intervalo."
+        - "Misturar canais de frames diferentes no DLIS sem conferir o passo de profundidade."
+
+  zonas_referencia:
+    zona_folhelho_superior:
+      descricao: "Folhelho selante superior espesso e competente (referência para GR_max)"
+      intervalo_sugerido_m: [2975.0, 2997.0]
+      comportamento_esperado: "GR alto (~105–125 gAPI), CALIPER próximo ao BS (12,25 in), AHT90 baixa (~0,5–0,8 ohm.m), RHOZ ~2,50 g/cm3, NPHI ~0,33–0,36 m3/m3, DTCO ~105–115 us/ft."
+    zona_reservatorio_alvo:
+      descricao: "Arenito reservatório principal com elevada resistividade e forte crossover densidade-neutrão (ponto clássico de cálculo em 3025 m)"
+      intervalo_sugerido_m: [2998.0, 3029.0]
+      comportamento_esperado: "GR baixo (~25–50 gAPI; porção inferior 3012–3029 m mais limpa ~25–35 gAPI), AHT90 elevada (~20–60 ohm.m, pico >100 ohm.m em ~3027 m), RHOZ ~2,10–2,20 g/cm3, NPHI ~0,12–0,18 m3/m3 (efeito gás), DTCO ~85–98 us/ft, DTSM ~150–175 us/ft."
+    armadilha_qualidade_poco:
+      descricao: "Trecho com arrombamento/lavagem de parede (washout) seguido de fina camada densa/cimentada em ~3018,5–3019 m"
+      intervalo_sugerido_m: [3014.0, 3018.0]
+      comportamento_esperado: "CALIPER abre acima do BS (12,25 in) chegando a ~14–14,5 in; em ~3018,5–3019 m há pico agudo em RHOZ (~2,65–2,70 g/cm3) e queda de DTCO (~75–80 us/ft)."
+    zona_folhelho_inferior:
+      descricao: "Folhelho de base abaixo do reservatório (com fina intercalação siltosa em ~3042 m)"
+      intervalo_sugerido_m: [3030.0, 3055.0]
+      comportamento_esperado: "GR alto (~115–140 gAPI), AHT90 baixa (~0,5–0,8 ohm.m), RHOZ ~2,50 g/cm3, DTCO ~108–118 us/ft, CALIPER estável próximo ao BS."
+
+  roteiro_por_estagio:
+    1_leitura_e_diagnostico_curvas:
+      verificacoes_obrigatorias:
+        - "Identificar as curvas reais presentes em todas as 4 trilhas, suas unidades e escalas (lineares, logarítmicas e invertidas), com foco em DTCO e DTSM."
+        - "Comparar CALIPER com BS (12,25 in) para localizar o trecho de washout (~3014–3018 m) e discutir seu impacto na confiabilidade do sônico."
+        - "Delimitar o reservatório arenítico (2998–3029 m) frente aos folhelhos superior e inferior via GR e resposta acústica/nuclear."
+        - "Descrever qualitativamente o comportamento das curvas de resistividade array (AHT10 a AHT90) e o crossover RHOZ/NPHI no reservatório."
+      # Em modos compactos (2 questões/etapa), o motor usa as 2 primeiras perguntas; em producao_real, usa todas as 4.
+      perguntas_guia:
+        - "Observando o cabeçalho e as quatro trilhas do perfil composto (2975–3055 m), identifique todas as curvas presentes, suas unidades e o tipo de escala (linear, logarítmica ou invertida), destacando onde está o perfil sônico (DTCO e DTSM) e sua faixa típica de valores no reservatório."
+        - "Comparando o calibre do poço (CALIPER) com o diâmetro nominal da broca (BS = 12,25 in), identifique o intervalo com alargamento de parede (washout) e explique como essa irregularidade afeta a confiabilidade das leituras sônica (DTCO) e de densidade (RHOZ)."
+        - "A partir da curva de Raios Gama (GR) integrada ao tempo de trânsito sônico (DTCO), delimite em metros o topo e a base do intervalo reservatório arenítico principal e indique os intervalos de folhelho que servem como linha base."
+        - "Inspecionando a Trilha 2 (AHT10 a AHT90) e a Trilha 3 (RHOZ e NPHI.CRC) dentro do intervalo reservatório, qual padrão qualitativo chama atenção quanto ao tipo de fluido presente nos poros e à separação entre as curvas de resistividade?"
+      termos_busca_bibliografia:
+        - tempo transito sonico DTCO calibre washout
+        - leitura perfis escalas logaritmica invertida raios gama
+
+    2_justificativa_fisica_e_modelo:
+      verificacoes_obrigatorias:
+        - "Explicar o fundamento físico da Equação de Tempo Médio de Wyllie (ponderação volumétrica de tempos de trânsito) e suas condições de validade (rochas consolidadas/compactadas)."
+        - "Explicar o efeito físico do gás ou hidrocarboneto leve sobre DTCO (aumento de tempo de trânsito / atenuação), RHOZ e NPHI (crossover)."
+        - "Relacionar a separação/sobreposição das curvas AHT10–AHT90 com o processo de invasão do filtrado de lama e a relação entre Rmf (0,12 ohm.m) e Rw (0,11 ohm.m)."
+        - "Justificar a escolha do modelo de saturação de água (equação de Archie) para este arenito limpo e a influência da argilosidade caso Vsh fosse elevado."
+      perguntas_guia:
+        - "Explique o fundamento físico da Equação de Tempo Médio de Wyllie para porosidade sônica (como os tempos de trânsito da matriz e do fluido são ponderados pelos volumes da rocha) e justifique em quais condições de consolidação e compactação ela é válida."
+        - "Qual é o efeito físico da presença de gás ou hidrocarboneto leve sobre o tempo de trânsito compressional (DTCO) e por que esse mesmo fluido produz o cruzamento (crossover) observado entre RHOZ e NPHI no reservatório?"
+        - "Observando as curvas de resistividade array (AHT10 rasa a AHT90 profunda) no intervalo reservatório e sabendo que Rmf = 0,12 ohm.m e Rw = 0,11 ohm.m, o que se pode inferir fisicamente sobre o perfil de invasão da lama?"
+        - "Qual modelo petrofísico de saturação de água (Sw) é mais adequado para a porção limpa do reservatório (~3012–3029 m) e quais premissas físicas de litologia e condutividade da água devem ser atendidas para aplicá-lo?"
+      termos_busca_bibliografia:
+        - Wyllie tempo medio porosidade sonica consolidacao
+        - efeito gas hidrocarboneto atenuacao sonica crossover densidade neutrao
+        - invasao filtrado Rmf Rw Archie saturacao agua
+
+    3_selecao_parametros_e_aplicacao:
+      verificacoes_obrigatorias:
+        - "Declarar valores coerentes de dt_ma (arenito ~51–55,5 us/ft), dt_f (lama base água ~189 us/ft) e leitura de DTCO no reservatório (ex.: 3025 m, ~88–95 us/ft)."
+        - "Calcular a porosidade sônica (phi_S) via Wyllie e confrontar com a porosidade de densidade (phi_D) / densidade-neutrão na profundidade de referência (~3025 m)."
+        - "Estimar a argilosidade (Vsh) na porção limpa do reservatório a partir de GR_min e GR_max lidos no perfil."
+        - "Aplicar a equação de Archie usando Rw = 0,11 ohm.m, RT (AHT90) lida em ~3025 m e porosidade efetiva selecionada para estimar Sw."
+      perguntas_guia:
+        - "Para a profundidade de referência de 3025 m no arenito reservatório, quais valores de tempo de trânsito da matriz (dt_ma), do fluido (dt_f) e de leitura DTCO você adota (em us/ft) para o cálculo da porosidade sônica?"
+        - "Aplicando a equação de Wyllie com seus parâmetros em ~3025 m, qual porosidade sônica (phi_S) você obtém e como esse valor se compara com a porosidade estimada pelas curvas de densidade (RHOZ) e neutrão (NPHI) na mesma profundidade?"
+        - "A partir dos valores de GR_min (arenito limpo) e GR_max (folhelhos selantes) lidos na Trilha 1, qual é a estimativa de volume de argila (Vsh) em ~3025 m e como ela confirma se a zona é limpa ou argilosa?"
+        - "Adotando Rw = 0,11 ohm.m, parâmetros de Archie justificados (a, m, n) e a leitura de resistividade profunda (AHT90) em ~3025 m, apresente o passo a passo e o valor estimado de saturação de água (Sw)."
+      termos_busca_bibliografia:
+        - matriz fluido arenito dt_ma dt_f Wyllie
+        - calculo porosidade densidade neutrao RHOZ NPHI
+        - formula Archie saturacao agua Sw Vsh Larionov
+
+    4_autocritica_e_consistencia:
+      verificacoes_obrigatorias:
+        - "Comparar criticamente phi_S, phi_D e a porosidade corrigida densidade-neutrão em ~3025 m, justificando qual estimativa é mais confiável na presença de gás."
+        - "Avaliar a plausibilidade física da saturação de água (Sw entre 0 e 1) e sua sensibilidade à escolha da porosidade e do expoente de cimentação m."
+        - "Analisar o impacto da camada densa/cimentada (~3018,5–3019 m) e do washout (~3014–3018 m) caso o intérprete calculasse médias brutas sem controle de qualidade."
+        - "Interpretar o comportamento conjunto de DTCO e DTSM (queda de razão Vp/Vs) como verificação independente da presença de fluido compressível."
+      perguntas_guia:
+        - "Comparando a porosidade sônica (phi_S) com as porosidades de densidade (phi_D) e neutrão (NPHI) em 3025 m, explique por que elas diferem na presença de gás e justifique qual valor de porosidade é mais representativo da porosidade real da rocha."
+        - "Verificando a saturação de água (Sw) obtida com a resistividade profunda (AHT90) e Rw = 0,11 ohm.m, o resultado respeita os limites físicos (0 a 1) e é coerente com o forte contraste de resistividade observado no reservatório?"
+        - "Como o trecho de washout em 3014–3018 m e o pico denso em ~3018,5–3019 m distorceriam a avaliação média do reservatório se o intérprete não fizesse controle de qualidade das curvas?"
+        - "Observando conjuntamente DTCO e DTSM na Trilha 4 ao entrar no reservatório (2998–3029 m), como o comportamento da onda cisalhante frente à compressional reforça ou contraria sua hipótese sobre o fluido presente?"
+      termos_busca_bibliografia:
+        - controle qualidade perfis consistencia sonico densidade neutrao
+        - efeito gas porosidade efetiva onda cisalhante DTSM Vp Vs
+
+    5_resultado_final:
+      verificacoes_obrigatorias:
+        - "Consolidar intervalo reservatório real (2998–3029 m), porosidade representativa, Vsh e Sw com coerência física."
+        - "Emitir recomendação técnica fundamentada sobre teste de formação/completação e cuidados operacionais no intervalo."
+      perguntas_guia:
+        - "Sintetize a caracterização petrofísica final do intervalo reservatório de interesse (topo e base em metros), consolidando os valores estimados de porosidade (sônica e densidade-neutrão), argilosidade (Vsh), tipo provável de fluido e saturação de água (Sw)."
+        - "Com base na interpretação integrada das curvas acústicas (DTCO/DTSM), elétricas (AHT10–AHT90) e nucleares (RHOZ/NPHI), qual é sua recomendação técnica final quanto ao potencial do intervalo para teste de formação ou completação e quais precauções de qualidade do poço devem ser observadas?"
+      termos_busca_bibliografia:
+        - interpretacao quantitativa integrada perfis avaliacao reservatorio
+
+  faixas_tolerancia_parametros:
+    gr_min_api: [20.0, 40.0]
+    gr_max_api: [105.0, 140.0]
+    dtco_reservatorio_us_ft: [82.0, 102.0]
+    dt_ma_arenito_us_ft: [51.0, 56.0]
+    dt_f_lama_agua_us_ft: [185.0, 195.0]
+    rhob_reservatorio_g_cm3: [2.05, 2.28]
+    nphi_reservatorio_vv: [0.10, 0.22]
+    porosidade_sonica_vv: [0.20, 0.34]
+    porosidade_efetiva_vv: [0.18, 0.30]
+    rw_ohm_m: [0.10, 0.12]
+    sw_zona_reservatorio_vv: [0.08, 0.40]

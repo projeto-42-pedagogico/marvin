@@ -1,0 +1,116 @@
+# Molde de Caso — Geofísica Marinha
+# Substitua os campos abaixo e coloque o arquivo figura.pdf (ex.: perfil SBP/Chirp, sísmica rasa ou sonograma) nesta pasta.
+caso_id: caso_exercicio_01
+titulo: "Molde — Interpretação Acústica em Geofísica Marinha"
+disciplina: "Geofísica Marinha"
+versao: "1.0"
+
+arquivos_dados:
+  formato_preferencial: pdf
+  ordem_deteccao_auto:
+    - pdf
+  unidade_profundidade: m
+  fontes:
+    pdf:
+      arquivo: perfil_marinho.pdf
+      prefixo_imagem: perfil_marinho
+      paginas: todas
+      dpi_renderizacao: 300
+      dpi_web: 170
+
+enunciado_aluno:
+  contexto_geologico: >
+    [Descreva aqui o ambiente marinho — ex.: plataforma continental interna, estuário,
+    paleocanal preenchido por sedimentos holocênicos ou bolsões de gás biogênico raso.]
+  dados_operacionais:
+    equipamento: "Perfilador de Subfundo (SBP Chirp) / Sonar de Varredura Lateral / Sísmica Rasa (ajustar)"
+    frequencia_khz: "2 – 12 kHz (ajustar)"
+    velocidade_agua_m_s: 1500.0
+  objetivo_exercicio: >
+    Inspecionar o registro geofísico marinho disponibilizado, conferir escalas verticais (tempo duplo TWT
+    ou profundidade) e horizontais, distinguir refletores verdadeiros de múltiplas/artefatos, justificar
+    contrastes de impedância acústica, estimar lâmina d'água e espessuras sedimentares, avaliar limites
+    de resolução e emitir a interpretação final do fundo e subfundo marinho.
+  curvas_esperadas:
+    - mnemonico: TWT
+      aliases: [TWT, SBP, SEIS]
+      unidade_esperada: ms
+      descricao: "Tempo duplo de propagação acústica na seção sísmica/perfilador (ajustar)"
+  formulas_referencia:
+    - nome: "Conversão Tempo Duplo (TWT) para Profundidade / Espessura"
+      latex: 'z = \frac{V \cdot \text{TWT}}{2}'
+      observacao: "V é a velocidade acústica do meio (ex.: ~1500 m/s na coluna d'água) e TWT o tempo duplo em segundos."
+    - nome: "Impedância Acústica e Coeficiente de Reflexão (Incidência Normal)"
+      latex:
+        - 'Z = \rho \cdot V_p'
+        - 'R = \frac{Z_2 - Z_1}{Z_2 + Z_1}'
+      observacao: "Determina a amplitude e a polaridade dos refletores sísmicos nas interfaces sedimentares."
+    - nome: "Resolução Vertical Teórica (Critério de Rayleigh)"
+      latex: 'R_v = \frac{\lambda}{4} = \frac{V}{4 f}'
+      observacao: "Define a espessura mínima resolvível em função da velocidade V e da frequência dominante f."
+
+gabarito_interno_tutor:
+  regra_sigilo: >
+    Nunca revelar diretamente espessuras, profundidades ou interpretações prontas.
+    Conduza o estudante por perguntas socráticas e citações exatas de biblioteca_consulta/indice_fontes.json.
+  verificacao_por_formato:
+    pdf:
+      armadilhas_frequentes:
+        - "Esquecer de dividir o TWT por 2 ao calcular lâmina d'água ou espessura sedimentar."
+        - "Confundir a 1ª múltipla do fundo marinho (em 2 × TWT_fundo) com o embasamento acústico real."
+        - "Confundir ms com segundos na conversão de profundidade."
+  zonas_referencia:
+    alvo_principal:
+      descricao: "[Descrever intervalo horizontal e TWT das unidades sísmicas principais]"
+      intervalo_sugerido_m: [0.0, 50.0]
+      comportamento_esperado: "[Descrever padrão de refletores, acústica transparente ou blanking de gás]"
+  roteiro_por_estagio:
+    1_leitura_e_diagnostico_curvas:
+      verificacoes_obrigatorias:
+        - "Identificar escalas (TWT/m), fundo marinho e múltiplas."
+        - "Reconhecer principais horizontes e padrões de fácies acústicas."
+      perguntas_guia:
+        - "Observando o registro marinho, quais grandezas e unidades aparecem nos eixos vertical e horizontal, e em qual tempo duplo (TWT) ou profundidade ocorre o refletor do fundo marinho?"
+        - "Você identifica a presença de múltipla do fundo marinho ou outros artefatos acústicos no registro? Em que posição vertical ela aparece?"
+        - "Quantas unidades/fácies acústicas principais podem ser individualizadas abaixo do fundo marinho e como varia a continuidade dos refletores?"
+        - "Há evidências visuais de estruturas erosivas (ex.: paleocanal), camadas estratificadas ou zonas de mascaramento acústico (acoustic blanking)?"
+      termos_busca_bibliografia:
+        - perfilador subfundo SBP multipla fundo marinho facies acusticas
+    2_justificativa_fisica_e_modelo:
+      verificacoes_obrigatorias:
+        - "Explicar impedância acústica, refletividade e atenuação/penetração."
+      perguntas_guia:
+        - "Qual propriedade física controla a intensidade e a polaridade das reflexões observadas no fundo marinho e nas interfaces sedimentares subjacentes?"
+        - "Como a frequência da fonte acústica governa o compromisso (trade-off) entre resolução vertical e penetração no subfundo marinho?"
+        - "Qual é o mecanismo físico responsável pela geração da múltipla do fundo marinho e como distingui-la de um refletor geológico real?"
+        - "Caso exista atenuação brusca ou blanking acústico em sedimentos rasos, qual fenômeno físico-geológico (ex.: gás biogênico ou substrato rochoso) pode explicá-lo?"
+      termos_busca_bibliografia:
+        - impedancia acustica coeficiente reflexao frequencia resolucao gas raso
+    3_selecao_parametros_e_aplicacao:
+      verificacoes_obrigatorias:
+        - "Adotar velocidades coerentes para água e sedimento e converter TWT em metros."
+      perguntas_guia:
+        - "Quais velocidades acústicas (em m/s) você adota para a coluna d'água e para o pacote sedimentar raso, e quais valores de TWT você lê na região de interesse?"
+        - "Aplicando a equação de conversão tempo-profundidade, qual é a lâmina d'água e a espessura estimada da unidade sedimentar superior?"
+        - "Estimando o comprimento de onda a partir da frequência do equipamento e da velocidade do sedimento, qual é a resolução vertical teórica (λ/4) deste levantamento?"
+        - "Mostre como você garantiu a compatibilidade de unidades (ms para s) durante os cálculos."
+      termos_busca_bibliografia:
+        - conversao TWT profundidade velocidade agua sedimento resolucao vertical
+    4_autocritica_e_consistencia:
+      verificacoes_obrigatorias:
+        - "Discutir incerteza de velocidade, múltiplas e limites geométricos."
+      perguntas_guia:
+        - "Qual é a sensibilidade da espessura sedimentar calculada caso a velocidade real do sedimento seja 10% maior ou menor do que a adotada?"
+        - "Em quais trechos do perfil a presença da múltipla ou de atenuação acústica limita a confiabilidade da interpretação do subfundo?"
+        - "As espessuras e geometrias observadas são coerentes com o ambiente deposicional marinho descrito no enunciado?"
+        - "Qual dado complementar (testemunho sedimentar, batimetria multifeixe ou sonar de varredura lateral) ajudaria a validar sua interpretação?"
+      termos_busca_bibliografia:
+        - incerteza velocidade interpretacao sismoestratigrafica geohazards marinhos
+    5_resultado_final:
+      verificacoes_obrigatorias:
+        - "Sintetizar lâmina d'água, unidades acústicas e recomendação operacional."
+      perguntas_guia:
+        - "Sintetize sua interpretação integrada do fundo e subfundo marinho (lâmina d'água, principais unidades/fácies acústicas, espessuras e feições de destaque)."
+        - "Com base nos resultados acústicos, qual recomendação técnica final você propõe para amostragem direta ou avaliação de risco geotécnico (geohazard)?"
+      termos_busca_bibliografia:
+        - sintese interpretacao geofisica marinha geohazard

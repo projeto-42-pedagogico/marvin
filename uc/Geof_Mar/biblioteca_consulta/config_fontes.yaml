@@ -1,0 +1,6 @@
+# Opcional: ajuste manual de título, tipo ('slide' ou 'pagina') ou offset de página de livros.
+# Exemplo:
+# Geofisica_Marinha_Ref.pdf:
+#   titulo: "Geofísica Marinha — Referência"
+#   tipo: "pagina"
+#   offset_pagina: 0

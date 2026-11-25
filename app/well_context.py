@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -37,6 +38,7 @@ class ContextoCasoCarregado(BaseModel):
     arquivo_origem: Path
     caminho_imagem: Optional[Path] = None
     caminhos_imagens: List[Path] = Field(default_factory=list)
+    caminhos_imagens_web: List[Path] = Field(default_factory=list)
 
     # Dados seguros para exibição e contexto público do estudante
     enunciado_aluno: Dict[str, Any] = Field(default_factory=dict)
@@ -76,14 +78,32 @@ class ContextoCasoCarregado(BaseModel):
                 linhas.append(f"- **{c['mnemonico']}** ({c.get('unidade_esperada', '')}): {c.get('descricao', '')}")
 
         linhas.append(
-            "\n> 💡 **Instruções da Avaliação Socrática:**\n"
-            "> - Esta atividade possui **5 etapas** (cada etapa vale **2,00 pontos**, totalizando **10,0 pontos**).\n"
-            "> - Cada etapa possui **2 questões objetivas** valendo **1,00 ponto** cada (10 questões no total).\n"
-            "> - **Foco especial no perfil sônico (DT)**: tempo de trânsito, modelo de Wyllie, matriz/fluido e efeito de gás/compactação.\n"
-            "> - **Não sabe responder?** Digite expressamente **'Não sei'** (ou 'Pular') para zerar essa questão específica (**0,00 / 1,00 pt**) e avançar imediatamente para a próxima.\n"
-            "> - **Resposta incompleta/incorreta:** o tutor indicará onde consultar o material (slides/apostilas) para você refinar seu raciocínio.\n"
+            f"\n> 💡 **Instruções da Avaliação Socrática (Marvin — {self.disciplina or 'Projeto 42'}):**\n"
+            "> - Esta atividade possui **5 etapas avaliativas** (cada etapa vale **2,00 pontos**, totalizando **10,00 pontos**: 80% processo + 20% síntese final) e uma **Etapa 6** de avaliação do aplicativo (**0,00 ponto**).\n"
+            "> - A quantidade de questões por etapa segue o perfil operacional ativo da Unidade Curricular.\n"
+            "> - **Não sabe responder?** Digite expressamente **'Não sei'** (ou 'Pular') para zerar apenas essa questão específica (**0,00 pt**) e avançar imediatamente para a próxima.\n"
+            "> - **Resposta incompleta/incorreta:** o Marvin indicará onde consultar o material (slides/apostilas) para você refinar seu raciocínio.\n"
             "> - **Envio a qualquer momento:** você pode clicar em **'Encerrar Avaliação'** para submeter seu trabalho mesmo que incompleto."
         )
+
+        formulas = self.enunciado_aluno.get("formulas_referencia", [])
+        if formulas:
+            linhas.append("\n---\n**Principais Fórmulas de Referência:**")
+            for item in formulas:
+                nome_f = str(item.get("nome", "")).strip()
+                if nome_f:
+                    linhas.append(f"\n- **{nome_f}:**")
+                latex_val = item.get("latex", "")
+                blocos_latex = (
+                    latex_val if isinstance(latex_val, list) else ([latex_val] if latex_val else [])
+                )
+                for eq in blocos_latex:
+                    eq_str = str(eq).strip()
+                    if eq_str:
+                        linhas.append(f"\n$$\n{eq_str}\n$$")
+                obs_f = str(item.get("observacao", "")).strip()
+                if obs_f:
+                    linhas.append(f"  *{obs_f}*")
 
         return "\n".join(linhas)
 
@@ -160,13 +180,16 @@ class WellContextLoader:
         gabarito = cfg.get("gabarito_interno_tutor", {})
 
         caminhos_imagens: List[Path] = []
+        caminhos_imagens_web: List[Path] = []
         df: Optional[pd.DataFrame] = None
         curvas_info: List[InfoCurvaCarregada] = []
         meta_arquivo: Dict[str, Any] = {}
         stats_zonas: Dict[str, Dict[str, Any]] = {}
 
         if formato_ativo == "pdf":
-            caminhos_imagens, meta_arquivo = self._preparar_pdf(pasta_caso, fontes_cfg.get("pdf", {}))
+            caminhos_imagens, caminhos_imagens_web, meta_arquivo = self._preparar_pdf(
+                pasta_caso, fontes_cfg.get("pdf", {})
+            )
         elif formato_ativo == "las":
             df, curvas_info, meta_arquivo = self._carregar_las(
                 caminho_origem,
@@ -191,6 +214,7 @@ class WellContextLoader:
             arquivo_origem=caminho_origem,
             caminho_imagem=caminhos_imagens[0] if caminhos_imagens else None,
             caminhos_imagens=caminhos_imagens,
+            caminhos_imagens_web=caminhos_imagens_web,
             enunciado_aluno=enunciado,
             curvas_disponiveis=curvas_info,
             metadados_arquivo=meta_arquivo,
@@ -217,7 +241,9 @@ class WellContextLoader:
 
             if fmt == "pdf":
                 prefixo = info_fmt.get("prefixo_imagem", "perfil_poco")
-                pngs_existentes = sorted(pasta_caso.glob(f"{prefixo}*.png"))
+                pngs_existentes = sorted(
+                    p for p in pasta_caso.glob(f"{prefixo}*.png") if not p.stem.endswith("_web")
+                )
                 if pngs_existentes:
                     return "pdf", pngs_existentes[0]
 
@@ -227,17 +253,34 @@ class WellContextLoader:
             f"Coloque um dos arquivos configurados: {arquivos_esperados}"
         )
 
-    def _preparar_pdf(self, pasta_caso: Path, pdf_cfg: Dict[str, Any]) -> Tuple[List[Path], Dict[str, Any]]:
+    def _preparar_pdf(
+        self, pasta_caso: Path, pdf_cfg: Dict[str, Any]
+    ) -> Tuple[List[Path], List[Path], Dict[str, Any]]:
+        from PIL import Image
+
         nome_pdf = pdf_cfg.get("arquivo", "perfil_poco.pdf")
         prefixo = pdf_cfg.get("prefixo_imagem", "perfil_poco")
         paginas_cfg = pdf_cfg.get("paginas", pdf_cfg.get("pagina", "todas"))
         dpi = int(pdf_cfg.get("dpi_renderizacao", 300))
+        dpi_web = int(pdf_cfg.get("dpi_web", 170))
 
         caminho_pdf = pasta_caso / nome_pdf
 
         if caminho_pdf.suffix.lower() == ".png" and caminho_pdf.exists():
-            pngs = sorted(pasta_caso.glob(f"{prefixo}*.png")) or [caminho_pdf]
-            return pngs, {"origem": "png_direto", "paginas_renderizadas": len(pngs)}
+            pngs = sorted(
+                p for p in pasta_caso.glob(f"{prefixo}*.png") if not p.stem.endswith("_web")
+            ) or [caminho_pdf]
+            pngs_web: List[Path] = []
+            for p_img in pngs:
+                p_web = p_img.with_name(f"{p_img.stem}_web.png")
+                if not p_web.exists() or p_img.stat().st_mtime > p_web.stat().st_mtime:
+                    with Image.open(p_img) as im:
+                        im_web = im.convert("RGB")
+                        im_web.thumbnail((1700, 1700), Image.Resampling.LANCZOS)
+                        im_web = im_web.quantize(colors=128, dither=Image.Dither.NONE)
+                        im_web.save(str(p_web), format="PNG", optimize=True, compress_level=9)
+                pngs_web.append(p_web)
+            return pngs, pngs_web, {"origem": "png_direto", "paginas_renderizadas": len(pngs)}
 
         import pymupdf
 
@@ -253,36 +296,60 @@ class WellContextLoader:
             indices_0 = [p_unica - 1]
 
         imagens_saida: List[Path] = []
+        imagens_web_saida: List[Path] = []
         resolucoes: List[str] = []
+        resolucoes_web: List[str] = []
         mtime_pdf = caminho_pdf.stat().st_mtime
 
         for idx in indices_0:
             num_pag = idx + 1
             caminho_png = pasta_caso / f"{prefixo}_p{num_pag}.png"
-            precisa_renderizar = not caminho_png.exists() or mtime_pdf > caminho_png.stat().st_mtime
+            caminho_png_web = pasta_caso / f"{prefixo}_p{num_pag}_web.png"
 
+            precisa_renderizar = not caminho_png.exists() or mtime_pdf > caminho_png.stat().st_mtime
             if precisa_renderizar:
                 pix = doc[idx].get_pixmap(dpi=dpi)
                 pix.save(str(caminho_png))
                 resolucoes.append(f"p{num_pag}:{pix.width}x{pix.height}")
             else:
-                from PIL import Image
                 with Image.open(caminho_png) as im:
                     resolucoes.append(f"p{num_pag}:{im.size[0]}x{im.size[1]}")
 
+            precisa_renderizar_web = (
+                not caminho_png_web.exists() or mtime_pdf > caminho_png_web.stat().st_mtime
+            )
+            if precisa_renderizar_web:
+                pix_web = doc[idx].get_pixmap(dpi=dpi_web)
+                modo_pil = "RGBA" if pix_web.alpha else "RGB"
+                im_web = Image.frombytes(modo_pil, (pix_web.width, pix_web.height), pix_web.samples)
+                im_web = im_web.convert("RGB").quantize(colors=128, dither=Image.Dither.NONE)
+                im_web.save(str(caminho_png_web), format="PNG", optimize=True, compress_level=9)
+                resolucoes_web.append(f"p{num_pag}:{pix_web.width}x{pix_web.height}")
+            else:
+                with Image.open(caminho_png_web) as im_w:
+                    resolucoes_web.append(f"p{num_pag}:{im_w.size[0]}x{im_w.size[1]}")
+
             imagens_saida.append(caminho_png)
+            imagens_web_saida.append(caminho_png_web)
 
-        # Remove arquivo legado sem sufixo _p1 se existir para evitar duplicidade visual
-        legado_png = pasta_caso / f"{prefixo}.png"
-        if legado_png.exists() and legado_png not in imagens_saida:
-            legado_png.unlink()
+        # Expurga automaticamente arquivos PNG órfãos/excedentes (> total_paginas ou legado sem _p1)
+        validos = set(imagens_saida) | set(imagens_web_saida)
+        padrao_paginado = re.compile(rf"^{re.escape(prefixo)}(?:_p\d+)?(?:_web)?\.png$")
+        removidos_orfaos: List[str] = []
+        for candidato in pasta_caso.glob(f"{prefixo}*.png"):
+            if padrao_paginado.match(candidato.name) and candidato not in validos:
+                candidato.unlink()
+                removidos_orfaos.append(candidato.name)
 
-        return imagens_saida, {
+        return imagens_saida, imagens_web_saida, {
             "arquivo_pdf": caminho_pdf.name,
             "total_paginas": total_paginas,
             "paginas_renderizadas": [i + 1 for i in indices_0],
             "dpi": dpi,
+            "dpi_web": dpi_web,
             "resolucoes_px": resolucoes,
+            "resolucoes_web_px": resolucoes_web,
+            "orfaos_removidos": removidos_orfaos,
         }
 
     def _carregar_las(
@@ -450,18 +517,33 @@ class WellContextLoader:
 
 
 def main() -> None:
+    try:
+        from app.uc_paths import resolver_caminhos_uc
+    except ImportError:
+        from uc_paths import resolver_caminhos_uc
+
     parser = argparse.ArgumentParser(description="Testa o carregamento de um caso do Projeto 42.")
+    parser.add_argument(
+        "--uc",
+        type=str,
+        default=None,
+        help="Unidade Curricular em uc/ (padrão: PROJETO42_UC ou Perfilagem)",
+    )
     parser.add_argument("--caso", type=str, default="poco_exercicio_01", help="Nome da pasta em casos/")
     args = parser.parse_args()
 
     base_dir = Path(__file__).resolve().parent.parent
-    loader = WellContextLoader(base_dir / "casos")
+    caminhos = resolver_caminhos_uc(base_dir, args.uc)
+    loader = WellContextLoader(caminhos.pasta_casos)
     ctx = loader.carregar_caso(args.caso)
 
-    print(f"Caso carregado com sucesso: {ctx.caso_id}")
+    print(f"UC ativa: {caminhos.nome} | Caso carregado com sucesso: {ctx.caso_id}")
     print(f"Formato ativo: {ctx.formato_ativo.upper()} | Arquivo: {ctx.arquivo_origem.name}")
     if ctx.caminhos_imagens:
-        print("Imagens prontas:", [p.name for p in ctx.caminhos_imagens])
+        print("Imagens alta resolução:", [f"{p.name} ({p.stat().st_size / 1024:.1f} KB)" for p in ctx.caminhos_imagens])
+    if ctx.caminhos_imagens_web:
+        print("Imagens web/mobile (170 DPI):", [f"{p.name} ({p.stat().st_size / 1024:.1f} KB)" for p in ctx.caminhos_imagens_web])
+    print(f"Fórmulas de referência configuradas: {len(ctx.enunciado_aluno.get('formulas_referencia', []))}")
     print(f"Metadados: {ctx.metadados_arquivo}")
 
 
