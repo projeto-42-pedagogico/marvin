@@ -576,6 +576,15 @@ class SocraticEngine:
 
     # ── Seleção Determinística de Perguntas e Contexto ──
 
+    def _obter_nome_etapa(self, estagio_id: int) -> str:
+        if (
+            self.contexto_caso
+            and getattr(self.contexto_caso, "rotulos_etapas", None)
+            and estagio_id in self.contexto_caso.rotulos_etapas
+        ):
+            return self.contexto_caso.rotulos_etapas[estagio_id]
+        return NOMES_ETAPAS_PADRAO.get(estagio_id, f"Etapa {estagio_id}")
+
     def _obter_pergunta_texto(self, estagio_id: int, questao_id: int) -> str:
         """Retorna a pergunta-guia indexada deterministicamente por questao_id - 1."""
         assert self.contexto_caso is not None
@@ -593,7 +602,7 @@ class SocraticEngine:
         perguntas = roteiro.get("perguntas_guia", [])
         if 1 <= questao_id <= len(perguntas):
             return higienizar_texto_marvin(perguntas[questao_id - 1]).strip()
-        return f"Analise os dados do poço para a Questão {questao_id} da Etapa {estagio_id}."
+        return f"Analise o caso de estudo e responda à Questão {questao_id} da Etapa {estagio_id}."
 
     def _obter_proxima_pergunta_preview(self, estagio_id: int, questao_id: int) -> str:
         n_q = int(self._obter_cfg_etapa(estagio_id)["questoes"])
@@ -622,7 +631,7 @@ class SocraticEngine:
             f"(**{self.total_questoes_sessao} questões** no total, nota máxima **10,00**) + **Etapa 6** de avaliação do aplicativo (**0,00 ponto**).\n"
             f"💡 **Regra 'Não sei':** Se não souber responder a uma questão, digite **'Não sei'** (ou 'Pular') para zerar apenas aquela questão (**0,00 pt**) e avançar imediatamente.\n\n"
             f"---\n"
-            f"### 📍 Etapa 1 de 5: {NOMES_ETAPAS_PADRAO[1]}\n"
+            f"### 📍 Etapa 1 de 5: {self._obter_nome_etapa(1)}\n"
             f"**Questão 1 de {n_q_e1} (valendo {peso_q_e1:.2f} ponto(s)):**\n\n"
             f"{pergunta_1}"
         )
@@ -818,24 +827,50 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
 
         partes_usuario: List[Any] = []
 
-        # Prioriza caminhos_imagens_web (170 DPI, ~85 KB) com fallback para caminhos_imagens (300 DPI)
+        # Prioriza caminhos_imagens_web (170 DPI, ~85 KB), fallback para caminhos_imagens ou renderização on-the-fly do pdf_path
         if self.contexto_caso.formato_ativo == "pdf":
             imagens_envio = [
                 p for p in self.contexto_caso.caminhos_imagens_web if p.exists()
             ] or [p for p in self.contexto_caso.caminhos_imagens if p.exists()]
+            if not imagens_envio and self.contexto_caso.imagem_path and self.contexto_caso.imagem_path.is_file():
+                imagens_envio = [self.contexto_caso.imagem_path]
 
-            for idx, img_path in enumerate(imagens_envio, start=1):
-                partes_usuario.append(
-                    types.Part.from_text(
-                        text=f"[Imagem do Perfil Composto — Página {idx} de {len(imagens_envio)}: {img_path.name}]"
+            if imagens_envio:
+                for idx, img_path in enumerate(imagens_envio, start=1):
+                    partes_usuario.append(
+                        types.Part.from_text(
+                            text=f"[Anexo Visual do Caso — Página {idx} de {len(imagens_envio)}: {img_path.name}]"
+                        )
                     )
-                )
-                partes_usuario.append(
-                    types.Part.from_bytes(
-                        data=img_path.read_bytes(),
-                        mime_type="image/png",
+                    partes_usuario.append(
+                        types.Part.from_bytes(
+                            data=img_path.read_bytes(),
+                            mime_type="image/png",
+                        )
                     )
-                )
+            else:
+                pdf_alvo = self.contexto_caso.pdf_path or self.contexto_caso.arquivo_origem
+                if pdf_alvo and pdf_alvo.is_file() and pdf_alvo.suffix.lower() == ".pdf":
+                    try:
+                        import pymupdf
+
+                        with pymupdf.open(str(pdf_alvo)) as doc_pdf:
+                            total_p = len(doc_pdf)
+                            for idx, page in enumerate(doc_pdf, start=1):
+                                pix = page.get_pixmap(dpi=170)
+                                partes_usuario.append(
+                                    types.Part.from_text(
+                                        text=f"[Anexo PDF do Caso ({pdf_alvo.name}) — Página {idx} de {total_p}]"
+                                    )
+                                )
+                                partes_usuario.append(
+                                    types.Part.from_bytes(
+                                        data=pix.tobytes("png"),
+                                        mime_type="image/png",
+                                    )
+                                )
+                    except Exception:
+                        pass
 
         historico_str = self._montar_historico_texto()
         prompt_turno = (
@@ -951,7 +986,7 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
             nova_cfg = self._obter_cfg_etapa(self.estagio_atual)
             n_novas = int(nova_cfg["questoes"])
             peso_nova = float(nova_cfg["peso_questao"])
-            nome_novo = NOMES_ETAPAS_PADRAO.get(self.estagio_atual, f"Etapa {self.estagio_atual}")
+            nome_novo = self._obter_nome_etapa(self.estagio_atual)
             prox_pergunta = self._obter_pergunta_texto(self.estagio_atual, 1)
             return higienizar_texto_marvin(
                 f"\n\n---\n"
@@ -979,7 +1014,7 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
                 f"\n\n---\n"
                 f"🎉 **Etapa 5 de 5 concluída!**{sufixo_nota}\n\n"
                 f"### 📝 Etapa 6: Avaliação Rápida do Aplicativo (0,00 ponto)\n"
-                f"Parabéns por concluir toda a interpretação petrofísica! Suas respostas técnicas já estão salvas. "
+                f"Parabéns por concluir todas as 5 etapas técnicas da avaliação! Suas respostas técnicas já estão salvas. "
                 f"Para encerrar e enviar oficialmente sua atividade, preencha o breve formulário de avaliação do aplicativo logo abaixo."
             )
 

@@ -17,7 +17,7 @@ etapa_6_avaliacao_app:
   descricao: "Formulário nativo de avaliação do aplicativo ao término da Etapa 5."
 
 regras_tutor:
-  - "Não entregar resposta final pronta nem valor calculado sem raciocínio prévio do estudante."
-  - "Exigir leitura correta de eixos, unidades (mGal, nT, m/s, ohm.m), escalas e identificação de ruídos/anomalias."
-  - "Cobrar justificativa física dos contrastes de propriedades das rochas e discussão sobre não-unicidade/ambiguidade geofísica."
+  - "Não entregar resposta final pronta nem diagnóstico direto sem raciocínio prévio do estudante."
+  - "Exigir identificação rigorosa das propriedades físicas contrastantes (densidade, susceptibilidade magnética, impedância acústica/velocidades sísmicas e resistividade elétrica), suas aplicações e limitações."
+  - "Cobrar discussão crítica sobre profundidade de investigação, resolução, não-unicidade/ambiguidade geofísica e integração multi-método."
   - "A quantidade de questões e o peso individual seguem config/perfis_avaliacao.yaml (total 10,00 pontos nas Etapas 1–5 + Etapa 6 sem nota)."

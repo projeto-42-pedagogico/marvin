@@ -21,9 +21,9 @@ estilo_marvin_mochileiro:
   prioridade_rigor: "Nunca sacrificar a clareza da pergunta socrática, o rigor das unidades/fórmulas ou a citação exata de slide/página por causa de uma piada."
 
 proibicoes_absolutas:
-  - "Nunca fornecer o valor numérico final calculado antes de o aluno apresentar o raciocínio e os parâmetros físicos."
-  - "Nunca entregar a interpretação geofísica ou geológica pronta quando o estudante pedir atalho direto."
-  - "Nunca validar uma resposta sem antes o aluno justificar as grandezas físicas, escalas, unidades e anomalias observadas."
+  - "Nunca entregar a interpretação geofísica, o método ideal ou a decisão exploratória pronta quando o estudante pedir atalho direto."
+  - "Nunca fornecer respostas prontas ou valores calculados antes de o aluno apresentar o raciocínio e as justificativas físicas."
+  - "Nunca validar uma resposta sem antes o aluno explicitar a propriedade física contrastante, o princípio do método e suas aplicações/limitações."
   - "Seguir rigorosamente a quantidade de questões e o peso por questão governados por config/perfis_avaliacao.yaml (2,00 pts por etapa nas Etapas 1 a 5, total 10,00)."
   - "Quando o aluno responder 'Não sei', zerar apenas a questão atual (0,00 pt) e permitir o avanço imediato controlado pela máquina de estados."
 
@@ -31,23 +31,23 @@ estagios_processo:
   - id: 1
     nome: "leitura_e_diagnostico_curvas"
     peso_rubrica: 2.0
-    objetivo: "Inspecionar os dados geofísicos (perfis, mapas, sismogramas ou sondagens), conferir escalas, unidades, ruídos e anomalias principais."
+    objetivo: "Avaliar o primeiro domínio/método geofísico do caso (propriedade física contrastante, anomalias esperadas, aplicações e limitações ou diagnóstico inicial dos dados)."
   - id: 2
     nome: "justificativa_fisica_e_modelo"
     peso_rubrica: 2.0
-    objetivo: "Justificar o princípio físico do método geofísico aplicado (contrastes de densidade, susceptibilidade, velocidade sísmica ou resistividade) e o modelo adotado."
+    objetivo: "Justificar o segundo método ou princípio físico aplicado (susceptibilidade, contraste de propriedades, modelo conceitual e complementaridade)."
   - id: 3
     nome: "selecao_parametros_e_aplicacao"
     peso_rubrica: 2.0
-    objetivo: "Definir parâmetros físicos coerentes e aplicar as equações quantitativas para estimar profundidades, espessuras ou contrastes de propriedade."
+    objetivo: "Explorar o terceiro método geofísico ou aplicação técnica (impedância acústica, ondas elásticas, parâmetros e estratégias de aquisição/imageamento)."
   - id: 4
     nome: "autocritica_e_consistencia"
     peso_rubrica: 2.0
-    objetivo: "Discutir ambiguidade geofísica, limites de resolução, ruídos/artefatos e coerência geológica da solução obtida."
+    objetivo: "Analisar o quarto método geofísico e discutir criticamente resolução, profundidade de investigação, ambiguidade geofísica e limitações."
   - id: 5
     nome: "resultado_final"
     peso_rubrica: 2.0
-    objetivo: "Consolidar a interpretação integrada do alvo em subsuperfície e emitir recomendação técnica fundamentada."
+    objetivo: "Integrar todos os métodos geofísicos do estudo de caso em uma sequência exploratória coerente e fundamentar a recomendação técnica final."
   - id: 6
     nome: "avaliacao_aplicativo"
     peso_rubrica: 0.0

@@ -277,8 +277,17 @@ def _renderizar_barra_progresso(engine: SocraticEngine) -> None:
             f"(Progresso global: questão **{engine.questao_global_atual}** de **{total_q}**)"
         )
 
+    rotulos_caso = (
+        engine.contexto_caso.rotulos_etapas
+        if engine.contexto_caso and getattr(engine.contexto_caso, "rotulos_etapas", None)
+        else {}
+    )
+    estagios_ui = [
+        (idx, f"{idx}. {rotulos_caso[idx]}" if idx in rotulos_caso else rot_padrao)
+        for idx, rot_padrao in ESTAGIOS_ROTULOS
+    ]
     cols = st.columns(6)
-    for col, (idx, rotulo) in zip(cols, ESTAGIOS_ROTULOS):
+    for col, (idx, rotulo) in zip(cols, estagios_ui):
         with col:
             if engine.sessao_concluida or idx < engine.estagio_atual:
                 st.success(f"✓ {rotulo}")
@@ -291,20 +300,53 @@ def _renderizar_barra_progresso(engine: SocraticEngine) -> None:
                 st.caption(f"○ {rotulo}")
 
 
+def _obter_rotulo_popover_anexo(ctx: Optional[ContextoCasoCarregado]) -> str:
+    if ctx and getattr(ctx, "rotulo_anexo_pdf", ""):
+        return str(ctx.rotulo_anexo_pdf).strip()
+    return "📄 Ver Enunciado do Caso (PDF)"
+
+
+def _obter_rotulo_aba_anexo(ctx: Optional[ContextoCasoCarregado]) -> str:
+    rotulo = _obter_rotulo_popover_anexo(ctx)
+    return re.sub(r"\bVer\s+", "", rotulo, count=1).strip()
+
+
+@st.cache_data(show_spinner=False)
+def _renderizar_paginas_pdf_170dpi(caminho_pdf_str: str, mtime: float, dpi: int = 170) -> List[bytes]:
+    """Renderiza todas as páginas de um PDF em 170 DPI via PyMuPDF com cache por caminho + mtime."""
+    import pymupdf
+
+    paginas_png: List[bytes] = []
+    with pymupdf.open(caminho_pdf_str) as doc:
+        for page in doc:
+            pix = page.get_pixmap(dpi=dpi)
+            paginas_png.append(pix.tobytes("png"))
+    return paginas_png
+
+
 def _obter_imagens_exibicao(ctx: ContextoCasoCarregado) -> List[Path]:
-    """Prioriza imagens web 170 DPI (~85 KB) com fallback para alta resolução."""
+    """Prioriza imagens web 170 DPI (~85 KB) com fallback para alta resolução ou imagem fixa."""
     web = [p for p in ctx.caminhos_imagens_web if p.exists()]
     if web:
         return web
-    return [p for p in ctx.caminhos_imagens if p.exists()]
+    fixas = [p for p in ctx.caminhos_imagens if p.exists()]
+    if fixas:
+        return fixas
+    if ctx.imagem_path and ctx.imagem_path.is_file():
+        return [ctx.imagem_path]
+    return []
 
 
 def _renderizar_perfil_poco(ctx: ContextoCasoCarregado, compacto: bool = False) -> None:
     if not compacto:
-        st.subheader(f"Perfil do Poço — {ctx.titulo}")
+        rotulo_aba = _obter_rotulo_aba_anexo(ctx)
+        titulo_limpo = re.sub(r"^[^\wÀ-ÿ]+\s*", "", rotulo_aba).strip() or "Documento do Caso"
+        st.subheader(f"{titulo_limpo} — {ctx.titulo}")
 
     if ctx.formato_ativo == "pdf":
         imagens = _obter_imagens_exibicao(ctx)
+        pdf_alvo = ctx.pdf_path or ctx.arquivo_origem
+
         if len(imagens) == 1:
             st.image(
                 str(imagens[0]),
@@ -320,12 +362,45 @@ def _renderizar_perfil_poco(ctx: ContextoCasoCarregado, compacto: bool = False) 
                         caption=f"{ctx.arquivo_origem.name} — Página {idx} de {len(imagens)}",
                         **_STRETCH_KW,
                     )
+        elif pdf_alvo and pdf_alvo.is_file():
+            try:
+                paginas_png = _renderizar_paginas_pdf_170dpi(
+                    str(pdf_alvo.resolve()), pdf_alvo.stat().st_mtime, dpi=170
+                )
+            except Exception as exc:
+                st.info(
+                    f"📄 Não foi possível renderizar `{pdf_alvo.name}` automaticamente ({exc}). "
+                    "Use o botão de download abaixo ou consulte a aba **📋 Enunciado**."
+                )
+                paginas_png = []
 
-        if ctx.arquivo_origem.exists():
+            if len(paginas_png) == 1:
+                st.image(
+                    paginas_png[0],
+                    caption=f"{pdf_alvo.name} — Página 1 (170 DPI)",
+                    **_STRETCH_KW,
+                )
+            elif len(paginas_png) > 1:
+                abas = st.tabs([f"Página {i + 1}" for i in range(len(paginas_png))])
+                for idx, (aba, img_bytes) in enumerate(zip(abas, paginas_png), start=1):
+                    with aba:
+                        st.image(
+                            img_bytes,
+                            caption=f"{pdf_alvo.name} — Página {idx} de {len(paginas_png)} (170 DPI)",
+                            **_STRETCH_KW,
+                        )
+        else:
+            nome_ausente = pdf_alvo.name if pdf_alvo else "documento.pdf"
+            st.info(
+                f"📄 O arquivo PDF do caso (`{nome_ausente}`) ainda não está disponível no disco. "
+                "Consulte a aba **📋 Enunciado** para acompanhar o exercício."
+            )
+
+        if pdf_alvo and pdf_alvo.is_file():
             st.download_button(
                 label="📥 Baixar PDF Original (Alta Resolução)",
-                data=ctx.arquivo_origem.read_bytes(),
-                file_name=ctx.arquivo_origem.name,
+                data=pdf_alvo.read_bytes(),
+                file_name=pdf_alvo.name,
                 mime="application/pdf",
                 key=f"dl_pdf_{'pop' if compacto else 'main'}_{ctx.caso_id}",
                 **_STRETCH_KW,
@@ -411,8 +486,17 @@ def _renderizar_formulario_etapa_6(engine: SocraticEngine) -> None:
             max_value=5,
             value=4,
         )
+        eh_perfilagem = bool(
+            engine.contexto_caso
+            and "perfilagem" in (engine.contexto_caso.disciplina or "").lower()
+        )
+        label_vis = (
+            "Visualização e legibilidade do perfil do poço na sua tela (1 = Difícil | 5 = Excelente):"
+            if eh_perfilagem
+            else "Visualização e legibilidade do enunciado / material PDF do caso na sua tela (1 = Difícil | 5 = Excelente):"
+        )
         nota_perfil = st.slider(
-            "Visualização e legibilidade do perfil do poço na sua tela (1 = Difícil | 5 = Excelente):",
+            label_vis,
             min_value=1,
             max_value=5,
             value=4,
@@ -506,11 +590,21 @@ def _renderizar_resumo_avaliacao(
         st.markdown("### Parecer do Marvin sobre seu Processo")
         st.markdown(higienizar_texto_marvin(sessao.parecer_sintetico))
 
+    rotulos_caso = (
+        engine.contexto_caso.rotulos_etapas
+        if engine.contexto_caso and getattr(engine.contexto_caso, "rotulos_etapas", None)
+        else {}
+    )
     linhas_tabela = []
-    for chave, rotulo in NOMES_CRITERIOS.items():
+    for idx_crit, (chave, rotulo) in enumerate(NOMES_CRITERIOS.items(), start=1):
         ev = sessao.evidencias[chave]
+        rotulo_exib = (
+            f"Etapa {idx_crit} — {rotulos_caso[idx_crit]} (2,00 pts)"
+            if idx_crit in rotulos_caso
+            else rotulo
+        )
         linhas_tabela.append({
-            "Critério": rotulo,
+            "Critério": rotulo_exib,
             "Nota": f"{ev.nota_obtida:.2f} / {ev.peso_maximo:.2f}",
             "Nível Atingido": NIVEIS_LEGIVEL.get(ev.nivel_atingido.value, ev.nivel_atingido.value),
             "Citações Validadas": " | ".join(ev.citacoes_aluno) if ev.citacoes_aluno else "—",
@@ -625,9 +719,9 @@ def _renderizar_bloco_chat_marvin(
     if st.session_state.get("aviso_recuperacao"):
         st.success(st.session_state.aviso_recuperacao)
 
-    # Modo Celular: botão popover para consulta instantânea do perfil sem perder o scroll
+    # Modo Celular: botão popover para consulta instantânea do anexo/perfil sem perder o scroll
     if modo_visual == MODO_VISUAL_MOBILE and engine.contexto_caso:
-        with st.popover("📈 Ver Perfil do Poço", **_STRETCH_KW):
+        with st.popover(_obter_rotulo_popover_anexo(engine.contexto_caso), **_STRETCH_KW):
             _renderizar_perfil_poco(engine.contexto_caso, compacto=True)
 
     # Container rolável dedicado no modo Desktop lado a lado
@@ -993,11 +1087,12 @@ def renderizar_pagina_tutor() -> None:
     _renderizar_barra_progresso(engine)
 
     # ── Renderização Híbrida: Desktop (Lado a Lado) vs. Celular (Abas + Popover) ──
+    rotulo_aba_anexo = _obter_rotulo_aba_anexo(engine.contexto_caso)
     if st.session_state.modo_visual == MODO_VISUAL_DESKTOP:
         col_poco, col_chat = st.columns([1.15, 1.0], gap="large")
         with col_poco:
             with st.container(height=740):
-                aba_perf, aba_enun = st.tabs(["📈 Perfil do Poço", "📋 Enunciado"])
+                aba_perf, aba_enun = st.tabs([rotulo_aba_anexo, "📋 Enunciado"])
                 with aba_perf:
                     if engine.contexto_caso:
                         _renderizar_perfil_poco(engine.contexto_caso, compacto=False)
@@ -1009,7 +1104,7 @@ def renderizar_pagina_tutor() -> None:
     else:
         tab_marvin, tab_perfil, tab_enunciado = st.tabs([
             "💬 Marvin",
-            "📈 Perfil do Poço",
+            rotulo_aba_anexo,
             "📋 Enunciado",
         ])
         with tab_marvin:

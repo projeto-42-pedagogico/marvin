@@ -1,6 +1,7 @@
 # Molde de Caso — Geofísica Geral
 # Substitua os campos abaixo e coloque o arquivo figura.pdf (ex.: perfil gravimétrico/sísmico) nesta pasta.
 caso_id: caso_exercicio_01
+ativo: false
 titulo: "Molde — Interpretação Integrada em Geofísica Geral"
 disciplina: "Geofísica Geral"
 versao: "1.0"

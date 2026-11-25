@@ -36,6 +36,10 @@ class ContextoCasoCarregado(BaseModel):
     pasta_caso: Path
     formato_ativo: str  # "pdf", "las" ou "dlis"
     arquivo_origem: Path
+    pdf_path: Optional[Path] = None
+    imagem_path: Optional[Path] = None
+    rotulo_anexo_pdf: str = "📄 Ver Enunciado do Caso (PDF)"
+    rotulos_etapas: Dict[int, str] = Field(default_factory=dict)
     caminho_imagem: Optional[Path] = None
     caminhos_imagens: List[Path] = Field(default_factory=list)
     caminhos_imagens_web: List[Path] = Field(default_factory=list)
@@ -61,21 +65,29 @@ class ContextoCasoCarregado(BaseModel):
             "",
             f"**Contexto Geológico:** {self.enunciado_aluno.get('contexto_geologico', '').strip()}",
             f"**Objetivo:** {self.enunciado_aluno.get('objetivo_exercicio', '').strip()}",
-            "",
-            "**Dados Operacionais:**",
         ]
-        for chave, valor in self.enunciado_aluno.get("dados_operacionais", {}).items():
-            linhas.append(f"- `{chave}`: {valor}")
+        dados_op = self.enunciado_aluno.get("dados_operacionais", {})
+        if isinstance(dados_op, dict) and dados_op:
+            linhas.append("")
+            linhas.append("**Dados Operacionais / Premissas:**")
+            for chave, valor in dados_op.items():
+                linhas.append(f"- `{chave}`: {valor}")
 
         if self.curvas_disponiveis:
             linhas.append("\n**Curvas Identificadas no Arquivo:**")
             for c in self.curvas_disponiveis:
                 unid = f" [{c.unidade}]" if c.unidade else ""
                 linhas.append(f"- **{c.mnemonico_padrao}** (original: `{c.mnemonico_original}`){unid}: {c.descricao}")
-        else:
+        elif self.enunciado_aluno.get("curvas_esperadas"):
             linhas.append("\n**Curvas Esperadas na Figura:**")
             for c in self.enunciado_aluno.get("curvas_esperadas", []):
                 linhas.append(f"- **{c['mnemonico']}** ({c.get('unidade_esperada', '')}): {c.get('descricao', '')}")
+
+        etapas_resumo = self.enunciado_aluno.get("etapas_resumo", [])
+        if isinstance(etapas_resumo, list) and etapas_resumo:
+            linhas.append("\n**Etapas da Avaliação:**")
+            for item_et in etapas_resumo:
+                linhas.append(f"- {str(item_et).strip()}")
 
         linhas.append(
             f"\n> 💡 **Instruções da Avaliação Socrática (Marvin — {self.disciplina or 'Projeto 42'}):**\n"
@@ -157,6 +169,8 @@ class WellContextLoader:
         casos = []
         for cfg_path in sorted(self.pasta_casos.glob("*/caso_config.yaml")):
             dados = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+            if not bool(dados.get("ativo", True)):
+                continue
             casos.append({
                 "caso_id": dados.get("caso_id", cfg_path.parent.name),
                 "titulo": dados.get("titulo", cfg_path.parent.name),
@@ -171,13 +185,35 @@ class WellContextLoader:
             raise FileNotFoundError(f"Arquivo caso_config.yaml não encontrado em: {cfg_path}")
 
         cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
-        arq_cfg = cfg.get("arquivos_dados", {})
-        fontes_cfg = arq_cfg.get("fontes", {})
+        arq_cfg = cfg.get("arquivos_dados", {}) or {}
+        fontes_cfg = arq_cfg.get("fontes", {}) or {}
+        disciplina_str = str(cfg.get("disciplina", "") or "")
+        caso_id_final = str(cfg.get("caso_id", caso_id) or caso_id)
 
-        formato_ativo, caminho_origem = self._resolver_formato_ativo(pasta_caso, arq_cfg)
+        rotulo_anexo_cfg = str(
+            cfg.get("rotulo_anexo_pdf") or arq_cfg.get("rotulo_anexo_pdf") or ""
+        ).strip()
+        if rotulo_anexo_cfg:
+            rotulo_anexo_pdf = rotulo_anexo_cfg
+        elif "perfilagem" in disciplina_str.lower() or caso_id_final.startswith("poco_"):
+            rotulo_anexo_pdf = "📈 Ver Perfil do Poço"
+        else:
+            rotulo_anexo_pdf = "📄 Ver Enunciado do Caso (PDF)"
 
-        enunciado = cfg.get("enunciado_aluno", {})
-        gabarito = cfg.get("gabarito_interno_tutor", {})
+        rotulos_etapas: Dict[int, str] = {}
+        rotulos_raw = cfg.get("rotulos_etapas") or {}
+        if isinstance(rotulos_raw, dict):
+            for k_et, v_et in rotulos_raw.items():
+                try:
+                    rotulos_etapas[int(k_et)] = str(v_et).strip()
+                except (TypeError, ValueError):
+                    continue
+
+        pdf_path_cfg = cfg.get("pdf_path")
+        imagem_path_cfg = cfg.get("imagem_path")
+
+        enunciado = cfg.get("enunciado_aluno", {}) or {}
+        gabarito = cfg.get("gabarito_interno_tutor", {}) or {}
 
         caminhos_imagens: List[Path] = []
         caminhos_imagens_web: List[Path] = []
@@ -185,33 +221,79 @@ class WellContextLoader:
         curvas_info: List[InfoCurvaCarregada] = []
         meta_arquivo: Dict[str, Any] = {}
         stats_zonas: Dict[str, Dict[str, Any]] = {}
+        pdf_path_resolvido: Optional[Path] = None
+        imagem_path_resolvido: Optional[Path] = None
 
-        if formato_ativo == "pdf":
-            caminhos_imagens, caminhos_imagens_web, meta_arquivo = self._preparar_pdf(
-                pasta_caso, fontes_cfg.get("pdf", {})
-            )
-        elif formato_ativo == "las":
-            df, curvas_info, meta_arquivo = self._carregar_las(
-                caminho_origem,
-                fontes_cfg.get("las", {}),
-                enunciado.get("curvas_esperadas", []),
-            )
-            stats_zonas = self._calcular_estatisticas_zonas(df, gabarito.get("zonas_referencia", {}))
-        elif formato_ativo == "dlis":
-            df, curvas_info, meta_arquivo = self._carregar_dlis(
-                caminho_origem,
-                fontes_cfg.get("dlis", {}),
-                enunciado.get("curvas_esperadas", []),
-            )
-            stats_zonas = self._calcular_estatisticas_zonas(df, gabarito.get("zonas_referencia", {}))
+        if pdf_path_cfg is not None and str(pdf_path_cfg).strip():
+            # Modo generalizado: pdf_path (ex.: enunciado.pdf) com ou sem imagem_path fixa
+            formato_ativo = "pdf"
+            pdf_raw = Path(str(pdf_path_cfg).strip())
+            pdf_path_resolvido = pdf_raw if pdf_raw.is_absolute() else (pasta_caso / pdf_raw)
+            caminho_origem = pdf_path_resolvido
+
+            if imagem_path_cfg is not None and str(imagem_path_cfg).strip():
+                img_raw = Path(str(imagem_path_cfg).strip())
+                imagem_path_resolvido = img_raw if img_raw.is_absolute() else (pasta_caso / img_raw)
+                if imagem_path_resolvido.is_file():
+                    caminhos_imagens = [imagem_path_resolvido]
+                    caminhos_imagens_web = [imagem_path_resolvido]
+
+            if pdf_path_resolvido.is_file():
+                total_pags = 0
+                try:
+                    import pymupdf
+
+                    with pymupdf.open(str(pdf_path_resolvido)) as doc_pdf:
+                        total_pags = len(doc_pdf)
+                except Exception:
+                    total_pags = 0
+                meta_arquivo = {
+                    "arquivo_pdf": pdf_path_resolvido.name,
+                    "total_paginas": total_pags,
+                    "renderizacao_dinamica_dpi": 170,
+                    "pdf_ausente": False,
+                }
+            else:
+                meta_arquivo = {
+                    "arquivo_pdf": pdf_path_resolvido.name,
+                    "total_paginas": 0,
+                    "renderizacao_dinamica_dpi": 170,
+                    "pdf_ausente": True,
+                }
+        else:
+            formato_ativo, caminho_origem = self._resolver_formato_ativo(pasta_caso, arq_cfg)
+            if formato_ativo == "pdf":
+                if caminho_origem.suffix.lower() == ".pdf":
+                    pdf_path_resolvido = caminho_origem
+                caminhos_imagens, caminhos_imagens_web, meta_arquivo = self._preparar_pdf(
+                    pasta_caso, fontes_cfg.get("pdf", {})
+                )
+            elif formato_ativo == "las":
+                df, curvas_info, meta_arquivo = self._carregar_las(
+                    caminho_origem,
+                    fontes_cfg.get("las", {}),
+                    enunciado.get("curvas_esperadas", []),
+                )
+                stats_zonas = self._calcular_estatisticas_zonas(df, gabarito.get("zonas_referencia", {}))
+            elif formato_ativo == "dlis":
+                df, curvas_info, meta_arquivo = self._carregar_dlis(
+                    caminho_origem,
+                    fontes_cfg.get("dlis", {}),
+                    enunciado.get("curvas_esperadas", []),
+                )
+                stats_zonas = self._calcular_estatisticas_zonas(df, gabarito.get("zonas_referencia", {}))
 
         return ContextoCasoCarregado(
-            caso_id=cfg.get("caso_id", caso_id),
+            caso_id=caso_id_final,
             titulo=cfg.get("titulo", caso_id),
-            disciplina=cfg.get("disciplina", ""),
+            disciplina=disciplina_str,
             pasta_caso=pasta_caso,
             formato_ativo=formato_ativo,
             arquivo_origem=caminho_origem,
+            pdf_path=pdf_path_resolvido,
+            imagem_path=imagem_path_resolvido,
+            rotulo_anexo_pdf=rotulo_anexo_pdf,
+            rotulos_etapas=rotulos_etapas,
             caminho_imagem=caminhos_imagens[0] if caminhos_imagens else None,
             caminhos_imagens=caminhos_imagens,
             caminhos_imagens_web=caminhos_imagens_web,

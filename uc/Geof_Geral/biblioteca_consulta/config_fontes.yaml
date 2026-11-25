@@ -1,6 +1,63 @@
-# Opcional: ajuste manual de título, tipo ('slide' ou 'pagina') ou offset de página de livros.
-# Exemplo:
-# Introducao_Geofisica.pdf:
-#   titulo: "Introdução à Geofísica"
-#   tipo: "pagina"
-#   offset_pagina: 0
+# Seleção explícita de slides da UC Geof_Geral (pasta compartilhada SLIDES)
+# Para listar novos PDFs em SLIDES:
+#   /home/fabio/venvs/projeto42/bin/python app/indexar_fontes.py --uc Geof_Geral --listar-disponiveis
+modo_selecao: explicito
+fontes:
+  - arquivo: "06_gravimetria.pdf"
+    titulo: "Aula 06 — Métodos Potenciais e Gravimetria"
+    tipo: "slide"
+    ativo: true
+  - arquivo: "07_magnetometria.pdf"
+    titulo: "Aula 07 — Magnetometria"
+    tipo: "slide"
+    ativo: true
+  - arquivo: "sismica 1.pdf"
+    titulo: "Sísmica 1 — Fundamentos e Propagação de Ondas"
+    tipo: "slide"
+    ativo: true
+  - arquivo: "sismica 2.pdf"
+    titulo: "Sísmica 2 — Fontes, Aquisição e Refração"
+    tipo: "slide"
+    ativo: true
+  - arquivo: "sismica 3.pdf"
+    titulo: "Sísmica 3 — Sísmica de Reflexão"
+    tipo: "slide"
+    ativo: true
+  - arquivo: "formulas_refracao.pdf"
+    titulo: "Formulário de Sísmica de Refração"
+    tipo: "pagina"
+    ativo: true
+  - arquivo: "05_eletroresistividade.pdf"
+    titulo: "Aula 05 — Método da Eletrorresistividade"
+    tipo: "slide"
+    ativo: true
+
+  # Demais arquivos presentes na pasta compartilhada SLIDES (outras UCs — inativos aqui)
+  - arquivo: "01_perfilagem_introducao.pdf"
+    titulo: "Perfilagem 01 — Introdução"
+    tipo: "slide"
+    ativo: false
+  - arquivo: "02_perfilagem_GR_SP.pdf"
+    titulo: "Perfilagem 02 — Raios Gama e Potencial Espontâneo"
+    tipo: "slide"
+    ativo: false
+  - arquivo: "13_perfilagem_macroresistividade.pdf"
+    titulo: "Perfilagem 13 — Macrorresistividade"
+    tipo: "slide"
+    ativo: false
+  - arquivo: "14_perfilagem_microresistividade.pdf"
+    titulo: "Perfilagem 14 — Microrresistividade"
+    tipo: "slide"
+    ativo: false
+  - arquivo: "15_perfilagem_densidade.pdf"
+    titulo: "Perfilagem 15 — Densidade"
+    tipo: "slide"
+    ativo: false
+  - arquivo: "16_perfilagem_neutrons.pdf"
+    titulo: "Perfilagem 16 — Neutrões"
+    tipo: "slide"
+    ativo: false
+  - arquivo: "17_perfilagem_sonico.pdf"
+    titulo: "Perfilagem 17 — Sônico"
+    tipo: "slide"
+    ativo: false

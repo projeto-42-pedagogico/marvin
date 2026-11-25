@@ -1,9 +1,9 @@
 # Estado Atual do Projeto 42 — Tutor Socrático "Marvin"
 
-**Última atualização:** 2026-11-25 (Ajuste v2.1.5 Concluído — Suporte Nativo a Lista de Estudantes UNIFESP CSV/Excel + CLI de Secrets)  
+**Última atualização:** 2026-11-25 (UC `Geof_Geral` v1.0 Concluída na branch `geof-geral` — Seleção Explícita de Slides, Visualizador PDF Generalizado e Caso Conceitual Multi-Método)  
 **Referência Arquitetural:** `PLANO_MESTRE.md` (v2.1) e `AGENTS.md`  
-**Branch / Último Commit:** `main` (`389e6bc` + Ajuste v2.1.5 na árvore de trabalho)  
-**Fase Operacional Atual:** Ajuste v2.1.5 Validado → Pronto para Commit/Push e Operação com Lista Institucional UNIFESP (`piloto_turma` / Streamlit Cloud)
+**Branch / Último Commit:** `geof-geral` (ramificada de `main` `751b145` — `main` intocada para produção de `Perfilagem`)  
+**Fase Operacional Atual:** UC `Geof_Geral` v1.0 Validada na branch isolada `geof-geral` → Aguardando revisão docente e merge/publicação oportuna após a aula de `Perfilagem`
 
 ---
 
@@ -14,12 +14,13 @@
 | `AGENTS.md`, `PLANO_MESTRE.md`, `MANUAL_DOCENTE.md`, `README.md` | ✅ Concluído | Governança, especificação v2.1 Multi-UC (`uc/`), manual docente em 8 seções (Seção 4 atualizada com suporte nativo a `listadeestudanteuc.csv`/`.xlsx` e CLI `app/turma_loader.py --gerar-secrets`) e README executivo atualizados. |
 | `.gitignore`, `.streamlit/secrets.toml.example`, `requirements.txt` | ✅ Concluído | Proteção LGPD e de segredos blindada para `uc/*/` (`turma_autorizada.csv/.xlsx/.xls`, `listadeestudante*.csv/.xlsx/.xls`, `listadeestudante*.csv/.xlsx` na raiz, `fontes_pdf`, `logs_processo/*.json/*.csv`, `checkpoints/*.json`, `relatorios/*.csv/*.xlsx`). |
 | `app/uc_paths.py` e `app/turma_loader.py` | ✅ Concluído | Resolvedor central por UC (`CaminhosUC`, `listar_ucs`, `resolver_nome_uc`, `resolver_caminhos_uc`) e módulo central de lista de estudantes (`app/turma_loader.py`) com detecção automática de cabeçalho nas 30 primeiras linhas (CSV `,`/`;` em `utf-8-sig`/`utf-8`/`cp1252`/`latin-1` e `.xlsx` via `openpyxl`), limpeza de matrícula float `.0`, `localizar_arquivo_turma_local()` e CLI (`--entrada`, `--gerar-secrets`, `--salvar-csv`). |
-| `uc/Perfilagem/` | ✅ Concluído | UC operacional completa migrada via `git mv` (`config/`, `rubricas/perfilagem_pocos.yaml`, `casos/poco_exercicio_01/` com 6 fórmulas LaTeX, `biblioteca_consulta/` com 7 PDFs + índice, `logs_processo/`, `relatorios/`). |
-| `uc/Geof_Geral/` e `uc/Geof_Mar/` | ✅ Concluído | Estruturas-molde completas prontas para uso (`perfis_avaliacao.yaml`, `guardrails_socraticos.yaml`, `turma_exemplo.csv` 2 colunas, `rubricas/rubrica.yaml`, `casos/caso_exercicio_01/caso_config.yaml` 4/4/4/4/2 + `formulas_referencia`, `config_fontes.yaml`), aguardando apenas PDFs didáticos. |
-| `uc/*/config/turma_exemplo.csv` e `uc/Perfilagem/config/turma_autorizada.csv` | ✅ Concluído | Formato padronizado em 2 colunas (`ra,nome_completo`, sem e-mail). Alunos reais migrados para `uc/Perfilagem/config/turma_autorizada.csv` (ignorado pelo Git) e `turma_exemplo.csv` mantido apenas com 2 RAs fictícios (`202600001`, `202600002`). |
-| `app/well_context.py` e `app/indexar_fontes.py` | ✅ Concluído | Suporte `--uc` via `app/uc_paths.py`; `gerar_resumo_aluno()` renderiza `formulas_referencia` em LaTeX (`$$...$$`) no final do enunciado sem vazar `gabarito_interno_tutor`. |
-| `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC (`--uc`, `PROJETO42_UC`), persona Marvin com humor seco à la *O Guia do Mochileiro das Galáxias* (`persona.tom` + `estilo_marvin_mochileiro`), modelos retrocompatíveis com `encerrada_antecipadamente`, `estagio_encerramento_antecipado` e `motivo_encerramento_antecipado`, método `encerrar_para_etapa_6()` consolidando nota parcial e salvando checkpoint antes da Etapa 6, `higienizar_texto_marvin()`, rubrica dinâmica e máquina de estados determinística (`estagio 1..6`, teto `0.75`). |
-| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Imports blindados contra `ImportError` em hot-reload no Cloud, carregamento de turma delegado ao `app/turma_loader.py` (`TURMA_AUTORIZADA_CSV` → `localizar_arquivo_turma_local` → `turma_exemplo.csv` apenas em `teste_docente`), `url_path="painel-professor"` persistido via `acesso_docente_habilitado`, formulário `form_senha_docente` com `st.stop()`, encerramento antecipado redirecionando para Etapa 6 com justificativa, seletor de UC exclusivo de `teste_docente` e UX híbrida Desktop/Celular. |
+| `uc/Perfilagem/` | ✅ Concluído | UC operacional completa (casos, rubrica, turma e logs preservados intactos; `fontes_pdf` migrado com validação SHA-256 para symlink compartilhado `SLIDES` e `config_fontes.yaml` em `modo_selecao: explicito` com os 7 PDFs de Perfilagem ativos / 248 slides indexados). |
+| `uc/Geof_Geral/` | ✅ Concluído (v1.0) | UC operacional na branch `geof-geral`: symlink `fontes_pdf -> SLIDES`, `config_fontes.yaml` em `modo_selecao: explicito` com 7 PDFs de Geofísica Geral ativos (**295 slides/páginas** em `indice_fontes.json`), configurações revisadas sem resíduos de Perfilagem, caso conceitual multi-método `casos/exploracao_multimetodo_01/` (`caso_config.yaml` + `enunciado.pdf` A4) e `caso_exercicio_01` desativado (`ativo: false`). |
+| `uc/Geof_Mar/` | ✅ Molde Pronto | Estrutura-molde pronta (`perfis_avaliacao.yaml`, `guardrails_socraticos.yaml`, `turma_exemplo.csv`, `rubricas/rubrica.yaml`, `casos/caso_exercicio_01/`), aguardando PDFs didáticos. |
+| `uc/*/config/turma_exemplo.csv` e `uc/Perfilagem/config/turma_autorizada.csv` | ✅ Concluído | Formato padronizado em 2 colunas (`ra,nome_completo`, sem e-mail). Alunos reais protegidos em `uc/Perfilagem/config/turma_autorizada.csv` (ignorado pelo Git) e `turma_exemplo.csv` mantido apenas com 2 RAs fictícios (`202600001`, `202600002`). |
+| `app/well_context.py` e `app/indexar_fontes.py` | ✅ Concluído | `well_context.py` suporta `pdf_path`, `imagem_path: null`, `rotulo_anexo_pdf`, `rotulos_etapas`, flag `ativo` por caso e tolerância a `pdf_path` ausente sem crash; `indexar_fontes.py` implementa `modo_selecao: explicito`/`todos`, resolução por caminho relativo/subpasta única, trava anti-esvaziamento (`--forcar-vazio`) e CLI `--listar-disponiveis` (com detecção de `.pptx` e geração de YAML). |
+| `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC com rótulos de etapa por caso (`rotulos_etapas`), anexação dinâmica de páginas de `pdf_path` (170 DPI via `pymupdf`) quando sem imagem fixa, persona Marvin Mochileiro, encerramento antecipado → Etapa 6 com justificativa, `higienizar_texto_marvin()`, rubrica dinâmica e máquina de estados determinística (`estagio 1..6`, teto `0.75`). |
+| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Visualizador de PDF generalizado (painel lateral + popover mobile + download `.pdf`, rótulo `rotulo_anexo_pdf`, renderização 170 DPI via `pymupdf` com `@st.cache_data` por caminho + `mtime` e `st.info` se `pdf_path` ausente), imports blindados no Cloud, `app/turma_loader.py`, `?docente=1` + `form_senha_docente` e encerramento incompleto via Etapa 6. |
 | `app/consolidar_turma.py` | ✅ Concluído | CLI `--uc` integrado ao `app/turma_loader.py` (`--turma` aceitando `.csv` simples/Moodle/UNIFESP ou `.xlsx` e descoberta automática via `localizar_arquivo_turma_local`), CSV Moodle com **4 colunas exatas** e Excel 3 abas (`Notas_Moodle`, `Analise_Processo` e `Feedback_App_Etapa6`). |
 
 ---
@@ -85,10 +86,29 @@
 4. **Smoke test `AppTest` (`app/main.py` em `PROJETO42_MODO=piloto_turma`):** Com conteúdo bruto de `listadeestudanteuc.csv` injetado em `TURMA_AUTORIZADA_CSV`, bloqueou RA inválido (`999999999`) e autenticou RA fictício (`202601`) sem exceções.
 5. **LGPD e Git (`git check-ignore -v` + `git status --short --ignored`):** Todas as 7 novas regras do `.gitignore` bloqueiam `turma_autorizada.xlsx/.xls` e `listadeestudante*.csv/.xlsx/.xls`; zero dados reais em arquivos rastreados ou testes.
 
+### Registro de Validação — UC `Geof_Geral` v1.0 na branch `geof-geral` (2026-11-25)
+1. **Isolamento de Branch:** Criada e verificada a branch `geof-geral` a partir de `main` (`751b145`); `main` permanece 100% intocada (sem commit nem `git push`).
+2. **Inventário da Pasta Compartilhada `SLIDES` (`/mnt/c/Users/Fabio/WORK/98_MATERIAL/SLIDES` — 14 PDFs, 0 `.pptx`):**
+   - **Ativos em `Geof_Geral` (7 PDFs, 295 slides/páginas indexados em `uc/Geof_Geral/biblioteca_consulta/indice_fontes.json`):** `06_gravimetria.pdf` (74), `07_magnetometria.pdf` (71), `sismica 1.pdf` (35), `sismica 2.pdf` (41), `sismica 3.pdf` (56), `formulas_refracao.pdf` (6) e `05_eletroresistividade.pdf` (12). Os 7 PDFs de Perfilagem permanecem listados com `ativo: false`.
+   - **Ativos em `Perfilagem` (7 PDFs, 248 slides indexados em `uc/Perfilagem/biblioteca_consulta/indice_fontes.json`):** `01_perfilagem_introducao.pdf` (28), `02_perfilagem_GR_SP.pdf` (37), `13_perfilagem_macroresistividade.pdf` (47), `14_perfilagem_microresistividade.pdf` (33), `15_perfilagem_densidade.pdf` (30), `16_perfilagem_neutrons.pdf` (45) e `17_perfilagem_sonico.pdf` (28). Todos os 7 arquivos locais anteriores de `Perfilagem/biblioteca_consulta/fontes_pdf` tiveram hash SHA-256 100% idêntico aos de `SLIDES`, permitindo substituição segura pelo symlink compartilhado (ambos os symlinks bloqueados pelo `.gitignore`).
+3. **Compilação (`py_compile`):** `app/indexar_fontes.py`, `app/main.py`, `app/socratic_engine.py`, `app/rubric_evaluator.py` e `app/well_context.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+4. **CLI e Seleção Explícita (`app/indexar_fontes.py`):**
+   - `--uc Geof_Geral --listar-disponiveis` e `--uc Perfilagem --listar-disponiveis` listaram todos os 14 PDFs via symlink com status exatos (`ATIVO`/`INATIVO`) e bloco YAML válido.
+   - Teste em `tempfile.TemporaryDirectory` validou seleção estrita (`modo_selecao: explicito`), fallback em subpasta única, aviso para ativo ausente sem interromper os demais, detecção de `.pptx` e trava anti-esvaziamento (`forcar_vazio=False` preserva índice válido; `forcar_vazio=True` sobrescreve).
+5. **Dry-runs (`app/socratic_engine.py --dry-run`):**
+   - `PROJETO42_UC=Geof_Geral PROJETO42_MODO=teste_docente --caso exploracao_multimetodo_01`: `teste_docente` (10 questões) `Total=8.75/10.00` (teto `0.75`, `"Não sei"` 0 API calls, Checkpoint + Etapa 6 OK) e `producao_real` (18 questões) `Total=10.00/10.00`.
+   - Regressão `PROJETO42_UC=Perfilagem PROJETO42_MODO=teste_docente --caso poco_exercicio_01`: `Total=8.75/10.00` (`teste_docente`) e `10.00/10.00` (`producao_real`).
+6. **Visualizador PDF e `AppTest` (`app/main.py`):**
+   - `Geof_Geral` (`teste_docente`): iniciou `exploracao_multimetodo_01`, renderizou `enunciado.pdf` (139,8 KB, A4) em 170 DPI via `pymupdf` com `@st.cache_data`, exibiu rótulo `"📄 Ver Enunciado do Caso (PDF)"`, download `.pdf`, etapas `1. Gravimetria`..`5. Integração` e zero menções residuais a Perfilagem.
+   - `Geof_Geral` (`piloto_turma` + `?docente=1`): `acesso_docente_habilitado == True` sem exceções.
+   - Teste isolado com `pdf_path` ausente carregou sem crash (`pdf_ausente=True`).
+   - Regressão `Perfilagem` (`teste_docente`): preservou `"📈 Perfil do Poço"` e visualização intacta sem exceções.
+7. **LGPD e Git (`git status --short --ignored`):** Ambos os symlinks `fontes_pdf` e arquivos de turma/segredos permanecem ignorados; `uc/Geof_Geral/casos/exploracao_multimetodo_01/enunciado.pdf` está rastreável na branch `geof-geral`.
+
 ---
 
 ## 3. Próximos Passos Planejados
 
-- **Fazer commit e `git push` do Ajuste v2.1.5** na branch `main` para atualizar o Streamlit Community Cloud.
-- **Gerar o bloco limpo de `TURMA_AUTORIZADA_CSV`** a partir da lista real local da UNIFESP via `/home/fabio/venvs/projeto42/bin/python app/turma_loader.py --entrada <arquivo> --gerar-secrets` e colar nos Secrets do Streamlit Community Cloud (ou manter o arquivo local em `uc/<UC>/config/`).
-- **Acompanhar `piloto_turma` com os alunos** e consolidar as notas finais via `app/consolidar_turma.py --uc Perfilagem --politica maior_nota` (agora com descoberta automática de `.xlsx`/`.csv`).
+- **Revisar localmente a UC `Geof_Geral`** na branch `geof-geral` rodando `PROJETO42_UC=Geof_Geral PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bin/streamlit run app/main.py`.
+- **Após a aula de `Perfilagem`:** fazer commit na branch `geof-geral`, abrir/revisar merge para `main` (ou publicar app separado no Streamlit Cloud apontando para `PROJETO42_UC = "Geof_Geral"`).
+- **Configurar turma real de `Geof_Geral`** colocando `listadeestudanteuc.csv`/`.xlsx` em `uc/Geof_Geral/config/` e gerando `TURMA_AUTORIZADA_CSV` via `app/turma_loader.py --entrada <arquivo> --gerar-secrets`.
