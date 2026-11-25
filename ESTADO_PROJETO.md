@@ -1,9 +1,9 @@
 # Estado Atual do Projeto 42 — Tutor Socrático "Marvin"
 
-**Última atualização:** 2026-11-25 (Hotfix v2.1.2 Concluído — Blindagem contra `ImportError` em Hot-Reload no Cloud e Autenticação Docente Explícita na Sidebar)  
+**Última atualização:** 2026-11-25 (Ajuste v2.1.4 Concluído — Encerramento Incompleto Redireciona para Etapa 6 com Justificativa)  
 **Referência Arquitetural:** `PLANO_MESTRE.md` (v2.1) e `AGENTS.md`  
-**Branch / Último Commit:** `main` (`5a2bd76` + Hotfix v2.1.2 na árvore de trabalho)  
-**Fase Operacional Atual:** Hotfix v2.1.2 Validado → Pronto para Commit/Push e Validação em Produção (`piloto_turma` + `?docente=1`)
+**Branch / Último Commit:** `main` (`5ae6a9a` + Ajustes v2.1.3 e v2.1.4 na árvore de trabalho)  
+**Fase Operacional Atual:** Ajustes v2.1.3 e v2.1.4 Validados → Pronto para Commit/Push e Validação em Produção (`piloto_turma` / `teste_docente`)
 
 ---
 
@@ -18,9 +18,9 @@
 | `uc/Geof_Geral/` e `uc/Geof_Mar/` | ✅ Concluído | Estruturas-molde completas prontas para uso (`perfis_avaliacao.yaml`, `guardrails_socraticos.yaml`, `turma_exemplo.csv` 2 colunas, `rubricas/rubrica.yaml`, `casos/caso_exercicio_01/caso_config.yaml` 4/4/4/4/2 + `formulas_referencia`, `config_fontes.yaml`), aguardando apenas PDFs didáticos. |
 | `uc/*/config/turma_exemplo.csv` e `uc/Perfilagem/config/turma_autorizada.csv` | ✅ Concluído | Formato padronizado em 2 colunas (`ra,nome_completo`, sem e-mail). Alunos reais migrados para `uc/Perfilagem/config/turma_autorizada.csv` (ignorado pelo Git) e `turma_exemplo.csv` mantido apenas com 2 RAs fictícios (`202600001`, `202600002`). |
 | `app/well_context.py` e `app/indexar_fontes.py` | ✅ Concluído | Suporte `--uc` via `app/uc_paths.py`; `gerar_resumo_aluno()` renderiza `formulas_referencia` em LaTeX (`$$...$$`) no final do enunciado sem vazar `gabarito_interno_tutor`. |
-| `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC (`--uc`, `PROJETO42_UC`), helper `higienizar_texto_marvin()` (decodifica `html.unescape()` e remove `\"`/`\'` preservando LaTeX `$$...$$` e Markdown), prompt sem `json.dumps` e com proibição explícita de HTML entities, rubrica dinâmica por UC, máquina de estados determinística (`estagio 1..6`, teto `0.75` pós-mediação, curto-circuito `"Não sei"` e checkpoints atômicos). |
-| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Imports blindados via `import app.socratic_engine as socratic_engine_mod` + `importlib.reload`/fallback contra `ImportError` em hot-reload do Streamlit Cloud (`BASE_DIR` inserido em `sys.path` antes de qualquer `import app...`), `url_path="painel-professor"` persistido via `acesso_docente_habilitado` (oculto sem `?docente=1`), formulário explícito de login docente `form_senha_docente` na sidebar com bloqueio via `st.stop()` e botão `"Sair do Painel Docente"`, higienização na renderização de chat/resumo/auditoria, seletor de UC exclusivo de `teste_docente`, login RA 2 colunas, UX híbrida Desktop/Celular e Etapa 6 nativa. |
-| `app/consolidar_turma.py` | ✅ Concluído | CLI `--uc` com caminhos padrão dentro de `uc/<UC>/`, CSV Moodle com **4 colunas exatas** (`Número de identificação,Nome completo,Nota_Projeto_42,Feedback_Projeto_42`, sem e-mail) e Excel 3 abas (`Notas_Moodle` com 8 colunas, `Analise_Processo`, `Feedback_App_Etapa6`). |
+| `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC (`--uc`, `PROJETO42_UC`), persona Marvin com humor seco à la *O Guia do Mochileiro das Galáxias* (`persona.tom` + `estilo_marvin_mochileiro`), modelos retrocompatíveis com `encerrada_antecipadamente`, `estagio_encerramento_antecipado` e `motivo_encerramento_antecipado`, método `encerrar_para_etapa_6()` consolidando nota parcial e salvando checkpoint antes da Etapa 6, `higienizar_texto_marvin()`, rubrica dinâmica e máquina de estados determinística (`estagio 1..6`, teto `0.75`). |
+| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Imports blindados contra `ImportError` em hot-reload no Cloud, `url_path="painel-professor"` persistido via `acesso_docente_habilitado`, formulário de login docente `form_senha_docente` na sidebar com `st.stop()`, botão de encerramento incompleto redirecionando para a Etapa 6 com campo dedicado de justificativa e aviso final de sessão incompleta, exibição de encerramento antecipado e motivo no painel docente, seletor de UC exclusivo de `teste_docente` e UX híbrida Desktop/Celular. |
+| `app/consolidar_turma.py` | ✅ Concluído | CLI `--uc`, CSV Moodle com **4 colunas exatas** (sem e-mail) e Excel 3 abas (`Notas_Moodle` classificando `encerrada_antecipadamente == True` como `Incompleta` mesmo após Etapa 6, `Analise_Processo` com flag `Encerramento antecipado (Etapa X)` e `Feedback_App_Etapa6` com colunas `Encerramento_Antecipado`, `Etapa_Parada` e `Motivo_Encerramento`). |
 
 ---
 
@@ -59,10 +59,23 @@
    - Senha errada exibe `"Senha incorreta. Tente novamente."` na sidebar mantendo bloqueio; senha `"teste123"` autentica (`docente_autenticado=True`), libera todo o painel e exibe `"Sair do Painel Docente"`, que encerra a sessão docente ao clicar.
    - Em `piloto_turma` sem `DOCENTE_SENHA` configurada: exibe aviso orientando configurar Secrets e bloqueia com `st.stop()`.
 
+### Registro de Validação — Ajuste v2.1.3 (2026-11-25)
+1. **Persona e Guardrails nas 3 UCs (`Perfilagem`, `Geof_Geral`, `Geof_Mar`):** Atualizados `persona.tom` em `config/perfis_avaliacao.yaml` e adicionada a seção `estilo_marvin_mochileiro` em `config/guardrails_socraticos.yaml` (limite de 1 comentário espirituoso por resposta, ironia direcionada apenas ao próprio Marvin/universo/geologia, nunca ao estudante, sem comprometer clareza socrática ou rigor físico/bibliográfico).
+2. **Integração no Motor (`app/socratic_engine.py`):** `py_compile` sem erros; `PROJETO42_UC=Perfilagem PROJETO42_MODO=teste_docente app/socratic_engine.py --caso poco_exercicio_01 --aluno 202600001 --dry-run` confirmou `Processo=6.75/8.00 | Resultado=2.00/2.00 | Total=8.75/10.00` em `teste_docente` e `10.00/10.00` em `producao_real`, presença de `estilo_marvin_mochileiro` e `persona.tom` no system prompt, saudação e `"Não sei"` com humor leve sem entidades HTML nem escapes `\"`.
+
+### Registro de Validação — Ajuste v2.1.4 (2026-11-25)
+1. **Compilação (`py_compile`):** `app/rubric_evaluator.py`, `app/socratic_engine.py`, `app/main.py`, `app/consolidar_turma.py` e `app/pages/painel_professor.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+2. **Dry-run padrão (`socratic_engine.py --dry-run`):** Fluxo completo preservado em `8.75/10.00` (`teste_docente`) e `10.00/10.00` (`producao_real`).
+3. **Teste automatizado isolado (`tempfile.TemporaryDirectory`):**
+   - Encerramento antecipado na Etapa 1 com `0` questões respondidas: transiciona para `estagio_atual == 6`, `sessao_concluida == False`, `nota_total == 0.00`; checkpoint recarregado preserva `encerrada_antecipadamente == True` e `estagio_encerramento_antecipado == 1`; `registrar_etapa_6()` grava `motivo_encerramento_antecipado="Falta de tempo em aula"` sem alterar a nota.
+   - Encerramento antecipado na Etapa 2 com nota parcial `2.00`: preserva exatamente `2.00` após Etapa 6.
+   - `consolidar_turma.py` sobre o diretório temporário validou `Status_Entrega == "Incompleta"`, `Flags_Auditoria` com `Encerramento antecipado (Etapa 1)` / `Encerramento antecipado (Etapa 2)` e aba `Feedback_App_Etapa6` contendo `Encerramento_Antecipado == "Sim"`, `Etapa_Parada` e `"Falta de tempo em aula"`.
+4. **Smoke test `AppTest` (`app/main.py` em `teste_docente`):** Clicar em `"⏹️ Encerrar Avaliação (Incompleta)"` redireciona para a Etapa 6, substitui o botão da sidebar por aviso de conclusão da Etapa 6, renderiza o campo `"Por que você decidiu encerrar a avaliação antes de concluir todas as etapas?"` e, após o envio, exibe `"Sessão encerrada antecipadamente (Incompleta)"`.
+
 ---
 
 ## 3. Próximos Passos Planejados
 
-- **Fazer commit e `git push` do Hotfix v2.1.2** na branch `main` (e reiniciar o app no painel do Streamlit Community Cloud se necessário após o push) para atualizar a nuvem.
-- **Validar no aplicativo online:** abrir `/?docente=1`, clicar em **Painel do Professor** (`/painel-professor`), autenticar na barra lateral com `DOCENTE_SENHA` e confirmar estabilidade e chat limpo do Marvin.
+- **Fazer commit e `git push` dos Ajustes v2.1.3 e v2.1.4** na branch `main` para atualizar o Streamlit Community Cloud.
+- **Validar no aplicativo online:** confirmar o novo tom do Marvin, o fluxo de encerramento antecipado passando pela Etapa 6 com justificativa, e o acesso docente `/?docente=1` → `/painel-professor`.
 - **Acompanhar `piloto_turma` com os alunos** e consolidar as notas finais via `app/consolidar_turma.py --uc Perfilagem --turma uc/Perfilagem/config/turma_autorizada.csv`.

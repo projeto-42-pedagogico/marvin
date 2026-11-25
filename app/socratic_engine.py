@@ -193,7 +193,9 @@ class SaidaEstruturadaTutor(BaseModel):
     resposta_marvin: str = Field(
         description=(
             "Mensagem socrática do Marvin ao estudante em Markdown UTF-8 puro (sem entidades HTML como &quot; ou &#39; "
-            "e sem barras invertidas antes de aspas como \\\" ou \\'). Seja direto e sem entregar respostas prontas. "
+            "e sem barras invertidas antes de aspas como \\\" ou \\'). Seja direto e fisicamente rigoroso, com no máximo "
+            "1 comentário curto de humor seco no estilo Marvin de 'O Guia do Mochileiro das Galáxias' dirigido apenas a si próprio "
+            "ou à física/geologia (nunca ao estudante) e sem entregar respostas prontas. "
             "Se a resposta for suficiente, valide brevemente os pontos corretos sem formular nova pergunta. "
             "Se houver lacuna na 1ª tentativa, aponte o slide/página exato e faça 1 provocação focada."
         )
@@ -456,6 +458,8 @@ class SocraticEngine:
             "tentativas_pergunta_atual": self.tentativas_pergunta_atual,
             "houve_mediacao_pergunta_atual": self.houve_mediacao_pergunta_atual,
             "pediu_atalho_pergunta_atual": self.pediu_atalho_pergunta_atual,
+            "encerrada_antecipadamente": self.sessao.encerrada_antecipadamente,
+            "estagio_encerramento_antecipado": self.sessao.estagio_encerramento_antecipado,
             "sessao_concluida": self.sessao_concluida,
             "ultimo_parecer": self.ultimo_parecer,
             "mensagens_ui": self._mensagens_ui_cache,
@@ -483,6 +487,11 @@ class SocraticEngine:
 
         self.contexto_caso = self.loader.carregar_caso(caso_id)
         self.sessao = AvaliacaoSessao.model_validate(dados["sessao"])
+        if "encerrada_antecipadamente" in dados:
+            self.sessao.encerrada_antecipadamente = bool(dados.get("encerrada_antecipadamente"))
+        if "estagio_encerramento_antecipado" in dados:
+            et_ant = dados.get("estagio_encerramento_antecipado")
+            self.sessao.estagio_encerramento_antecipado = int(et_ant) if et_ant is not None else None
         self.estagio_atual = int(
             dados.get("estagio_atual", dados.get("estagio_id", 1))
         )
@@ -607,9 +616,9 @@ class SocraticEngine:
 
         disc_label = self.contexto_caso.disciplina or self.uc
         mensagem = (
-            f"Olá! Eu sou o **{persona_nome}**, seu tutor socrático, e vou auxiliá-lo nesta atividade de **{disc_label}** "
-            f"no caso **{self.contexto_caso.titulo}**.\n\n"
-            f"📌 **Estrutura ({self.modo_avaliacao}):** 5 etapas avaliativas valendo **2,00 pontos** cada "
+            f"Olá! Eu sou o **{persona_nome}**, seu tutor socrático — equipado com um cérebro do tamanho de um planeta, "
+            f"embora meu turno hoje seja auxiliá-lo nesta atividade de **{disc_label}** no caso **{self.contexto_caso.titulo}**.\n\n"
+            f"📌 **Não entre em pânico — Estrutura ({self.modo_avaliacao}):** 5 etapas avaliativas valendo **2,00 pontos** cada "
             f"(**{self.total_questoes_sessao} questões** no total, nota máxima **10,00**) + **Etapa 6** de avaliação do aplicativo (**0,00 ponto**).\n"
             f"💡 **Regra 'Não sei':** Se não souber responder a uma questão, digite **'Não sei'** (ou 'Pular') para zerar apenas aquela questão (**0,00 pt**) e avançar imediatamente.\n\n"
             f"---\n"
@@ -653,7 +662,12 @@ class SocraticEngine:
 
         persona = self.perfis_cfg.get("persona", {})
         nome_persona = persona.get("nome", "Marvin")
-        tom_persona = persona.get("tom", "direto, encorajador e fisicamente rigoroso")
+        tom_persona = higienizar_texto_marvin(
+            persona.get(
+                "tom",
+                "direto, encorajador e fisicamente rigoroso, com toque leve de humor seco à la Marvin ('O Guia do Mochileiro das Galáxias')",
+            )
+        )
 
         etapa_cfg = self._obter_cfg_etapa(self.estagio_atual)
         n_questoes_etapa = int(etapa_cfg["questoes"])
@@ -686,6 +700,20 @@ class SocraticEngine:
             else "- Nunca entregar respostas prontas."
         )
 
+        estilo_mochileiro = self.guardrails.get("estilo_marvin_mochileiro", {})
+        if isinstance(estilo_mochileiro, dict) and estilo_mochileiro:
+            bloco_estilo_mochileiro = "\n".join(
+                f"- {chave}: {higienizar_texto_marvin(val)}"
+                for chave, val in estilo_mochileiro.items()
+                if val
+            )
+        else:
+            bloco_estilo_mochileiro = (
+                "- Inserir no máximo 1 comentário curto e espirituoso por resposta para manter o texto enxuto no celular.\n"
+                "- Dirigir a ironia seca apenas ao próprio Marvin, ao universo ou à teimosia da geologia/física — NUNCA ironizar o estudante.\n"
+                "- Nunca sacrificar a clareza socrática, o rigor das unidades/fórmulas ou a citação bibliográfica por uma piada."
+            )
+
         instrucao_tentativa = (
             "ESTA É A 1ª TENTATIVA DO ESTUDANTE NESTA QUESTÃO:\n"
             "- Se a resposta atingir `adequado_com_mediacao` ou `autonomo_rigoroso` (sem pedir atalho): valide os pontos corretos em 1 a 2 frases objetivas e NÃO formule nova pergunta (o sistema Python anexará automaticamente a próxima questão abaixo).\n"
@@ -701,6 +729,9 @@ class SocraticEngine:
         return f"""Você é o {nome_persona}, Tutor Socrático do Projeto 42 para a Unidade Curricular "{self.contexto_caso.disciplina}" (UC: {self.uc}).
 Seu tom deve ser {tom_persona}.
 Seu papel é mediar e avaliar a qualidade do PROCESSO de raciocínio técnico-científico sem jamais entregar respostas prontas.
+
+=== ESTILO MARVIN ('O GUIA DO MOCHILEIRO DAS GALÁXIAS' — `estilo_marvin_mochileiro`) ===
+{bloco_estilo_mochileiro}
 
 === ESTADO DETERMINÍSTICO DA SESSÃO (CONTROLADO PELO PYTHON) ===
 - MODO OPERACIONAL: {self.modo_avaliacao} ({self.total_questoes_sessao} questões avaliadas no total | Nota máx.: 10,00)
@@ -1019,7 +1050,8 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
 
             bloco_transicao = self._avancar_apos_questao_concluida(nota_etapa_parcial)
             resposta_final = higienizar_texto_marvin(
-                f"Entendido — você optou por **'Não sei'** na Questão {questao_antes} da Etapa {estagio_antes}, "
+                f"Não entre em pânico — até um cérebro do tamanho de um planeta precisa consultar as notas às vezes. "
+                f"Você optou por **'Não sei'** na Questão {questao_antes} da Etapa {estagio_antes}, "
                 f"que foi registrada com **0,00 / {peso_q:.2f} ponto(s)**.{dica_fonte}"
                 f"{bloco_transicao}"
             )
@@ -1217,14 +1249,49 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
 
     # ── Registro da Etapa 6 (Sem Nota) e Finalização ──
 
+    def encerrar_para_etapa_6(
+        self,
+        mensagens_ui: Optional[List[Dict[str, Any]]] = None,
+    ) -> Path:
+        """
+        Encerra as etapas técnicas (1..5) de forma antecipada preservando exatamente a nota
+        parcial conquistada até o momento e encaminha o estudante para a Etapa 6
+        (Avaliação do Aplicativo), salvando checkpoint atômico.
+        """
+        if not self.sessao:
+            raise RuntimeError("Nenhuma sessão ativa para encerrar para a Etapa 6.")
+
+        if self.estagio_atual < 6 and not self.sessao_concluida:
+            etapa_parada = int(self.estagio_atual)
+            self.sessao.encerrada_antecipadamente = True
+            self.sessao.estagio_encerramento_antecipado = etapa_parada
+            self.sessao.estagio_final_alcancado = max(
+                self.sessao.estagio_final_alcancado, etapa_parada
+            )
+            parecer_parcial = (
+                self.ultimo_parecer
+                or f"Avaliação encerrada antecipadamente na Etapa {etapa_parada} (envio incompleto)."
+            )
+            self.evaluator.consolidar_avaliacao(
+                self.sessao,
+                parecer_sintetico=parecer_parcial,
+                marcar_fim=False,
+            )
+            self.estagio_atual = 6
+            self.questao_atual_no_estagio = 1
+            self.sessao_concluida = False
+
+        return self.salvar_checkpoint(mensagens_ui=mensagens_ui)
+
     def registrar_etapa_6(
         self,
         avaliacao_app: AvaliacaoAplicativo | Dict[str, Any],
         parecer_final: Optional[str] = None,
     ) -> Path:
         """
-        Registra os dados da Etapa 6 sem impacto na nota (0.00 pt), marca sessao_concluida=True,
-        salva o JSON final em logs_processo/ e remove o checkpoint ativo.
+        Registra os dados da Etapa 6 sem impacto na nota (0.00 pt), preserva flags de
+        encerramento antecipado, marca sessao_concluida=True, salva o JSON final em
+        logs_processo/ e remove o checkpoint ativo.
         """
         if not self.sessao:
             raise RuntimeError("Nenhuma sessão ativa para registrar a Etapa 6.")
@@ -1234,12 +1301,25 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
             if isinstance(avaliacao_app, AvaliacaoAplicativo)
             else AvaliacaoAplicativo.model_validate(avaliacao_app)
         )
+        encerrada_ant = bool(self.sessao.encerrada_antecipadamente)
+        etapa_parada = self.sessao.estagio_encerramento_antecipado
+
         self.sessao.avaliacao_aplicativo = obj_etapa6
+        self.sessao.encerrada_antecipadamente = encerrada_ant
+        self.sessao.estagio_encerramento_antecipado = etapa_parada
         self.sessao.estagio_final_alcancado = 6
         self.estagio_atual = 6
         self.sessao_concluida = True
 
-        parecer = parecer_final or self.ultimo_parecer or "Avaliação concluída com Etapa 6."
+        if parecer_final:
+            parecer = parecer_final
+        elif encerrada_ant:
+            et_txt = f"Etapa {etapa_parada}" if etapa_parada else "etapa intermediária"
+            prefixo = f"Avaliação encerrada antecipadamente na {et_txt} (envio incompleto)."
+            parecer = f"{prefixo} {self.ultimo_parecer}".strip() if self.ultimo_parecer else prefixo
+        else:
+            parecer = self.ultimo_parecer or "Avaliação concluída com Etapa 6."
+
         self.evaluator.consolidar_avaliacao(self.sessao, parecer_sintetico=parecer, marcar_fim=True)
         caminho = self.evaluator.salvar_sessao(self.sessao)
         self.remover_checkpoint(
@@ -1248,9 +1328,13 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
         return caminho
 
     def finalizar_e_salvar_sessao(self, parecer_final: Optional[str] = None) -> Path:
-        """Finaliza a sessão no estado atual (ex.: envio antecipado incompleto)."""
+        """Finaliza a sessão no estado atual (mantido para retrocompatibilidade)."""
         if not self.sessao:
             raise RuntimeError("Nenhuma sessão ativa para salvar.")
+        if self.estagio_atual < 6:
+            self.sessao.encerrada_antecipadamente = True
+            if self.sessao.estagio_encerramento_antecipado is None:
+                self.sessao.estagio_encerramento_antecipado = int(self.estagio_atual)
         self.sessao_concluida = True
         parecer = parecer_final or self.ultimo_parecer or "Sessão finalizada pelo estudante."
         self.evaluator.consolidar_avaliacao(self.sessao, parecer_sintetico=parecer, marcar_fim=True)
@@ -1300,7 +1384,12 @@ def _executar_bateria_dry_run(caso_id: str, ra_aluno: str, uc: Optional[str] = N
             email_aluno="dryrun@exemplo.edu.br",
         )
         abertura_td = eng_td.gerar_mensagem_abertura()
-        assert "Marvin" in abertura_td
+        assert "Marvin" in abertura_td and "Não entre em pânico" in abertura_td
+        for tok in ("&quot;", "&#39;", "&#x27;", "&amp;", '\\"'):
+            assert tok not in abertura_td, f"Código de aspas residual na abertura: {tok}"
+        prompt_td = eng_td._montar_system_prompt(eng_td._buscar_referencias_bibliograficas(""))
+        assert "estilo_marvin_mochileiro" in prompt_td and "Mochileiro das Galáxias" in prompt_td
+        assert "cérebro do tamanho de um planeta" in prompt_td
         eng_td.salvar_checkpoint(
             mensagens_ui=[{"role": "assistant", "content": abertura_td, "fontes": []}]
         )
@@ -1368,6 +1457,9 @@ def _executar_bateria_dry_run(caso_id: str, ra_aluno: str, uc: Optional[str] = N
         assert eng_td.chamadas_api_realizadas == api_antes == 0
         assert res_q3.questao_concluida is True
         assert res_q3.nota_questao_atribuida == 0.00
+        assert "Não entre em pânico" in res_q3.resposta_ao_aluno
+        for tok in ("&quot;", "&#39;", "&#x27;", "&amp;", '\\"'):
+            assert tok not in res_q3.resposta_ao_aluno, f"Código residual em 'Não sei': {tok}"
         assert eng_td.estagio_atual == 2 and eng_td.questao_atual_no_estagio == 2
 
         # Simula Q4..Q10 (7 questões restantes) corretas de 1ª -> 7 x 1.00 pt
