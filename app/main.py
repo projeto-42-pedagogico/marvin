@@ -9,32 +9,59 @@ Execução:
 from __future__ import annotations
 
 import csv
+import html
+import importlib
 import inspect
 import io
 import json
 import os
+import re
 import sys
 import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import pandas as pd
-import streamlit as st
-import yaml
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from app.pages.painel_professor import renderizar_painel_professor
+import pandas as pd
+import streamlit as st
+import yaml
+
+import app.socratic_engine as socratic_engine_mod
+import app.pages.painel_professor as painel_professor_mod
 from app.rubric_evaluator import (
     AvaliacaoAplicativo,
     AvaliacaoSessao,
     sanitizar_identificador,
 )
-from app.socratic_engine import SocraticEngine, higienizar_texto_marvin
 from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc, resolver_nome_uc
 from app.well_context import ContextoCasoCarregado, WellContextLoader
+
+if not hasattr(socratic_engine_mod, "higienizar_texto_marvin"):
+    try:
+        socratic_engine_mod = importlib.reload(socratic_engine_mod)
+    except Exception:
+        pass
+
+
+def _higienizar_texto_fallback(texto: Any) -> str:
+    if texto is None:
+        return ""
+    limpo = str(texto)
+    for _ in range(3):
+        dec = html.unescape(limpo)
+        if dec == limpo:
+            break
+        limpo = dec
+    return re.sub(r'\\+(["\'])', r"\1", limpo.replace("\xa0", " "))
+
+
+SocraticEngine = socratic_engine_mod.SocraticEngine
+higienizar_texto_marvin = getattr(
+    socratic_engine_mod, "higienizar_texto_marvin", _higienizar_texto_fallback
+)
 
 _USA_WIDTH_STRETCH = "width" in inspect.signature(st.button).parameters
 _STRETCH_KW: Dict[str, Any] = (
@@ -1038,7 +1065,7 @@ def _renderizar_pagina_painel_docente() -> None:
     uc_atual = st.session_state.get("uc_ativa") or resolver_nome_uc()
     caminhos = resolver_caminhos_uc(BASE_DIR, uc_atual)
     modo_atual = resolver_modo_avaliacao(caminhos=caminhos)
-    renderizar_painel_professor(modo_atual=modo_atual, uc=uc_atual)
+    painel_professor_mod.renderizar_painel_professor(modo_atual=modo_atual, uc=uc_atual)
 
 
 def main() -> None:
@@ -1067,7 +1094,11 @@ def main() -> None:
     elif docente_param == "0":
         st.session_state["acesso_docente_habilitado"] = False
 
-    acesso_docente_habilitado = bool(st.session_state["acesso_docente_habilitado"])
+    acesso_docente_habilitado = bool(
+        docente_param == "1"
+        or st.session_state.get("acesso_docente_habilitado", False)
+        or modo_atual == "teste_docente"
+    )
 
     paginas = [
         st.Page(
@@ -1078,13 +1109,13 @@ def main() -> None:
         )
     ]
 
-    if modo_atual == "teste_docente" or acesso_docente_habilitado:
+    if acesso_docente_habilitado:
         paginas.append(
             st.Page(
                 _renderizar_pagina_painel_docente,
                 title="Painel do Professor",
                 icon="📊",
-                url_path="painel_professor",
+                url_path="painel-professor",
             )
         )
 

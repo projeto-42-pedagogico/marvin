@@ -7,24 +7,50 @@ checkpoints em logs_processo/checkpoints/ e resumo dos feedbacks da Etapa 6.
 
 from __future__ import annotations
 
+import html
+import importlib
 import inspect
 import io
 import json
 import os
+import re
 import sys
 import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import pandas as pd
-import streamlit as st
-
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from app.socratic_engine import higienizar_texto_marvin
+import pandas as pd
+import streamlit as st
+
+import app.socratic_engine as socratic_engine_mod
 from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc
+
+if not hasattr(socratic_engine_mod, "higienizar_texto_marvin"):
+    try:
+        socratic_engine_mod = importlib.reload(socratic_engine_mod)
+    except Exception:
+        pass
+
+
+def _higienizar_texto_fallback(texto: Any) -> str:
+    if texto is None:
+        return ""
+    limpo = str(texto)
+    for _ in range(3):
+        dec = html.unescape(limpo)
+        if dec == limpo:
+            break
+        limpo = dec
+    return re.sub(r'\\+(["\'])', r"\1", limpo.replace("\xa0", " "))
+
+
+higienizar_texto_marvin = getattr(
+    socratic_engine_mod, "higienizar_texto_marvin", _higienizar_texto_fallback
+)
 
 _USA_WIDTH_STRETCH = "width" in inspect.signature(st.button).parameters
 _STRETCH_KW: Dict[str, Any] = (
@@ -49,34 +75,62 @@ def _ler_secret_seguro(chave: str) -> str:
         return ""
 
 
-def _autenticar_professor(modo_atual: str) -> bool:
+def _autenticar_professor(modo_atual: str, uc_nome: str) -> None:
     """
-    Proteção opcional via DOCENTE_SENHA (com fallback para SENHA_PROFESSOR).
-    Em modo `teste_docente`, libera acesso direto para agilizar a simulação docente.
+    Exige autenticação docente explícita na barra lateral via DOCENTE_SENHA
+    (com fallback para SENHA_PROFESSOR) sempre que configurada, bem como nos
+    modos `piloto_turma` e `producao_real`. Bloqueia com `st.stop()` sem
+    redirecionar de volta para a página do estudante.
     """
-    if modo_atual == "teste_docente":
-        st.sidebar.caption("🔓 Modo `teste_docente`: acesso docente direto habilitado.")
-        return True
+    if "docente_autenticado" not in st.session_state:
+        st.session_state["docente_autenticado"] = False
 
     senha_correta = _ler_secret_seguro("DOCENTE_SENHA") or _ler_secret_seguro("SENHA_PROFESSOR")
-    if not senha_correta:
-        st.sidebar.warning(
-            "Defina `DOCENTE_SENHA` em `.streamlit/secrets.toml` ou variável de ambiente para proteger este painel."
-        )
-        return True
+    modo_restrito = modo_atual in {"piloto_turma", "producao_real"}
+    exige_senha = bool(senha_correta) or modo_restrito
 
-    senha_digitada = st.sidebar.text_input(
-        "Senha Docente (`DOCENTE_SENHA`):",
-        type="password",
-        key="input_docente_senha",
-    ).strip()
-    if not senha_digitada:
-        st.info("Digite a senha docente na barra lateral para acessar os relatórios da turma.")
-        return False
-    if senha_digitada != senha_correta:
-        st.error("Senha docente incorreta.")
-        return False
-    return True
+    if not exige_senha:
+        st.sidebar.caption("🔓 Modo `teste_docente`: acesso docente direto habilitado.")
+        return
+
+    if not senha_correta:
+        st.title(f"📊 Painel do Professor — Projeto 42 ({uc_nome})")
+        aviso = (
+            "⚠️ `DOCENTE_SENHA` não configurada. Defina `DOCENTE_SENHA` nos Secrets "
+            "(`.streamlit/secrets.toml` ou Streamlit Community Cloud) para habilitar o acesso ao Painel do Professor."
+        )
+        st.sidebar.warning(aviso)
+        st.warning(aviso)
+        st.stop()
+
+    if st.session_state.get("docente_autenticado", False):
+        if st.sidebar.button("Sair do Painel Docente", key="btn_sair_painel_docente", **_STRETCH_KW):
+            st.session_state["docente_autenticado"] = False
+            st.rerun()
+        return
+
+    with st.sidebar:
+        with st.form("form_senha_docente"):
+            senha_digitada = st.text_input(
+                "Prezado Professor, por favor, digite sua senha.",
+                type="password",
+                key="input_docente_senha",
+            )
+            entrar = st.form_submit_button("Entrar no Painel", **_STRETCH_KW)
+
+    if entrar:
+        if senha_digitada.strip() == senha_correta:
+            st.session_state["docente_autenticado"] = True
+            st.rerun()
+        else:
+            st.sidebar.error("Senha incorreta. Tente novamente.")
+
+    st.title(f"📊 Painel do Professor — Projeto 42 ({uc_nome})")
+    st.info(
+        "🔒 Acesso restrito. Informe sua senha na barra lateral à esquerda "
+        "(no celular, toque no ícone de menu no canto superior esquerdo)."
+    )
+    st.stop()
 
 
 def _listar_jsons_sessao(pasta_logs: Path) -> List[Path]:
@@ -201,6 +255,8 @@ def renderizar_painel_professor(
     )
 
     caminhos_init = resolver_caminhos_uc(BASE_DIR, uc)
+    _autenticar_professor(modo_efetivo, caminhos_init.nome)
+
     uc_selecionada = caminhos_init.nome
     if modo_efetivo == "teste_docente":
         ucs_disp = listar_ucs(BASE_DIR)
@@ -219,9 +275,6 @@ def renderizar_painel_professor(
         f"UC ativa: `{caminhos.nome}` • Modo operacional: `{modo_efetivo}` • "
         f"Escala determinística 0,00–10,00 (Processo 8,0 + Resultado 2,0)"
     )
-
-    if not _autenticar_professor(modo_efetivo):
-        return
 
     checkpoints_ativos = _listar_checkpoints_ativos(caminhos.pasta_checkpoints)
     df, df_etapa6, registros_brutos = _carregar_sessoes_estruturadas(caminhos)

@@ -1,9 +1,9 @@
 # Estado Atual do Projeto 42 — Tutor Socrático "Marvin"
 
-**Última atualização:** 2026-11-25 (Hotfix v2.1.1 Concluído — Higienização de Aspas/HTML Entities e Persistência de Acesso `?docente=1`)  
+**Última atualização:** 2026-11-25 (Hotfix v2.1.2 Concluído — Blindagem contra `ImportError` em Hot-Reload no Cloud e Autenticação Docente Explícita na Sidebar)  
 **Referência Arquitetural:** `PLANO_MESTRE.md` (v2.1) e `AGENTS.md`  
-**Branch / Último Commit:** `main` (`87cbfbe9` + Hotfix v2.1.1 na árvore de trabalho)  
-**Fase Operacional Atual:** Hotfix v2.1.1 Validado → Pronto para Commit/Push e Validação em Produção (`piloto_turma` + `?docente=1`)
+**Branch / Último Commit:** `main` (`5a2bd76` + Hotfix v2.1.2 na árvore de trabalho)  
+**Fase Operacional Atual:** Hotfix v2.1.2 Validado → Pronto para Commit/Push e Validação em Produção (`piloto_turma` + `?docente=1`)
 
 ---
 
@@ -19,7 +19,7 @@
 | `uc/*/config/turma_exemplo.csv` e `uc/Perfilagem/config/turma_autorizada.csv` | ✅ Concluído | Formato padronizado em 2 colunas (`ra,nome_completo`, sem e-mail). Alunos reais migrados para `uc/Perfilagem/config/turma_autorizada.csv` (ignorado pelo Git) e `turma_exemplo.csv` mantido apenas com 2 RAs fictícios (`202600001`, `202600002`). |
 | `app/well_context.py` e `app/indexar_fontes.py` | ✅ Concluído | Suporte `--uc` via `app/uc_paths.py`; `gerar_resumo_aluno()` renderiza `formulas_referencia` em LaTeX (`$$...$$`) no final do enunciado sem vazar `gabarito_interno_tutor`. |
 | `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC (`--uc`, `PROJETO42_UC`), helper `higienizar_texto_marvin()` (decodifica `html.unescape()` e remove `\"`/`\'` preservando LaTeX `$$...$$` e Markdown), prompt sem `json.dumps` e com proibição explícita de HTML entities, rubrica dinâmica por UC, máquina de estados determinística (`estagio 1..6`, teto `0.75` pós-mediação, curto-circuito `"Não sei"` e checkpoints atômicos). |
-| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Persistência de `?docente=1` em `st.session_state["acesso_docente_habilitado"]` mantendo o Painel do Professor visível em `st.navigation` ao trocar de página (100% oculto para estudantes sem `?docente=1`), higienização na renderização de chat/resumo/auditoria, seletor de UC exclusivo do modo `teste_docente`, login RA 2 colunas, UX híbrida Desktop/Celular e Etapa 6 nativa. |
+| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Imports blindados via `import app.socratic_engine as socratic_engine_mod` + `importlib.reload`/fallback contra `ImportError` em hot-reload do Streamlit Cloud (`BASE_DIR` inserido em `sys.path` antes de qualquer `import app...`), `url_path="painel-professor"` persistido via `acesso_docente_habilitado` (oculto sem `?docente=1`), formulário explícito de login docente `form_senha_docente` na sidebar com bloqueio via `st.stop()` e botão `"Sair do Painel Docente"`, higienização na renderização de chat/resumo/auditoria, seletor de UC exclusivo de `teste_docente`, login RA 2 colunas, UX híbrida Desktop/Celular e Etapa 6 nativa. |
 | `app/consolidar_turma.py` | ✅ Concluído | CLI `--uc` com caminhos padrão dentro de `uc/<UC>/`, CSV Moodle com **4 colunas exatas** (`Número de identificação,Nome completo,Nota_Projeto_42,Feedback_Projeto_42`, sem e-mail) e Excel 3 abas (`Notas_Moodle` com 8 colunas, `Analise_Processo`, `Feedback_App_Etapa6`). |
 
 ---
@@ -49,10 +49,20 @@
    - `piloto_turma` com `?docente=1`: `acesso_docente_habilitado == True` mantido mesmo após `query_params.clear()`, preservando `'Painel do Professor'` em `st.navigation` (`position='sidebar'`).
    - Renderização via `st.chat_message` validada sem entidades HTML nem escapes `\"`.
 
+### Registro de Validação — Hotfix v2.1.2 (2026-11-25)
+1. **Compilação (`py_compile`):** `app/socratic_engine.py`, `app/main.py` e `app/pages/painel_professor.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+2. **Importação limpa e blindagem Cloud:** Validado carregamento de `app/main.py` executando a partir de `/tmp` sem `PYTHONPATH` prévio e testado cenário simulado de hot-reload parcial (`delattr(se, 'higienizar_texto_marvin')`) comprovando recuperação automática (`importlib.reload` + fallback) sem `ImportError`.
+3. **Ciclo completo `AppTest` em `PROJETO42_MODO=piloto_turma` (`DOCENTE_SENHA="teste123"`):**
+   - Sem `?docente=1`: painel docente 100% oculto (`position='hidden'`, 1 página).
+   - Com `?docente=1`: página `Painel do Professor` (`url_path="painel-professor"`) registrada e preservada com `_script_hash` idêntico após limpar `query_params`.
+   - `app/pages/painel_professor.py` sem autenticação: renderiza `st.form("form_senha_docente")` na sidebar com rótulo exato `"Prezado Professor, por favor, digite sua senha."` e bloqueia corpo com `st.stop()`.
+   - Senha errada exibe `"Senha incorreta. Tente novamente."` na sidebar mantendo bloqueio; senha `"teste123"` autentica (`docente_autenticado=True`), libera todo o painel e exibe `"Sair do Painel Docente"`, que encerra a sessão docente ao clicar.
+   - Em `piloto_turma` sem `DOCENTE_SENHA` configurada: exibe aviso orientando configurar Secrets e bloqueia com `st.stop()`.
+
 ---
 
 ## 3. Próximos Passos Planejados
 
-- **Fazer commit e `git push` do Hotfix v2.1.1** na branch `main` para atualizar a nuvem (Streamlit Community Cloud).
-- **Validar no aplicativo online:** testar `?docente=1` navegando até o Painel do Professor e confirmar chat limpo do Marvin (inclusive ao responder `"eu nao entendi nada"` / `"nao entendi"` e na renderização das 6 fórmulas LaTeX).
+- **Fazer commit e `git push` do Hotfix v2.1.2** na branch `main` (e reiniciar o app no painel do Streamlit Community Cloud se necessário após o push) para atualizar a nuvem.
+- **Validar no aplicativo online:** abrir `/?docente=1`, clicar em **Painel do Professor** (`/painel-professor`), autenticar na barra lateral com `DOCENTE_SENHA` e confirmar estabilidade e chat limpo do Marvin.
 - **Acompanhar `piloto_turma` com os alunos** e consolidar as notas finais via `app/consolidar_turma.py --uc Perfilagem --turma uc/Perfilagem/config/turma_autorizada.csv`.
