@@ -229,6 +229,8 @@ def _selecionar_sessao_por_politica(
 
 
 def _sessao_esta_completa(dados: Dict[str, Any]) -> bool:
+    if bool(dados.get("encerrada_antecipadamente", False)):
+        return False
     if dados.get("avaliacao_aplicativo") is not None:
         return True
     estagio = int(dados.get("estagio_final_alcancado", 0) or 0)
@@ -451,6 +453,8 @@ def consolidar_turma(
         ])
 
         mp = _metricas_processo(dados)
+        encerrada_ant = bool(dados.get("encerrada_antecipadamente", False))
+        etapa_parada = dados.get("estagio_encerramento_antecipado")
         flags: List[str] = []
         if len(tentativas) > 1:
             flags.append(f"Múltiplas tentativas ({len(tentativas)})")
@@ -462,6 +466,9 @@ def consolidar_turma(
             flags.append("Tempo < 3 min")
         if not em_turma:
             flags.append("RA fora da turma")
+        if encerrada_ant:
+            et_flag = etapa_parada if etapa_parada is not None else dados.get("estagio_final_alcancado", "?")
+            flags.append(f"Encerramento antecipado (Etapa {et_flag})")
         if not completa:
             flags.append("Sessão incompleta")
 
@@ -504,6 +511,9 @@ def consolidar_turma(
                 c,
                 v,
                 media_ux,
+                "Sim" if encerrada_ant else "Não",
+                etapa_parada if encerrada_ant and etapa_parada is not None else "",
+                _higienizar_linha_unica(app_fb.get("motivo_encerramento_antecipado") or ""),
                 _higienizar_linha_unica(app_fb.get("comentarios_melhoria") or ""),
                 str(app_fb.get("registrado_em_iso") or ""),
             ])
@@ -584,6 +594,9 @@ def consolidar_turma(
         "Clareza_Marvin_1_5",
         "Visualizacao_Perfil_1_5",
         "Media_UX",
+        "Encerramento_Antecipado",
+        "Etapa_Parada",
+        "Motivo_Encerramento",
         "Comentarios_Melhoria",
         "Registrado_Em",
     ])

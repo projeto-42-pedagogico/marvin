@@ -183,6 +183,8 @@ def _carregar_sessoes_estruturadas(
         questoes = dados.get("questoes_avaliadas", [])
         ev = dados.get("evidencias", {})
         app_fb = dados.get("avaliacao_aplicativo")
+        encerrada_ant = bool(dados.get("encerrada_antecipadamente", False))
+        etapa_parada = dados.get("estagio_encerramento_antecipado")
 
         linhas_notas.append({
             "sessao_id": dados.get("sessao_id", ""),
@@ -191,6 +193,8 @@ def _carregar_sessoes_estruturadas(
             "modo_avaliacao": modo,
             "caso_id": dados.get("caso_id", ""),
             "estagio_alcancado": int(dados.get("estagio_final_alcancado", 0)),
+            "encerramento_antecipado": "Sim" if encerrada_ant else "Não",
+            "etapa_parada": etapa_parada if encerrada_ant and etapa_parada is not None else "—",
             "questoes_avaliadas": len(questoes),
             "total_turnos": len(turnos),
             "pedidos_atalho": sum(1 for t in turnos if t.get("pediu_resposta_pronta")),
@@ -218,6 +222,9 @@ def _carregar_sessoes_estruturadas(
                 "clareza_marvin_1_5": c,
                 "visualizacao_perfil_1_5": v,
                 "media_ux": round((u + c + v) / 3.0, 2) if (u and c and v) else 0.0,
+                "encerramento_antecipado": "Sim" if encerrada_ant else "Não",
+                "etapa_parada": etapa_parada if encerrada_ant and etapa_parada is not None else "—",
+                "motivo_encerramento": str(app_fb.get("motivo_encerramento_antecipado") or "").strip(),
                 "comentarios_melhoria": app_fb.get("comentarios_melhoria", ""),
                 "registrado_em_iso": app_fb.get("registrado_em_iso", ""),
             })
@@ -390,7 +397,12 @@ def renderizar_painel_professor(
                 flags.append(
                     f"🟡 **{nome_str}** (`{ra_str}`, sessão `{sessao_id}`): Nota máxima (10,00) — recomendar conferência rápida"
                 )
-            if estagio < 5:
+            if row.get("encerramento_antecipado") == "Sim":
+                et_p = row.get("etapa_parada", "?")
+                flags.append(
+                    f"🟠 **{nome_str}** (`{ra_str}`, sessão `{sessao_id}`): Encerramento antecipado / Incompleta (parou na Etapa {et_p})"
+                )
+            elif estagio < 5:
                 flags.append(
                     f"🟠 **{nome_str}** (`{ra_str}`, sessão `{sessao_id}`): Envio incompleto (parou na Etapa {estagio})"
                 )
@@ -450,6 +462,10 @@ def renderizar_painel_professor(
                     st.caption(
                         f"**Nome:** {dados.get('nome_aluno')} | **E-mail:** {dados.get('email_aluno') or '—'}"
                     )
+                if dados.get("encerrada_antecipadamente"):
+                    et_ant = dados.get("estagio_encerramento_antecipado")
+                    et_str = f" na Etapa {et_ant}" if et_ant else ""
+                    st.warning(f"⚠️ **Sessão encerrada antecipadamente{et_str} (Incompleta).**")
                 if dados.get("parecer_sintetico"):
                     st.info(f"**Parecer:** {higienizar_texto_marvin(dados['parecer_sintetico'])}")
 
@@ -502,6 +518,10 @@ def renderizar_painel_professor(
                         f"Clareza Marvin: **{fb.get('nota_clareza_marvin', '—')}/5** | "
                         f"Visualização Perfil: **{fb.get('nota_visualizacao_perfil', '—')}/5**"
                     )
+                    if fb.get("motivo_encerramento_antecipado"):
+                        st.warning(
+                            f"**Motivo do encerramento antecipado:** {fb['motivo_encerramento_antecipado']}"
+                        )
                     if fb.get("comentarios_melhoria"):
                         st.markdown(f"> *\"{fb['comentarios_melhoria']}\"*")
 

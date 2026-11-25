@@ -109,6 +109,7 @@ class AvaliacaoAplicativo(BaseModel):
     nota_usabilidade: int = Field(ge=1, le=5)
     nota_clareza_marvin: int = Field(ge=1, le=5)
     nota_visualizacao_perfil: int = Field(ge=1, le=5)
+    motivo_encerramento_antecipado: str = ""
     comentarios_melhoria: str = ""
     registrado_em_iso: str = Field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
@@ -139,6 +140,8 @@ class AvaliacaoSessao(BaseModel):
     inicio_iso: str
     fim_iso: Optional[str] = None
     estagio_final_alcancado: int = 1
+    encerrada_antecipadamente: bool = False
+    estagio_encerramento_antecipado: Optional[int] = None
     turnos: List[RegistroTurno] = Field(default_factory=list)
     questoes_avaliadas: List[RegistroQuestao] = Field(default_factory=list)
     evidencias: Dict[str, EvidenciaCriterio] = Field(default_factory=dict)

@@ -461,11 +461,23 @@ def _renderizar_perfil_poco(ctx: ContextoCasoCarregado, compacto: bool = False) 
 
 def _renderizar_formulario_etapa_6(engine: SocraticEngine) -> None:
     """Formulário nativo Streamlit da Etapa 6 (zero chamadas à API Gemini, peso 0,00)."""
-    st.success(
-        "🎉 **Todas as questões avaliativas (Etapas 1 a 5) foram concluídas e registradas!**\n\n"
-        "Falta apenas este breve feedback sobre o aplicativo (**não vale nota** — serve exclusivamente "
-        "para melhorar o Marvin e a experiência na disciplina)."
-    )
+    encerrada_ant = bool(engine.sessao and engine.sessao.encerrada_antecipadamente)
+    etapa_parada = engine.sessao.estagio_encerramento_antecipado if engine.sessao else None
+    nota_parcial = engine.sessao.nota_total if engine.sessao else 0.0
+
+    if encerrada_ant:
+        etapa_label = f"Etapa {etapa_parada}" if etapa_parada else "uma etapa intermediária"
+        st.warning(
+            f"⚠️ **Avaliação encerrada de forma incompleta na {etapa_label}.**\n\n"
+            f"Sua pontuação parcial conquistada até o momento (**{nota_parcial:.2f} / 10,00**) já foi preservada. "
+            f"Este breve formulário (**sem valor na nota**) ajuda a melhorar o aplicativo e registra o motivo da interrupção antes de liberar o download da entrega."
+        )
+    else:
+        st.success(
+            "🎉 **Todas as questões avaliativas (Etapas 1 a 5) foram concluídas e registradas!**\n\n"
+            "Falta apenas este breve feedback sobre o aplicativo (**não vale nota** — serve exclusivamente "
+            "para melhorar o Marvin e a experiência na disciplina)."
+        )
 
     disp_padrao = _detectar_dispositivo_user_agent()
     opcoes_disp = ["Celular", "Computador", "Tablet"]
@@ -497,6 +509,12 @@ def _renderizar_formulario_etapa_6(engine: SocraticEngine) -> None:
             max_value=5,
             value=4,
         )
+        motivo_encerramento = ""
+        if encerrada_ant:
+            motivo_encerramento = st.text_area(
+                "Por que você decidiu encerrar a avaliação antes de concluir todas as etapas?",
+                placeholder="Ex.: falta de tempo, dificuldade em alguma etapa, problema no celular/internet, etc.",
+            )
         comentarios = st.text_area(
             "O que podemos melhorar no Marvin ou no aplicativo para a próxima edição?",
             placeholder="Escreva suas sugestões, dificuldades encontradas ou pontos positivos (opcional)...",
@@ -513,6 +531,7 @@ def _renderizar_formulario_etapa_6(engine: SocraticEngine) -> None:
             nota_usabilidade=int(nota_usabilidade),
             nota_clareza_marvin=int(nota_clareza),
             nota_visualizacao_perfil=int(nota_perfil),
+            motivo_encerramento_antecipado=motivo_encerramento.strip(),
             comentarios_melhoria=comentarios.strip(),
         )
         caminho = engine.registrar_etapa_6(avaliacao_app)
@@ -531,6 +550,15 @@ def _renderizar_resumo_avaliacao(
 
     st.divider()
     st.subheader("🏁 Resumo Consolidado da Avaliação")
+
+    if sessao.encerrada_antecipadamente:
+        etapa_p = sessao.estagio_encerramento_antecipado
+        detalhe_et = f" (interrompida na Etapa {etapa_p})" if etapa_p else ""
+        st.warning(
+            f"⚠️ **Sessão encerrada antecipadamente (Incompleta)**{detalhe_et}. "
+            f"Sua pontuação parcial (**{sessao.nota_total:.2f} / 10,00**) foi consolidada — "
+            f"baixe o arquivo `.JSON` abaixo para envio no Moodle."
+        )
 
     pedidos_atalho = sum(1 for t in sessao.turnos if t.pediu_resposta_pronta)
     m1, m2, m3, m4 = st.columns(4)
@@ -918,13 +946,30 @@ def renderizar_pagina_tutor() -> None:
                 )
                 st.rerun()
 
-        encerrar_sidebar = st.button(
-            "⏹️ Encerrar Avaliação (Incompleta)",
-            disabled=not sessao_em_curso,
-            key="sb_encerrar",
-            help="Finaliza e consolida sua avaliação imediatamente no estado atual.",
-            **_STRETCH_KW,
+        aguardando_etapa_6_sb = (
+            sessao_em_curso
+            and engine_sessao is not None
+            and engine_sessao.estagio_atual == 6
         )
+        pode_encerrar_incompleta = (
+            sessao_em_curso
+            and engine_sessao is not None
+            and engine_sessao.estagio_atual < 6
+        )
+
+        if aguardando_etapa_6_sb:
+            st.info(
+                "📝 Conclua o formulário da **Etapa 6** na tela principal para finalizar e baixar sua entrega."
+            )
+            encerrar_sidebar = False
+        else:
+            encerrar_sidebar = st.button(
+                "⏹️ Encerrar Avaliação (Incompleta)",
+                disabled=not pode_encerrar_incompleta,
+                key="sb_encerrar",
+                help="Preserva sua nota parcial atual e encaminha para a Etapa 6 antes de finalizar.",
+                **_STRETCH_KW,
+            )
 
         # Diagnósticos técnicos exibidos SOMENTE quando ocultar_diagnosticos_sidebar == False (teste_docente)
         if not ocultar_diagnosticos:
@@ -1022,10 +1067,8 @@ def renderizar_pagina_tutor() -> None:
             )
 
     if (encerrar_sidebar or encerrar_main) and engine.sessao and not engine.sessao_concluida:
-        caminho = engine.finalizar_e_salvar_sessao(
-            parecer_final="Avaliação encerrada antecipadamente pelo estudante (envio incompleto)."
-        )
-        st.session_state.log_salvo_path = caminho
+        engine.encerrar_para_etapa_6(mensagens_ui=st.session_state.mensagens_ui)
+        st.session_state.log_salvo_path = None
         st.session_state.aviso_recuperacao = None
         st.rerun()
 
