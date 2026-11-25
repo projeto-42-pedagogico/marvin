@@ -3,7 +3,8 @@
 Consolidador de Turma do Projeto 42 (v2.0).
 
 Lê logs JSON de sessões (de diretório local ou arquivo .zip exportado do Moodle),
-cruza com a lista da turma (CSV padrão ou exportação Moodle PT-BR) e gera:
+cruza com a lista da turma (CSV simples, Moodle PT-BR ou lista institucional
+UNIFESP `listadeestudanteuc.csv`/`.xlsx`) e gera:
 1. relatorios/moodle_import_notas.csv (utf-8-sig, pronto para importar no Moodle)
 2. relatorios/relatorio_docente_completo.xlsx (3 abas formatadas com openpyxl)
 
@@ -35,8 +36,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from app.main import carregar_turma_autorizada
 from app.rubric_evaluator import MAPA_ESTAGIO_CRITERIO
+from app.turma_loader import carregar_turma_arquivo, localizar_arquivo_turma_local
 from app.uc_paths import resolver_caminhos_uc
 
 
@@ -371,9 +372,13 @@ def consolidar_turma(
     if turma_csv is not None:
         if not turma_csv.exists():
             raise FileNotFoundError(f"Arquivo da turma não encontrado: {turma_csv}")
-        turma = carregar_turma_autorizada(turma_csv)
-    elif entrada is None and caminhos.arquivo_turma_autorizada.exists():
-        turma = carregar_turma_autorizada(caminhos.arquivo_turma_autorizada)
+        turma = carregar_turma_arquivo(turma_csv)
+    elif entrada is None:
+        arq_turma = localizar_arquivo_turma_local(caminhos.pasta_config)
+        if arq_turma is None and caminhos.arquivo_turma_exemplo.is_file():
+            arq_turma = caminhos.arquivo_turma_exemplo
+        if arq_turma is not None:
+            turma = carregar_turma_arquivo(arq_turma)
 
     sessoes = carregar_sessoes_entrada(dir_entrada, turma=turma, caso_filtro=caso_filtro)
     por_ra: Dict[str, List[SessaoCarregada]] = {}
@@ -674,7 +679,11 @@ def main() -> None:
         "--turma",
         type=str,
         default=None,
-        help="Caminho para o CSV da turma (padrão: uc/<UC>/config/turma_autorizada.csv se existir).",
+        help=(
+            "Caminho para o arquivo da turma (.csv simples/Moodle/UNIFESP ou .xlsx). "
+            "Padrão: busca automática em uc/<UC>/config/ (turma_autorizada.xlsx/.csv, "
+            "listadeestudanteuc.xlsx/.csv) com fallback para turma_exemplo.csv."
+        ),
     )
     parser.add_argument(
         "--saida",
@@ -706,11 +715,12 @@ def main() -> None:
     caminhos = resolver_caminhos_uc(BASE_DIR, args.uc)
     entrada_path = Path(args.entrada) if args.entrada else caminhos.pasta_logs
     saida_path = Path(args.saida) if args.saida else caminhos.pasta_relatorios
-    turma_path = (
-        Path(args.turma)
-        if args.turma
-        else (caminhos.arquivo_turma_autorizada if caminhos.arquivo_turma_autorizada.exists() else None)
-    )
+    if args.turma:
+        turma_path: Optional[Path] = Path(args.turma)
+    else:
+        turma_path = localizar_arquivo_turma_local(caminhos.pasta_config)
+        if turma_path is None and caminhos.arquivo_turma_exemplo.is_file():
+            turma_path = caminhos.arquivo_turma_exemplo
 
     csv_out, xlsx_out = consolidar_turma(
         entrada=entrada_path,

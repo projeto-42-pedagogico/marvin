@@ -1,9 +1,9 @@
 # Estado Atual do Projeto 42 — Tutor Socrático "Marvin"
 
-**Última atualização:** 2026-11-25 (Ajuste v2.1.4 Concluído — Encerramento Incompleto Redireciona para Etapa 6 com Justificativa)  
+**Última atualização:** 2026-11-25 (Ajuste v2.1.5 Concluído — Suporte Nativo a Lista de Estudantes UNIFESP CSV/Excel + CLI de Secrets)  
 **Referência Arquitetural:** `PLANO_MESTRE.md` (v2.1) e `AGENTS.md`  
-**Branch / Último Commit:** `main` (`5ae6a9a` + Ajustes v2.1.3 e v2.1.4 na árvore de trabalho)  
-**Fase Operacional Atual:** Ajustes v2.1.3 e v2.1.4 Validados → Pronto para Commit/Push e Validação em Produção (`piloto_turma` / `teste_docente`)
+**Branch / Último Commit:** `main` (`389e6bc` + Ajuste v2.1.5 na árvore de trabalho)  
+**Fase Operacional Atual:** Ajuste v2.1.5 Validado → Pronto para Commit/Push e Operação com Lista Institucional UNIFESP (`piloto_turma` / Streamlit Cloud)
 
 ---
 
@@ -11,16 +11,16 @@
 
 | Módulo / Arquivo | Status Atual | Alinhamento com `PLANO_MESTRE.md` v2.1 |
 | :--- | :---: | :--- |
-| `AGENTS.md`, `PLANO_MESTRE.md`, `MANUAL_DOCENTE.md`, `README.md` | ✅ Concluído | Governança, especificação v2.1 Multi-UC (`uc/`), manual docente em 8 seções e README executivo atualizados com `PROJETO42_UC`, CSV 2 colunas e fórmulas LaTeX. |
-| `.gitignore`, `.streamlit/secrets.toml.example`, `requirements.txt` | ✅ Concluído | Proteção LGPD e de segredos atualizada para `uc/*/` (`uc/*/config/turma_autorizada.csv`, `uc/*/biblioteca_consulta/fontes_pdf`, `uc/*/logs_processo/*.json/*.csv`, `uc/*/logs_processo/checkpoints/*.json`, `uc/*/relatorios/*.csv/*.xlsx`). |
-| `app/uc_paths.py` | ✅ Concluído | Resolvedor central de caminhos por UC (`CaminhosUC`, `listar_ucs`, `resolver_nome_uc`, `resolver_caminhos_uc`) com precedência `--uc` → `PROJETO42_UC` → `st.secrets["PROJETO42_UC"]` → `"Perfilagem"` e descoberta automática de `arquivo_rubrica`. |
+| `AGENTS.md`, `PLANO_MESTRE.md`, `MANUAL_DOCENTE.md`, `README.md` | ✅ Concluído | Governança, especificação v2.1 Multi-UC (`uc/`), manual docente em 8 seções (Seção 4 atualizada com suporte nativo a `listadeestudanteuc.csv`/`.xlsx` e CLI `app/turma_loader.py --gerar-secrets`) e README executivo atualizados. |
+| `.gitignore`, `.streamlit/secrets.toml.example`, `requirements.txt` | ✅ Concluído | Proteção LGPD e de segredos blindada para `uc/*/` (`turma_autorizada.csv/.xlsx/.xls`, `listadeestudante*.csv/.xlsx/.xls`, `listadeestudante*.csv/.xlsx` na raiz, `fontes_pdf`, `logs_processo/*.json/*.csv`, `checkpoints/*.json`, `relatorios/*.csv/*.xlsx`). |
+| `app/uc_paths.py` e `app/turma_loader.py` | ✅ Concluído | Resolvedor central por UC (`CaminhosUC`, `listar_ucs`, `resolver_nome_uc`, `resolver_caminhos_uc`) e módulo central de lista de estudantes (`app/turma_loader.py`) com detecção automática de cabeçalho nas 30 primeiras linhas (CSV `,`/`;` em `utf-8-sig`/`utf-8`/`cp1252`/`latin-1` e `.xlsx` via `openpyxl`), limpeza de matrícula float `.0`, `localizar_arquivo_turma_local()` e CLI (`--entrada`, `--gerar-secrets`, `--salvar-csv`). |
 | `uc/Perfilagem/` | ✅ Concluído | UC operacional completa migrada via `git mv` (`config/`, `rubricas/perfilagem_pocos.yaml`, `casos/poco_exercicio_01/` com 6 fórmulas LaTeX, `biblioteca_consulta/` com 7 PDFs + índice, `logs_processo/`, `relatorios/`). |
 | `uc/Geof_Geral/` e `uc/Geof_Mar/` | ✅ Concluído | Estruturas-molde completas prontas para uso (`perfis_avaliacao.yaml`, `guardrails_socraticos.yaml`, `turma_exemplo.csv` 2 colunas, `rubricas/rubrica.yaml`, `casos/caso_exercicio_01/caso_config.yaml` 4/4/4/4/2 + `formulas_referencia`, `config_fontes.yaml`), aguardando apenas PDFs didáticos. |
 | `uc/*/config/turma_exemplo.csv` e `uc/Perfilagem/config/turma_autorizada.csv` | ✅ Concluído | Formato padronizado em 2 colunas (`ra,nome_completo`, sem e-mail). Alunos reais migrados para `uc/Perfilagem/config/turma_autorizada.csv` (ignorado pelo Git) e `turma_exemplo.csv` mantido apenas com 2 RAs fictícios (`202600001`, `202600002`). |
 | `app/well_context.py` e `app/indexar_fontes.py` | ✅ Concluído | Suporte `--uc` via `app/uc_paths.py`; `gerar_resumo_aluno()` renderiza `formulas_referencia` em LaTeX (`$$...$$`) no final do enunciado sem vazar `gabarito_interno_tutor`. |
 | `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC (`--uc`, `PROJETO42_UC`), persona Marvin com humor seco à la *O Guia do Mochileiro das Galáxias* (`persona.tom` + `estilo_marvin_mochileiro`), modelos retrocompatíveis com `encerrada_antecipadamente`, `estagio_encerramento_antecipado` e `motivo_encerramento_antecipado`, método `encerrar_para_etapa_6()` consolidando nota parcial e salvando checkpoint antes da Etapa 6, `higienizar_texto_marvin()`, rubrica dinâmica e máquina de estados determinística (`estagio 1..6`, teto `0.75`). |
-| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Imports blindados contra `ImportError` em hot-reload no Cloud, `url_path="painel-professor"` persistido via `acesso_docente_habilitado`, formulário de login docente `form_senha_docente` na sidebar com `st.stop()`, botão de encerramento incompleto redirecionando para a Etapa 6 com campo dedicado de justificativa e aviso final de sessão incompleta, exibição de encerramento antecipado e motivo no painel docente, seletor de UC exclusivo de `teste_docente` e UX híbrida Desktop/Celular. |
-| `app/consolidar_turma.py` | ✅ Concluído | CLI `--uc`, CSV Moodle com **4 colunas exatas** (sem e-mail) e Excel 3 abas (`Notas_Moodle` classificando `encerrada_antecipadamente == True` como `Incompleta` mesmo após Etapa 6, `Analise_Processo` com flag `Encerramento antecipado (Etapa X)` e `Feedback_App_Etapa6` com colunas `Encerramento_Antecipado`, `Etapa_Parada` e `Motivo_Encerramento`). |
+| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Imports blindados contra `ImportError` em hot-reload no Cloud, carregamento de turma delegado ao `app/turma_loader.py` (`TURMA_AUTORIZADA_CSV` → `localizar_arquivo_turma_local` → `turma_exemplo.csv` apenas em `teste_docente`), `url_path="painel-professor"` persistido via `acesso_docente_habilitado`, formulário `form_senha_docente` com `st.stop()`, encerramento antecipado redirecionando para Etapa 6 com justificativa, seletor de UC exclusivo de `teste_docente` e UX híbrida Desktop/Celular. |
+| `app/consolidar_turma.py` | ✅ Concluído | CLI `--uc` integrado ao `app/turma_loader.py` (`--turma` aceitando `.csv` simples/Moodle/UNIFESP ou `.xlsx` e descoberta automática via `localizar_arquivo_turma_local`), CSV Moodle com **4 colunas exatas** e Excel 3 abas (`Notas_Moodle`, `Analise_Processo` e `Feedback_App_Etapa6`). |
 
 ---
 
@@ -72,10 +72,23 @@
    - `consolidar_turma.py` sobre o diretório temporário validou `Status_Entrega == "Incompleta"`, `Flags_Auditoria` com `Encerramento antecipado (Etapa 1)` / `Encerramento antecipado (Etapa 2)` e aba `Feedback_App_Etapa6` contendo `Encerramento_Antecipado == "Sim"`, `Etapa_Parada` e `"Falta de tempo em aula"`.
 4. **Smoke test `AppTest` (`app/main.py` em `teste_docente`):** Clicar em `"⏹️ Encerrar Avaliação (Incompleta)"` redireciona para a Etapa 6, substitui o botão da sidebar por aviso de conclusão da Etapa 6, renderiza o campo `"Por que você decidiu encerrar a avaliação antes de concluir todas as etapas?"` e, após o envio, exibe `"Sessão encerrada antecipadamente (Incompleta)"`.
 
+### Registro de Validação — Ajuste v2.1.5 (2026-11-25)
+1. **Compilação (`py_compile`):** `app/turma_loader.py`, `app/main.py`, `app/consolidar_turma.py` e `app/pages/painel_professor.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+2. **Bateria automatizada nos 5 formatos (em `tempfile.TemporaryDirectory`, apenas alunos fictícios):**
+   - **Formato 1:** `listadeestudanteuc.csv` (4 linhas de metadados institucionais + cabeçalho na linha 5, vírgula, deduplicação mantendo 1ª ocorrência e descarte de rodapé `Total`).
+   - **Formato 2:** Mesmo formato salvo pelo Excel PT-BR (`;` + codificação `cp1252` com acentos preservados).
+   - **Formato 3:** Excel `.xlsx` (`openpyxl`, `data_only=True, read_only=True`) com matrículas em `int`, `float .0`, string `.0` e string com zero à esquerda, convertidas para strings limpas sem `.0`.
+   - **Formato 4:** Formato simples 2 colunas (`ra,nome_completo`) e Moodle PT-BR (`Número de identificação`, `Nome` + `Sobrenome`, e-mail opcional).
+   - **Formato 5 (CLI):** `app/turma_loader.py --entrada <xlsx_temp> --gerar-secrets --salvar-csv <csv>` validado com `tomllib.loads(...)` do Python 3.12 (incluindo nome com vírgula), resumo com RAs mascarados (`****01`, `****02`) sem expor RAs reais e geração de CSV 2 colunas.
+   - **Prioridade e fallback:** Validada ordem `turma_autorizada.xlsx` → `turma_autorizada.csv` → `listadeestudanteuc.xlsx` → `listadeestudanteuc.csv` em `localizar_arquivo_turma_local()` e fallback para `turma_exemplo.csv` restrito exclusivamente a `teste_docente`.
+3. **Consolidador (`app/consolidar_turma.py`):** Executado sobre o `.xlsx` temporário + JSONs temporários (`Completa`, `Incompleta`, `Ausente`), gerando `moodle_import_notas.csv` com **4 colunas exatas** e `relatorio_docente_completo.xlsx` com **3 abas** (`Notas_Moodle`, `Analise_Processo`, `Feedback_App_Etapa6`).
+4. **Smoke test `AppTest` (`app/main.py` em `PROJETO42_MODO=piloto_turma`):** Com conteúdo bruto de `listadeestudanteuc.csv` injetado em `TURMA_AUTORIZADA_CSV`, bloqueou RA inválido (`999999999`) e autenticou RA fictício (`202601`) sem exceções.
+5. **LGPD e Git (`git check-ignore -v` + `git status --short --ignored`):** Todas as 7 novas regras do `.gitignore` bloqueiam `turma_autorizada.xlsx/.xls` e `listadeestudante*.csv/.xlsx/.xls`; zero dados reais em arquivos rastreados ou testes.
+
 ---
 
 ## 3. Próximos Passos Planejados
 
-- **Fazer commit e `git push` dos Ajustes v2.1.3 e v2.1.4** na branch `main` para atualizar o Streamlit Community Cloud.
-- **Validar no aplicativo online:** confirmar o novo tom do Marvin, o fluxo de encerramento antecipado passando pela Etapa 6 com justificativa, e o acesso docente `/?docente=1` → `/painel-professor`.
-- **Acompanhar `piloto_turma` com os alunos** e consolidar as notas finais via `app/consolidar_turma.py --uc Perfilagem --turma uc/Perfilagem/config/turma_autorizada.csv`.
+- **Fazer commit e `git push` do Ajuste v2.1.5** na branch `main` para atualizar o Streamlit Community Cloud.
+- **Gerar o bloco limpo de `TURMA_AUTORIZADA_CSV`** a partir da lista real local da UNIFESP via `/home/fabio/venvs/projeto42/bin/python app/turma_loader.py --entrada <arquivo> --gerar-secrets` e colar nos Secrets do Streamlit Community Cloud (ou manter o arquivo local em `uc/<UC>/config/`).
+- **Acompanhar `piloto_turma` com os alunos** e consolidar as notas finais via `app/consolidar_turma.py --uc Perfilagem --politica maior_nota` (agora com descoberta automática de `.xlsx`/`.csv`).

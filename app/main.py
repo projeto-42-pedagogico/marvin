@@ -17,7 +17,6 @@ import json
 import os
 import re
 import sys
-import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -35,6 +34,11 @@ from app.rubric_evaluator import (
     AvaliacaoAplicativo,
     AvaliacaoSessao,
     sanitizar_identificador,
+)
+from app.turma_loader import (
+    carregar_turma_autorizada as _carregar_turma_autorizada_loader,
+    normalizar_cabecalho as _normalizar_cabecalho,
+    parsear_csv_turma as _parsear_csv_turma,
 )
 from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc, resolver_nome_uc
 from app.well_context import ContextoCasoCarregado, WellContextLoader
@@ -96,13 +100,6 @@ MODO_VISUAL_DESKTOP = "🖥️ Lado a Lado (Computador)"
 MODO_VISUAL_MOBILE = "📱 Compacto (Celular)"
 
 
-def _normalizar_cabecalho(texto: str) -> str:
-    sem_acento = "".join(
-        c for c in unicodedata.normalize("NFD", str(texto or "")) if unicodedata.category(c) != "Mn"
-    )
-    return " ".join(sem_acento.strip().lower().split())
-
-
 def _carregar_perfis_yaml(caminhos: Optional[CaminhosUC] = None) -> Dict[str, Any]:
     alvo = caminhos or resolver_caminhos_uc(BASE_DIR)
     return yaml.safe_load(alvo.arquivo_perfis.read_text(encoding="utf-8")) or {}
@@ -143,117 +140,28 @@ def _obter_api_key_padrao() -> str:
         return ""
 
 
-def _parsear_csv_turma(conteudo_csv: str) -> Dict[str, Dict[str, str]]:
-    """
-    Analisa conteúdo CSV (delimitador ',' ou ';') aceitando tanto colunas curtas
-    (`ra`, `nome_completo`, `email`) quanto exportação Moodle PT-BR
-    (`Número de identificação`, `Nome` + `Sobrenome` ou `Nome completo`, `Endereço de email`).
-    """
-    texto = (conteudo_csv or "").lstrip("\ufeff").strip()
-    if not texto:
-        return {}
-
-    primeira_linha = next((ln for ln in texto.splitlines() if ln.strip()), "")
-    if not primeira_linha:
-        return {}
-
-    delimitador = ";" if primeira_linha.count(";") > primeira_linha.count(",") else ","
-    try:
-        dialect = csv.Sniffer().sniff(primeira_linha, delimiters=",;")
-        if dialect.delimiter in {",", ";"}:
-            delimitador = dialect.delimiter
-    except Exception:
-        pass
-
-    leitor = csv.DictReader(io.StringIO(texto), delimiter=delimitador)
-    if not leitor.fieldnames:
-        return {}
-
-    mapa_colunas = {_normalizar_cabecalho(col): col for col in leitor.fieldnames if col}
-
-    col_ra = next(
-        (
-            mapa_colunas[k]
-            for k in ("ra", "matricula", "numero de identificacao", "id", "id number", "ra_matricula")
-            if k in mapa_colunas
-        ),
-        None,
-    )
-    if not col_ra:
-        return {}
-
-    col_nome_completo = next(
-        (
-            mapa_colunas[k]
-            for k in ("nome_completo", "nome completo", "estudante", "aluno")
-            if k in mapa_colunas
-        ),
-        None,
-    )
-    col_nome = mapa_colunas.get("nome")
-    col_sobrenome = mapa_colunas.get("sobrenome")
-    col_email = next(
-        (
-            mapa_colunas[k]
-            for k in ("email", "endereco de email", "e-mail")
-            if k in mapa_colunas
-        ),
-        None,
-    )
-
-    turma: Dict[str, Dict[str, str]] = {}
-    for row in leitor:
-        ra = str(row.get(col_ra) or "").strip()
-        if not ra:
-            continue
-
-        if col_nome_completo:
-            nome_completo = str(row.get(col_nome_completo) or "").strip()
-        else:
-            p1 = str(row.get(col_nome) or "").strip() if col_nome else ""
-            p2 = str(row.get(col_sobrenome) or "").strip() if col_sobrenome else ""
-            nome_completo = f"{p1} {p2}".strip()
-
-        email = str(row.get(col_email) or "").strip() if col_email else ""
-        turma[ra] = {
-            "ra": ra,
-            "nome_completo": nome_completo or ra,
-            "email": email,
-        }
-
-    return turma
-
-
 def carregar_turma_autorizada(
     caminho_csv: Optional[Path] = None,
     conteudo_csv_override: Optional[str] = None,
     uc: Optional[str] = None,
+    modo: Optional[str] = None,
 ) -> Dict[str, Dict[str, str]]:
     """
-    Carrega a turma autorizada a partir de:
+    Delega o carregamento da turma autorizada ao módulo central `app/turma_loader.py`:
     1) `conteudo_csv_override` (se fornecido em testes)
-    2) `caminho_csv` (padrão `uc/<UC>/config/turma_autorizada.csv`) em `utf-8-sig`
-    3) fallback `st.secrets.get("TURMA_AUTORIZADA_CSV", "")` para deploy em nuvem.
-    Aceita 2 colunas (`ra,nome_completo`) ou Moodle PT-BR (e-mail totalmente opcional).
+    2) `caminho_csv` explícito (`.csv` ou `.xlsx`)
+    3) `TURMA_AUTORIZADA_CSV` (`os.getenv` / `st.secrets`)
+    4) `localizar_arquivo_turma_local(uc/<UC>/config/)`
+       (`turma_autorizada.xlsx` → `.csv` → `listadeestudanteuc.xlsx` → `.csv`)
+    5) fallback para `turma_exemplo.csv` exclusivamente em `teste_docente`.
     """
-    if conteudo_csv_override is not None:
-        return _parsear_csv_turma(conteudo_csv_override)
-
-    alvo = caminho_csv or resolver_caminhos_uc(BASE_DIR, uc).arquivo_turma_autorizada
-    if alvo.exists():
-        try:
-            return _parsear_csv_turma(alvo.read_text(encoding="utf-8-sig"))
-        except Exception:
-            return {}
-
-    try:
-        csv_secret = str(st.secrets.get("TURMA_AUTORIZADA_CSV", "")).strip()
-        if csv_secret:
-            return _parsear_csv_turma(csv_secret)
-    except Exception:
-        pass
-
-    return {}
+    return _carregar_turma_autorizada_loader(
+        caminho_arquivo=caminho_csv,
+        conteudo_csv_override=conteudo_csv_override,
+        uc=uc,
+        modo=modo,
+        base_dir=BASE_DIR,
+    )
 
 
 def _detectar_dispositivo_user_agent() -> str:
@@ -847,8 +755,17 @@ def renderizar_pagina_tutor() -> None:
         )
         return
 
+    caminho_turma_custom = (
+        caminhos.raiz / arquivo_turma_rel
+        if arquivo_turma_rel and arquivo_turma_rel != "config/turma_autorizada.csv"
+        else None
+    )
     turma_autorizada = (
-        carregar_turma_autorizada(caminhos.raiz / arquivo_turma_rel, uc=caminhos.nome)
+        carregar_turma_autorizada(
+            caminho_csv=caminho_turma_custom,
+            uc=caminhos.nome,
+            modo=modo_atual,
+        )
         if exigir_matricula
         else {}
     )
@@ -883,7 +800,8 @@ def renderizar_pagina_tutor() -> None:
             if not turma_autorizada:
                 st.error(
                     f"Turma autorizada não configurada. Contate o professor "
-                    f"(`uc/{caminhos.nome}/config/turma_autorizada.csv`)."
+                    f"(`TURMA_AUTORIZADA_CSV` ou `uc/{caminhos.nome}/config/` — "
+                    f"`turma_autorizada.xlsx`/`.csv` ou `listadeestudanteuc.xlsx`/`.csv`)."
                 )
             elif ra_input:
                 reg_aluno = turma_autorizada.get(ra_input)

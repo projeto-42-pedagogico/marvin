@@ -4,6 +4,13 @@ __pycache__/
 venv/
 .streamlit/secrets.toml
 uc/*/config/turma_autorizada.csv
+uc/*/config/turma_autorizada.xlsx
+uc/*/config/turma_autorizada.xls
+uc/*/config/listadeestudante*.csv
+uc/*/config/listadeestudante*.xlsx
+uc/*/config/listadeestudante*.xls
+listadeestudante*.csv
+listadeestudante*.xlsx
 uc/*/biblioteca_consulta/fontes_pdf
 uc/*/logs_processo/*.json
 uc/*/logs_processo/*.csv

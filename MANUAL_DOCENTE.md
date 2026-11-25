@@ -131,8 +131,16 @@ Abra `http://<IP_DA_MAQUINA>:8501` no Android ou iPhone. O `app/main.py` detecta
 
 ## 4. Cadastro da Turma (Sem E-mail — LGPD) e Fluxo Moodle PT-BR
 
-### 4.1 Lista Autorizada Simplificada (`ra,nome_completo`)
-A partir da **v2.1**, **não é necessário informar e-mail** no arquivo dos alunos. O cabeçalho padrão em `uc/<UC>/config/turma_autorizada.csv` (protegido no `.gitignore`) e `uc/<UC>/config/turma_exemplo.csv` (versionado) possui apenas 2 colunas:
+### 4.1 Lista Autorizada (UNIFESP `listadeestudanteuc.csv`/`.xlsx` ou `ra,nome_completo`)
+A partir da **v2.1**, **não é necessário informar e-mail** no arquivo dos alunos, e a partir da **v2.1.5** o módulo central `app/turma_loader.py` suporta nativamente a lista de estudantes exportada diretamente do sistema acadêmico da universidade (`listadeestudanteuc.csv` ou `.xlsx`), mesmo contendo as **4 linhas iniciais de cabeçalho institucional** (`Unidade Curricular`, `Turno`, `Semestre`, `Docente Responsável`) antes da linha real da tabela (`Nº`, `Matricula`, `Nome`, `Curso`, `Termo`, ...).
+
+**Como cadastrar a turma localmente (qualquer formato abaixo):**
+- Basta colocar o arquivo diretamente em `uc/<UC>/config/` — todos os arquivos reais estão bloqueados no `.gitignore` (LGPD):
+  1. `turma_autorizada.xlsx` (prioridade 1)
+  2. `turma_autorizada.csv` (prioridade 2)
+  3. `listadeestudanteuc.xlsx` (prioridade 3)
+  4. `listadeestudanteuc.csv` (prioridade 4)
+- O parser detecta automaticamente a linha de cabeçalho (nas 30 primeiras linhas), delimitador `,` ou `;`, codificação (`utf-8-sig`, `utf-8`, `cp1252`, `latin-1`) e converte matrículas numéricas do Excel (ex.: `202601.0` → `"202601"`), além de continuar aceitando o formato simples de 2 colunas (`uc/<UC>/config/turma_exemplo.csv`) e exportações do Moodle PT-BR:
 
 ```csv
 ra,nome_completo
@@ -140,7 +148,23 @@ ra,nome_completo
 202600002,Estudante Exemplo 2
 ```
 
-O carregador `carregar_turma_autorizada()` aceita delimitador `,` ou `;` (`utf-8-sig`) e também arquivos exportados diretamente do Moodle PT-BR (`Número de identificação`, `Nome completo` ou `Nome` + `Sobrenome`; qualquer coluna de e-mail existente é tratada como opcional).
+- **Ordem de carregamento no aplicativo (`app/main.py`):** primeiro `TURMA_AUTORIZADA_CSV` (`os.getenv` / `st.secrets`), depois `localizar_arquivo_turma_local(uc/<UC>/config/)` e, por fim, fallback seguro para `turma_exemplo.csv` **exclusivamente em `teste_docente`**.
+
+**Gerando `TURMA_AUTORIZADA_CSV` limpo para os Secrets do Streamlit Community Cloud:**
+Use o CLI de `app/turma_loader.py` para validar o arquivo `.csv` ou `.xlsx` (exibindo total de estudantes e os 2 primeiros RAs mascarados) e imprimir o bloco TOML pronto para colar em **Advanced settings → Secrets**:
+
+```bash
+# Validar e gerar bloco TOML limpo no stdout (pronto para colar nos Secrets do Cloud)
+/home/fabio/venvs/projeto42/bin/python app/turma_loader.py \
+  --entrada uc/Perfilagem/config/listadeestudanteuc.xlsx \
+  --gerar-secrets
+
+# Opcional: também gravar cópia local normalizada em 2 colunas (ra,nome_completo)
+/home/fabio/venvs/projeto42/bin/python app/turma_loader.py \
+  --entrada uc/Perfilagem/config/listadeestudanteuc.csv \
+  --salvar-csv uc/Perfilagem/config/turma_autorizada.csv \
+  --gerar-secrets
+```
 
 ### 4.2 Entrega no Moodle e Consolidação via `app/consolidar_turma.py`
 1. Crie no Moodle uma **Tarefa** de envio de arquivo `.json` com **Nota máxima = `10`**.
@@ -163,7 +187,7 @@ O carregador `carregar_turma_autorizada()` aceita delimitador `,` ou `;` (`utf-8
 | :--- | :--- | :--- |
 | `--uc` | `PROJETO42_UC` / `Perfilagem` | Seleciona a Unidade Curricular em `uc/<UC>/`. |
 | `--entrada` | `uc/<UC>/logs_processo` | Diretório local de JSONs ou arquivo `.zip` do Moodle (ignora `checkpoints/` e `__MACOSX/`). |
-| `--turma` | `uc/<UC>/config/turma_autorizada.csv` (se existir) | CSV da turma (`ra,nome_completo` ou Moodle PT-BR). |
+| `--turma` | Busca automática em `uc/<UC>/config/` (`turma_autorizada.xlsx`/`.csv`, `listadeestudanteuc.xlsx`/`.csv`) | Arquivo `.csv` ou `.xlsx` da turma (`listadeestudanteuc`, `ra,nome_completo` ou Moodle PT-BR). |
 | `--saida` | `uc/<UC>/relatorios` | Pasta de destino de `moodle_import_notas.csv` e `relatorio_docente_completo.xlsx`. |
 | `--politica` | `maior_nota` | Seleção para múltiplas tentativas do mesmo RA: `maior_nota` ou `ultima`. |
 | `--caso` | `None` | Filtra opcionalmente um `caso_id` específico. |
