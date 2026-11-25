@@ -23,6 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+from app.socratic_engine import higienizar_texto_marvin
 from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc
 
 _USA_WIDTH_STRETCH = "width" in inspect.signature(st.button).parameters
@@ -397,7 +398,7 @@ def renderizar_painel_professor(
                         f"**Nome:** {dados.get('nome_aluno')} | **E-mail:** {dados.get('email_aluno') or '—'}"
                     )
                 if dados.get("parecer_sintetico"):
-                    st.info(f"**Parecer:** {dados['parecer_sintetico']}")
+                    st.info(f"**Parecer:** {higienizar_texto_marvin(dados['parecer_sintetico'])}")
 
                 # Detalhamento por questão avaliada (v2.0)
                 if dados.get("questoes_avaliadas"):
@@ -469,7 +470,7 @@ def renderizar_painel_professor(
                         expanded=False,
                     ):
                         st.markdown(f"**Estudante:** {turno.get('mensagem_aluno', '')}")
-                        st.markdown(f"**Marvin:** {turno.get('resposta_tutor', '')}")
+                        st.markdown(f"**Marvin:** {higienizar_texto_marvin(turno.get('resposta_tutor', ''))}")
                         if turno.get("curvas_e_unidades_citadas"):
                             st.caption(f"Curvas citadas: {', '.join(turno['curvas_e_unidades_citadas'])}")
 

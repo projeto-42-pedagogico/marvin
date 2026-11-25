@@ -32,7 +32,7 @@ from app.rubric_evaluator import (
     AvaliacaoSessao,
     sanitizar_identificador,
 )
-from app.socratic_engine import SocraticEngine
+from app.socratic_engine import SocraticEngine, higienizar_texto_marvin
 from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc, resolver_nome_uc
 from app.well_context import ContextoCasoCarregado, WellContextLoader
 
@@ -541,7 +541,7 @@ def _renderizar_resumo_avaliacao(
 
     if sessao.parecer_sintetico:
         st.markdown("### Parecer do Marvin sobre seu Processo")
-        st.markdown(sessao.parecer_sintetico)
+        st.markdown(higienizar_texto_marvin(sessao.parecer_sintetico))
 
     linhas_tabela = []
     for chave, rotulo in NOMES_CRITERIOS.items():
@@ -583,7 +583,7 @@ def _iniciar_nova_sessao(
         nome_aluno=nome,
         email_aluno=email,
     )
-    abertura = engine.gerar_mensagem_abertura()
+    abertura = higienizar_texto_marvin(engine.gerar_mensagem_abertura())
     msgs = [{"role": "assistant", "content": abertura, "fontes": []}]
     engine.salvar_checkpoint(mensagens_ui=msgs)
 
@@ -608,6 +608,9 @@ def _retomar_sessao_checkpoint(
         api_key=api_key,
     )
     _, msgs = engine.carregar_checkpoint(ra, caso_id)
+    for m in msgs:
+        if m.get("role") == "assistant":
+            m["content"] = higienizar_texto_marvin(m.get("content", ""))
     st.session_state.engine = engine
     st.session_state.mensagens_ui = msgs
     st.session_state.log_salvo_path = None
@@ -639,6 +642,9 @@ def _carregar_sessao_entregue(
         api_key=api_key,
     )
     _, msgs = engine.carregar_sessao_finalizada(caminho_json)
+    for m in msgs:
+        if m.get("role") == "assistant":
+            m["content"] = higienizar_texto_marvin(m.get("content", ""))
     st.session_state.engine = engine
     st.session_state.mensagens_ui = msgs
     st.session_state.log_salvo_path = caminho_json
@@ -666,12 +672,19 @@ def _renderizar_bloco_chat_marvin(
     with container_chat:
         for msg in st.session_state.mensagens_ui:
             with st.chat_message(msg["role"]):
-                st.markdown(msg["content"])
+                conteudo_msg = (
+                    higienizar_texto_marvin(msg.get("content", ""))
+                    if msg.get("role") == "assistant"
+                    else msg.get("content", "")
+                )
+                st.markdown(conteudo_msg)
                 if msg["role"] == "assistant":
                     if exibir_notas_parciais and msg.get("nota_parcial_str"):
-                        st.caption(msg["nota_parcial_str"])
+                        st.caption(higienizar_texto_marvin(msg["nota_parcial_str"]))
                     if msg.get("fontes"):
-                        st.caption("Fontes relacionadas: " + " • ".join(msg["fontes"]))
+                        fontes_limpas = [higienizar_texto_marvin(f) for f in msg["fontes"] if f]
+                        if fontes_limpas:
+                            st.caption("Fontes relacionadas: " + " • ".join(fontes_limpas))
 
     # Estado 1: Etapa 6 nativa (sem chamada Gemini)
     if engine.estagio_atual == 6 and not engine.sessao_concluida:
@@ -705,8 +718,8 @@ def _renderizar_bloco_chat_marvin(
 
                 st.session_state.mensagens_ui.append({
                     "role": "assistant",
-                    "content": resposta.resposta_ao_aluno,
-                    "fontes": resposta.fontes_consultadas,
+                    "content": higienizar_texto_marvin(resposta.resposta_ao_aluno),
+                    "fontes": [higienizar_texto_marvin(f) for f in resposta.fontes_consultadas],
                     "nota_parcial_str": nota_parcial_str,
                 })
                 # Sincroniza checkpoint uma única vez com a lista completa da UI
@@ -1042,9 +1055,19 @@ def main() -> None:
     modo_atual = resolver_modo_avaliacao(perfis_cfg, caminhos_init)
 
     try:
-        acesso_docente_qs = str(st.query_params.get("docente", "")).strip() == "1"
+        docente_param = str(st.query_params.get("docente", "")).strip()
     except Exception:
-        acesso_docente_qs = False
+        docente_param = ""
+
+    if "acesso_docente_habilitado" not in st.session_state:
+        st.session_state["acesso_docente_habilitado"] = False
+
+    if docente_param == "1":
+        st.session_state["acesso_docente_habilitado"] = True
+    elif docente_param == "0":
+        st.session_state["acesso_docente_habilitado"] = False
+
+    acesso_docente_habilitado = bool(st.session_state["acesso_docente_habilitado"])
 
     paginas = [
         st.Page(
@@ -1055,7 +1078,7 @@ def main() -> None:
         )
     ]
 
-    if modo_atual == "teste_docente" or acesso_docente_qs:
+    if modo_atual == "teste_docente" or acesso_docente_habilitado:
         paginas.append(
             st.Page(
                 _renderizar_pagina_painel_docente,

@@ -12,6 +12,7 @@ Integra:
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import re
@@ -138,9 +139,49 @@ def _normalizar_citacao(texto: str) -> str:
     return " ".join(texto.strip().lower().split())
 
 
+_PADRAO_BLOCOS_LATEX = re.compile(
+    r"(\$\$[\s\S]*?\$\$|(?<!\\)(?<!\$)\$(?!\$|\s)[^$\n]+?(?<!\s)(?<!\\)\$(?!\$)|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))"
+)
+
+
+def higienizar_texto_marvin(texto: Any) -> str:
+    """
+    Remove entidades HTML residuais (&quot;, &#39;, &#x27;, &amp;, etc.) e escapes literais
+    de aspas (\\" / \\') em texto Markdown, preservando intactos blocos LaTeX
+    ($$...$$, $...$, \\[...\\], \\(...\\)) e demais escapes Markdown.
+    """
+    if texto is None:
+        return ""
+    limpo = str(texto)
+    if not limpo:
+        return ""
+
+    for _ in range(3):
+        decodificado = html.unescape(limpo)
+        if decodificado == limpo:
+            break
+        limpo = decodificado
+    limpo = limpo.replace("\xa0", " ")
+
+    partes = _PADRAO_BLOCOS_LATEX.split(limpo)
+    for idx in range(0, len(partes), 2):
+        trecho = partes[idx]
+        if not trecho:
+            continue
+        trecho = (
+            trecho.replace("\\u0022", '"')
+            .replace("\\u0027", "'")
+            .replace("\\u0026", "&")
+        )
+        trecho = re.sub(r'\\+(["\'])', r"\1", trecho)
+        partes[idx] = trecho
+
+    return "".join(partes)
+
+
 def _validar_citacao_literal(citacao: str, mensagem_aluno: str) -> bool:
     """Verifica se citacao_literal_aluno (não vazia) ocorre literalmente na mensagem do aluno."""
-    cit_limpa = citacao.strip().strip("\"'“”«»")
+    cit_limpa = higienizar_texto_marvin(citacao).strip().strip("\"'“”«»")
     if not cit_limpa:
         return False
     return _normalizar_citacao(cit_limpa) in _normalizar_citacao(mensagem_aluno)
@@ -151,7 +192,8 @@ class SaidaEstruturadaTutor(BaseModel):
 
     resposta_marvin: str = Field(
         description=(
-            "Mensagem socrática do Marvin ao estudante: direta, sem entregar respostas prontas. "
+            "Mensagem socrática do Marvin ao estudante em Markdown UTF-8 puro (sem entidades HTML como &quot; ou &#39; "
+            "e sem barras invertidas antes de aspas como \\\" ou \\'). Seja direto e sem entregar respostas prontas. "
             "Se a resposta for suficiente, valide brevemente os pontos corretos sem formular nova pergunta. "
             "Se houver lacuna na 1ª tentativa, aponte o slide/página exato e faça 1 provocação focada."
         )
@@ -461,7 +503,13 @@ class SocraticEngine:
             mensagens_ui = [{"role": "assistant", "content": abertura, "fontes": []}]
             for t in self.sessao.turnos:
                 mensagens_ui.append({"role": "user", "content": t.mensagem_aluno, "fontes": []})
-                mensagens_ui.append({"role": "assistant", "content": t.resposta_tutor, "fontes": []})
+                mensagens_ui.append(
+                    {"role": "assistant", "content": higienizar_texto_marvin(t.resposta_tutor), "fontes": []}
+                )
+        else:
+            for msg in mensagens_ui:
+                if msg.get("role") == "assistant":
+                    msg["content"] = higienizar_texto_marvin(msg.get("content", ""))
 
         self._mensagens_ui_cache = list(mensagens_ui)
         return self.sessao, mensagens_ui
@@ -504,13 +552,15 @@ class SocraticEngine:
         self.estagio_atual = int(dados.get("estagio_final_alcancado", 6))
         self.questao_atual_no_estagio = max(1, self.questoes_no_estagio_atual or 1)
         self.sessao_concluida = True
-        self.ultimo_parecer = dados.get("parecer_sintetico", "")
+        self.ultimo_parecer = higienizar_texto_marvin(dados.get("parecer_sintetico", ""))
 
         abertura = self.gerar_mensagem_abertura()
         mensagens_ui = [{"role": "assistant", "content": abertura, "fontes": []}]
         for t in self.sessao.turnos:
             mensagens_ui.append({"role": "user", "content": t.mensagem_aluno, "fontes": []})
-            mensagens_ui.append({"role": "assistant", "content": t.resposta_tutor, "fontes": []})
+            mensagens_ui.append(
+                {"role": "assistant", "content": higienizar_texto_marvin(t.resposta_tutor), "fontes": []}
+            )
 
         self._mensagens_ui_cache = list(mensagens_ui)
         return self.sessao, mensagens_ui
@@ -533,7 +583,7 @@ class SocraticEngine:
         )
         perguntas = roteiro.get("perguntas_guia", [])
         if 1 <= questao_id <= len(perguntas):
-            return str(perguntas[questao_id - 1]).strip()
+            return higienizar_texto_marvin(perguntas[questao_id - 1]).strip()
         return f"Analise os dados do poço para a Questão {questao_id} da Etapa {estagio_id}."
 
     def _obter_proxima_pergunta_preview(self, estagio_id: int, questao_id: int) -> str:
@@ -556,7 +606,7 @@ class SocraticEngine:
         pergunta_1 = self._obter_pergunta_texto(1, 1)
 
         disc_label = self.contexto_caso.disciplina or self.uc
-        return (
+        mensagem = (
             f"Olá! Eu sou o **{persona_nome}**, seu tutor socrático, e vou auxiliá-lo nesta atividade de **{disc_label}** "
             f"no caso **{self.contexto_caso.titulo}**.\n\n"
             f"📌 **Estrutura ({self.modo_avaliacao}):** 5 etapas avaliativas valendo **2,00 pontos** cada "
@@ -567,6 +617,7 @@ class SocraticEngine:
             f"**Questão 1 de {n_q_e1} (valendo {peso_q_e1:.2f} ponto(s)):**\n\n"
             f"{pergunta_1}"
         )
+        return higienizar_texto_marvin(mensagem)
 
     def _buscar_referencias_bibliograficas(self, mensagem_aluno: str) -> List[Dict[str, Any]]:
         if not self.contexto_caso or not self.arquivo_indice.exists():
@@ -586,7 +637,16 @@ class SocraticEngine:
         termos_estagio = " ".join(roteiro.get("termos_busca_bibliografia", []))
         pergunta_txt = self._obter_pergunta_texto(self.estagio_atual, self.questao_atual_no_estagio)
         consulta_combinada = f"{mensagem_aluno} {termos_estagio} {pergunta_txt}".strip()
-        return buscar_fontes(consulta_combinada, arquivo_indice=self.arquivo_indice, top_k=3)
+        achados = buscar_fontes(consulta_combinada, arquivo_indice=self.arquivo_indice, top_k=3)
+        limpos: List[Dict[str, Any]] = []
+        for item in achados:
+            limpos.append({
+                **item,
+                "rotulo_citacao": higienizar_texto_marvin(item.get("rotulo_citacao", "")),
+                "titulo_secao": higienizar_texto_marvin(item.get("titulo_secao", "")),
+                "trecho": higienizar_texto_marvin(item.get("trecho", "")),
+            })
+        return limpos
 
     def _montar_system_prompt(self, refs_bibliografia: List[Dict[str, Any]]) -> str:
         assert self.contexto_caso is not None
@@ -616,8 +676,15 @@ class SocraticEngine:
             linhas_ref = []
             for r in refs_bibliografia:
                 sec = f" | Seção: {r['titulo_secao']}" if r.get("titulo_secao") else ""
-                linhas_ref.append(f"- {r['rotulo_citacao']}{sec} -> Trecho: \"{r['trecho']}\"")
+                linhas_ref.append(f"- {r['rotulo_citacao']}{sec} -> Trecho: {r['trecho']}")
             bloco_refs = "\n".join(linhas_ref)
+
+        proibicoes = self.guardrails.get("proibicoes_absolutas", [])
+        bloco_guardrails = (
+            "\n".join(f"- {higienizar_texto_marvin(p)}" for p in proibicoes)
+            if isinstance(proibicoes, list) and proibicoes
+            else "- Nunca entregar respostas prontas."
+        )
 
         instrucao_tentativa = (
             "ESTA É A 1ª TENTATIVA DO ESTUDANTE NESTA QUESTÃO:\n"
@@ -641,12 +708,13 @@ Seu papel é mediar e avaliar a qualidade do PROCESSO de raciocínio técnico-ci
 - QUESTÃO ATUAL NA ETAPA: {self.questao_atual_no_estagio} de {n_questoes_etapa} (Questão global {self.questao_global_atual} de {self.total_questoes_sessao} — peso: {peso_questao:.2f} pt)
 - TENTATIVA ATUAL NESTA QUESTÃO: {tentativa_num} de {self.max_tentativas_por_questao}
 - PERGUNTA QUE O ESTUDANTE ESTÁ RESPONDENDO AGORA:
-  "{texto_pergunta_atual}"
+  {texto_pergunta_atual}
 - PRÓXIMA PERGUNTA PREVISTA PELO SISTEMA (APENAS PARA SEU CONTEXTO, NÃO A ESCREVA NA SUA RESPOSTA):
-  "{texto_proxima_pergunta}"
+  {texto_proxima_pergunta}
 
 === INSTRUÇÃO ESPECÍFICA PARA ESTA TENTATIVA ===
 {instrucao_tentativa}
+- FORMATAÇÃO OBRIGATÓRIA DE `resposta_marvin`: escreva em Markdown UTF-8 limpo usando aspas normais (' ou "). É PROIBIDO emitir entidades HTML (&quot;, &#39;, &#x27;, &amp;) ou barras invertidas literais antes de aspas (\\\" ou \\').
 
 === CRITÉRIOS DE CLASSIFICAÇÃO DE `nivel_atingido` ===
 - `nao_evidenciado`: resposta em branco, pedido puro de atalho/resposta pronta ou erro total sem vínculo físico válido.
@@ -659,7 +727,7 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
 {resumo_publico}
 
 === GUARDRAILS INVIOLÁVEIS ===
-{json.dumps(self.guardrails.get("proibicoes_absolutas", []), ensure_ascii=False, indent=2)}
+{bloco_guardrails}
 
 === FONTES BIBLIOGRÁFICAS INDEXADAS (SLIDES E PÁGINAS EXATAS) ===
 {bloco_refs}
@@ -697,6 +765,19 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
             http_options=types.HttpOptions(api_version="v1beta"),
         )
         return self._client
+
+    @staticmethod
+    def _higienizar_saida_tutor(saida: SaidaEstruturadaTutor) -> SaidaEstruturadaTutor:
+        return saida.model_copy(
+            update={
+                "resposta_marvin": higienizar_texto_marvin(saida.resposta_marvin).strip(),
+                "citacao_literal_aluno": higienizar_texto_marvin(saida.citacao_literal_aluno),
+                "lacunas": [higienizar_texto_marvin(lac) for lac in saida.lacunas if lac],
+                "justificativa_avaliacao": higienizar_texto_marvin(
+                    saida.justificativa_avaliacao
+                ).strip(),
+            }
+        )
 
     def _invocar_modelo(self, system_prompt: str, mensagem_aluno: str) -> SaidaEstruturadaTutor:
         from google.genai import types
@@ -789,9 +870,12 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
         if response is None:
             raise RuntimeError(f"Falha ao obter resposta do modelo Gemini: {ultimo_erro}")
 
-        if getattr(response, "parsed", None) is not None:
-            return response.parsed  # type: ignore[return-value]
-        return SaidaEstruturadaTutor.model_validate_json(response.text)
+        bruta = (
+            response.parsed
+            if getattr(response, "parsed", None) is not None
+            else SaidaEstruturadaTutor.model_validate_json(response.text)
+        )
+        return self._higienizar_saida_tutor(bruta)  # type: ignore[arg-type]
 
     # ── Transição Determinística de Questão / Etapa ──
 
@@ -814,7 +898,7 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
             prox_pergunta = self._obter_pergunta_texto(
                 self.estagio_atual, self.questao_atual_no_estagio
             )
-            return (
+            return higienizar_texto_marvin(
                 f"\n\n---\n"
                 f"**Questão {self.questao_atual_no_estagio} de {n_questoes_etapa} "
                 f"(valendo {peso_q:.2f} ponto(s)):**\n\n"
@@ -838,7 +922,7 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
             peso_nova = float(nova_cfg["peso_questao"])
             nome_novo = NOMES_ETAPAS_PADRAO.get(self.estagio_atual, f"Etapa {self.estagio_atual}")
             prox_pergunta = self._obter_pergunta_texto(self.estagio_atual, 1)
-            return (
+            return higienizar_texto_marvin(
                 f"\n\n---\n"
                 f"🎉 **Etapa {estagio_concluido} de 5 concluída!**{sufixo_nota}\n\n"
                 f"### 📍 Etapa {self.estagio_atual} de 5: {nome_novo}\n"
@@ -934,7 +1018,7 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
             ev.nota_obtida = nota_etapa_parcial
 
             bloco_transicao = self._avancar_apos_questao_concluida(nota_etapa_parcial)
-            resposta_final = (
+            resposta_final = higienizar_texto_marvin(
                 f"Entendido — você optou por **'Não sei'** na Questão {questao_antes} da Etapa {estagio_antes}, "
                 f"que foi registrada com **0,00 / {peso_q:.2f} ponto(s)**.{dica_fonte}"
                 f"{bloco_transicao}"
@@ -979,7 +1063,8 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
         # ── Chamada ao Marvin (real ou simulada em dry-run) ──
         refs = self._buscar_referencias_bibliograficas(mensagem_aluno)
         system_prompt = self._montar_system_prompt(refs)
-        saida = saida_simulada or self._invocar_modelo(system_prompt, mensagem_aluno)
+        saida_bruta = saida_simulada or self._invocar_modelo(system_prompt, mensagem_aluno)
+        saida = self._higienizar_saida_tutor(saida_bruta)
 
         # ── PASSO 1: Validação determinística da citação literal ──
         citacao_limpa = saida.citacao_literal_aluno.strip().strip("\"'“”«»")
@@ -1037,7 +1122,9 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
                 questao_concluida = True
 
                 bloco_transicao = self._avancar_apos_questao_concluida(nota_etapa_parcial)
-                resposta_final = f"{saida.resposta_marvin.strip()}{bloco_transicao}"
+                resposta_final = higienizar_texto_marvin(
+                    f"{saida.resposta_marvin.strip()}{bloco_transicao}"
+                )
             else:
                 # Permanece na mesma questão para a 2ª (e última) tentativa
                 self.tentativas_pergunta_atual = 1
@@ -1047,7 +1134,7 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
                 dica_extra = ""
                 if refs and not any(r["rotulo_citacao"] in saida.resposta_marvin for r in refs):
                     dica_extra = f"\n\n📚 *Sugestão de consulta:* **{refs[0]['rotulo_citacao']}**."
-                resposta_final = (
+                resposta_final = higienizar_texto_marvin(
                     f"{saida.resposta_marvin.strip()}{dica_extra}\n\n"
                     f"*(Você tem mais **1 tentativa** para complementar esta questão — ou digite **'Não sei'** caso queira avançar com 0,00 pt).*"
                 )
@@ -1088,7 +1175,9 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
             questao_concluida = True
 
             bloco_transicao = self._avancar_apos_questao_concluida(nota_etapa_parcial)
-            resposta_final = f"{saida.resposta_marvin.strip()}{bloco_transicao}"
+            resposta_final = higienizar_texto_marvin(
+                f"{saida.resposta_marvin.strip()}{bloco_transicao}"
+            )
 
         self.evaluator.registrar_turno(
             sessao=self.sessao,

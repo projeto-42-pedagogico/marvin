@@ -1,9 +1,9 @@
 # Estado Atual do Projeto 42 — Tutor Socrático "Marvin"
 
-**Última atualização:** 2026-11-25 (Atualização v2.1 Concluída — Arquitetura Multi-UC `uc/`, CSV 2 Colunas sem E-mail e 6 Fórmulas LaTeX)  
+**Última atualização:** 2026-11-25 (Hotfix v2.1.1 Concluído — Higienização de Aspas/HTML Entities e Persistência de Acesso `?docente=1`)  
 **Referência Arquitetural:** `PLANO_MESTRE.md` (v2.1) e `AGENTS.md`  
-**Branch / Último Commit:** `main` (`4a5a33f` + Sprints 1–4, Documentação e Atualização v2.1 na árvore de trabalho)  
-**Fase Operacional Atual:** Arquitetura v2.1 Multi-UC + Documentação + Validação Completa Concluídas → Pronto para Commit, Teste Docente no Navegador (`teste_docente`) e Piloto Real (`piloto_turma`)
+**Branch / Último Commit:** `main` (`87cbfbe9` + Hotfix v2.1.1 na árvore de trabalho)  
+**Fase Operacional Atual:** Hotfix v2.1.1 Validado → Pronto para Commit/Push e Validação em Produção (`piloto_turma` + `?docente=1`)
 
 ---
 
@@ -18,8 +18,8 @@
 | `uc/Geof_Geral/` e `uc/Geof_Mar/` | ✅ Concluído | Estruturas-molde completas prontas para uso (`perfis_avaliacao.yaml`, `guardrails_socraticos.yaml`, `turma_exemplo.csv` 2 colunas, `rubricas/rubrica.yaml`, `casos/caso_exercicio_01/caso_config.yaml` 4/4/4/4/2 + `formulas_referencia`, `config_fontes.yaml`), aguardando apenas PDFs didáticos. |
 | `uc/*/config/turma_exemplo.csv` e `uc/Perfilagem/config/turma_autorizada.csv` | ✅ Concluído | Formato padronizado em 2 colunas (`ra,nome_completo`, sem e-mail). Alunos reais migrados para `uc/Perfilagem/config/turma_autorizada.csv` (ignorado pelo Git) e `turma_exemplo.csv` mantido apenas com 2 RAs fictícios (`202600001`, `202600002`). |
 | `app/well_context.py` e `app/indexar_fontes.py` | ✅ Concluído | Suporte `--uc` via `app/uc_paths.py`; `gerar_resumo_aluno()` renderiza `formulas_referencia` em LaTeX (`$$...$$`) no final do enunciado sem vazar `gabarito_interno_tutor`. |
-| `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC (`--uc`, `PROJETO42_UC`), rubrica dinâmica por UC, fórmulas incluídas no system prompt do Marvin, máquina de estados determinística (`estagio 1..6`, teto `0.75` pós-mediação, curto-circuito `"Não sei"`, checkpoints atômicos) e `email_aluno` opcional para retrocompatibilidade. |
-| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Seletor de UC na sidebar exclusivo do modo `teste_docente` (travado em `piloto_turma`/`producao_real`), login RA 2 colunas, UX híbrida Desktop/Celular, isolamento docente via `st.navigation`, Etapa 6 nativa em `st.form` e painel docente multi-UC protegido por `DOCENTE_SENHA`. |
+| `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC (`--uc`, `PROJETO42_UC`), helper `higienizar_texto_marvin()` (decodifica `html.unescape()` e remove `\"`/`\'` preservando LaTeX `$$...$$` e Markdown), prompt sem `json.dumps` e com proibição explícita de HTML entities, rubrica dinâmica por UC, máquina de estados determinística (`estagio 1..6`, teto `0.75` pós-mediação, curto-circuito `"Não sei"` e checkpoints atômicos). |
+| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Persistência de `?docente=1` em `st.session_state["acesso_docente_habilitado"]` mantendo o Painel do Professor visível em `st.navigation` ao trocar de página (100% oculto para estudantes sem `?docente=1`), higienização na renderização de chat/resumo/auditoria, seletor de UC exclusivo do modo `teste_docente`, login RA 2 colunas, UX híbrida Desktop/Celular e Etapa 6 nativa. |
 | `app/consolidar_turma.py` | ✅ Concluído | CLI `--uc` com caminhos padrão dentro de `uc/<UC>/`, CSV Moodle com **4 colunas exatas** (`Número de identificação,Nome completo,Nota_Projeto_42,Feedback_Projeto_42`, sem e-mail) e Excel 3 abas (`Notas_Moodle` com 8 colunas, `Analise_Processo`, `Feedback_App_Etapa6`). |
 
 ---
@@ -41,11 +41,18 @@
    - `app/pages/painel_professor.py` em `teste_docente`: 0 exceções. Checkpoints temporários de teste removidos.
 7. **LGPD e Git (`git status --short --ignored`):** Confirmado zero rastreamento de `.streamlit/secrets.toml`, `uc/*/config/turma_autorizada.csv`, `uc/*/biblioteca_consulta/fontes_pdf/`, `uc/*/logs_processo/*.json/*.csv` e `uc/*/relatorios/*.csv/*.xlsx`; zero vazamento de credenciais ou RAs reais na documentação e exemplos.
 
+### Registro de Validação — Hotfix v2.1.1 (2026-11-25)
+1. **Compilação (`py_compile`):** `app/socratic_engine.py`, `app/main.py` e `app/pages/painel_professor.py` compilados sem erros com `/home/fabio/venvs/projeto42/bin/python`.
+2. **Higienização Textual & Fórmulas (`higienizar_texto_marvin` + `SocraticEngine`):** Simulação automatizada com entradas `"eu nao entendi nada"`, `"nao entendi"`, `"nao sei"` e checkpoint legado confirmou remoção completa de `&quot;`, `&#39;`, `&#x27;`, `&amp;`, `\"` e `\'` com preservação integral dos blocos LaTeX `$$...$$`, inline `$...$` e escapes Markdown (`\*`). `socratic_engine.py --dry-run` manteve `Processo=6.75/8.00 | Resultado=2.00/2.00 | Total=8.75/10.00` em `teste_docente` e `10.00/10.00` em `producao_real`.
+3. **Isolamento e Persistência de `?docente=1` (`AppTest` Streamlit `1.67.0`):**
+   - `piloto_turma` e `producao_real` sem `?docente=1`: `acesso_docente_habilitado == False`, `st.navigation` restrito a `['Tutor Marvin — Projeto 42']` (`position='hidden'`).
+   - `piloto_turma` com `?docente=1`: `acesso_docente_habilitado == True` mantido mesmo após `query_params.clear()`, preservando `'Painel do Professor'` em `st.navigation` (`position='sidebar'`).
+   - Renderização via `st.chat_message` validada sem entidades HTML nem escapes `\"`.
+
 ---
 
 ## 3. Próximos Passos Planejados
 
-- **Consolidar commit único da v2.1** na branch `main` (motor `app/`, estrutura Multi-UC `uc/`, documentação atualizada) e subir para repositório privado no GitHub.
-- **Executar teste docente real no navegador (`PROJETO42_UC=Perfilagem PROJETO42_MODO=teste_docente`)** em PC e celular (Wi-Fi) validando a renderização visual das 6 fórmulas LaTeX e conversa real com `GEMINI_API_KEY` até a Etapa 6.
-- **Iniciar `piloto_turma` no Streamlit Community Cloud:** configurar `PROJETO42_UC = "Perfilagem"`, `PROJETO42_MODO = "piloto_turma"`, `DOCENTE_SENHA` e `TURMA_AUTORIZADA_CSV` (2 colunas `ra,nome_completo`) nos Secrets.
-- **Quando desejar ativar `Geof_Geral` ou `Geof_Mar`:** adicionar o PDF do exercício em `uc/<UC>/casos/caso_exercicio_01/`, calibrar `caso_config.yaml` e indexar os slides com `app/indexar_fontes.py --uc <UC>`.
+- **Fazer commit e `git push` do Hotfix v2.1.1** na branch `main` para atualizar a nuvem (Streamlit Community Cloud).
+- **Validar no aplicativo online:** testar `?docente=1` navegando até o Painel do Professor e confirmar chat limpo do Marvin (inclusive ao responder `"eu nao entendi nada"` / `"nao entendi"` e na renderização das 6 fórmulas LaTeX).
+- **Acompanhar `piloto_turma` com os alunos** e consolidar as notas finais via `app/consolidar_turma.py --uc Perfilagem --turma uc/Perfilagem/config/turma_autorizada.csv`.
