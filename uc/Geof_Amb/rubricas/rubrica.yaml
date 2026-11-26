@@ -1,0 +1,56 @@
+curso: "Geofísica Ambiental"
+metodo: "socratico_processo"
+configuracao_perfis: "config/perfis_avaliacao.yaml"
+
+# Chaves canônicas obrigatórias para o RubricEvaluator (soma exata = 10,00 pts: 80% processo + 20% síntese final)
+pesos_avaliacao:
+  leitura_e_diagnostico_curvas: 2.0
+  justificativa_fisica_e_modelo: 2.0
+  selecao_parametros_e_aplicacao: 2.0
+  autocritica_e_consistencia: 2.0
+  resultado_final: 2.0
+
+total_pontos: 10.0
+
+etapas:
+  1:
+    chave_criterio: "leitura_e_diagnostico_curvas"
+    nome: "GPR (Radar de Penetração no Solo)"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Ondas eletromagnéticas de alta frequência, reflexão por contraste dielétrico, efeito da condutividade do terreno na penetração e compromisso frequência vs. resolução."
+  2:
+    chave_criterio: "justificativa_fisica_e_modelo"
+    nome: "Eletrorresistividade Ambiental"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Injeção de corrente por eletrodos (AB/MN), profundidade de investigação e detecção de nível d'água (zona saturada) e plumas de contaminação iônicas/condutivas."
+  3:
+    chave_criterio: "selecao_parametros_e_aplicacao"
+    nome: "Métodos Eletromagnéticos (EM) e Magnetometria"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Mapeamento rápido de condutividade por indução sem cravar eletrodos (EM) e detecção de tambores/tubulações ferrometálicas enterradas (Magnetometria)."
+  4:
+    chave_criterio: "autocritica_e_consistencia"
+    nome: "Sísmica de Refração Rasa e Microgravimetria"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Estimativa da profundidade do topo rochoso (V2 > V1) via refração sísmica e localização de cavidades subterrâneas / espessura de aterros via contraste de densidade."
+  5:
+    chave_criterio: "resultado_final"
+    nome: "Diagnóstico Ambiental Integrado e Monitoramento"
+    categoria: "sintese_final"
+    peso: 2.0
+    descricao: "Combinação lógica dos métodos não invasivos para orientar poços de monitoramento e escavações seguras com redução de riscos e custos."
+
+etapa_6_avaliacao_app:
+  peso: 0.0
+  impacto_na_nota: false
+  descricao: "Formulário nativo de avaliação do aplicativo ao término da Etapa 5 (com sugestão de melhoria obrigatória)."
+
+regras_tutor:
+  - "Não entregar resposta final pronta nem diagnóstico ambiental direto sem raciocínio prévio do estudante."
+  - "Adotar postura introdutória e acessível (nível bem fácil): aceitar respostas claras com as palavras do aluno quando expressarem corretamente a ideia física central dos slides da UC, sem exigir contas."
+  - "Corrigir confusões entre propriedades físicas (constante dielétrica, resistividade/condutividade elétrica, susceptibilidade/magnetização, velocidade sísmica e densidade) citando os slides da disciplina."
+  - "A quantidade de questões e o peso individual seguem config/perfis_avaliacao.yaml (8,00 pts nas Etapas 1–4 + 2,00 pts na Etapa 5 = 10,00 pts + Etapa 6 sem nota)."

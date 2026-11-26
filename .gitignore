@@ -12,6 +12,9 @@ uc/*/config/listadeestudante*.xls
 listadeestudante*.csv
 listadeestudante*.xlsx
 uc/*/biblioteca_consulta/fontes_pdf
+uc/*/biblioteca_consulta/fontes_slides
+uc/*/biblioteca_consulta/material_central
+biblioteca_98_material
 uc/*/logs_processo/*.json
 uc/*/logs_processo/*.csv
 uc/*/logs_processo/checkpoints/*.json

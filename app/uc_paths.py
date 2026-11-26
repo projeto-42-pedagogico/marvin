@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
 """
-Resolvedor central de caminhos por Unidade Curricular (UC) do Projeto 42 (v2.1).
+Resolvedor central de caminhos por Unidade Curricular (UC) do Projeto 42 (v3.0).
 
-Estrutura padronizada:
+Unidades Curriculares suportadas nativamente em `uc/`:
+    - Perfilagem  (Propriedade das Rochas e Perfilagem de Poços)
+    - Geof_HC     (Geofísica de Hidrocarbonetos)
+    - Geof_Amb    (Geofísica Ambiental)
+    - Geof_Mar    (Geofísica Marinha)
+
+Estrutura padronizada de `uc/<UC>/`:
     uc/<UC>/
         ├── config/
         ├── rubricas/
         ├── casos/
         ├── biblioteca_consulta/
+        │   ├── config_fontes.yaml
+        │   ├── indice_fontes.json
+        │   ├── fontes_slides -> /mnt/c/Users/Fabio/WORK/98_MATERIAL/SLIDES/<UC>
+        │   └── material_central -> /mnt/c/Users/Fabio/WORK/98_MATERIAL
         ├── logs_processo/
         └── relatorios/
 """
@@ -32,7 +42,9 @@ class CaminhosUC:
     pasta_rubricas: Path
     pasta_casos: Path
     pasta_biblioteca: Path
-    pasta_fontes_pdf: Path
+    pasta_fontes_slides: Path
+    pasta_material_central: Path
+    pasta_fontes_pdf: Path  # Mantido para retrocompatibilidade com scripts legados
     arquivo_config_fontes: Path
     arquivo_indice_fontes: Path
     pasta_logs: Path
@@ -133,6 +145,9 @@ def resolver_caminhos_uc(
     pasta_relatorios = raiz / "relatorios"
     arquivo_perfis = pasta_config / "perfis_avaliacao.yaml"
 
+    pasta_fontes_slides = pasta_biblioteca / "fontes_slides"
+    pasta_fontes_pdf = pasta_biblioteca / "fontes_pdf"
+
     return CaminhosUC(
         nome=nome,
         raiz=raiz,
@@ -140,7 +155,9 @@ def resolver_caminhos_uc(
         pasta_rubricas=pasta_rubricas,
         pasta_casos=pasta_casos,
         pasta_biblioteca=pasta_biblioteca,
-        pasta_fontes_pdf=pasta_biblioteca / "fontes_pdf",
+        pasta_fontes_slides=pasta_fontes_slides,
+        pasta_material_central=pasta_biblioteca / "material_central",
+        pasta_fontes_pdf=pasta_fontes_slides if pasta_fontes_slides.exists() else pasta_fontes_pdf,
         arquivo_config_fontes=pasta_biblioteca / "config_fontes.yaml",
         arquivo_indice_fontes=pasta_biblioteca / "indice_fontes.json",
         pasta_logs=pasta_logs,

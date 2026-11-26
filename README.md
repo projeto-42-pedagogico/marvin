@@ -1,22 +1,32 @@
-# Projeto 42 — Tutor Socrático "Marvin" (v2.1 Multi-UC)
+# Projeto 42 — Tutor Socrático "Marvin" (v3.0 — 4 UCs + Curadoria em 2 Camadas)
 
-Tutor socrático multimodal voltado à avaliação formativa por processo com arquitetura **Multi-UC** (`uc/Perfilagem`, `uc/Geof_Geral`, `uc/Geof_Mar`) compartilhando um único motor em `app/`. Prioriza o **processo de raciocínio (80% / 8,00 pts)** sobre o **resultado final (20% / 2,00 pts)**, com máquina de estados determinística em Python, fórmulas de referência em LaTeX no enunciado, UX responsiva (computador e celular), **Etapa 6** de avaliação do app (`0,00 pt`) e exportação em 4 colunas para o **Moodle PT-BR**.
+Tutor socrático multimodal voltado à avaliação formativa por processo com arquitetura **Multi-UC** compartilhando um único motor em `app/` para **4 Unidades Curriculares da UNIFESP / Instituto do Mar**:
+- **`Perfilagem`** — Propriedade das Rochas e Perfilagem de Poços (`poco_exercicio_01`)
+- **`Geof_HC`** — Geofísica de Hidrocarbonetos (`exploracao_multimetodo_01`)
+- **`Geof_Amb`** — Geofísica Ambiental (`investigacao_ambiental_01`)
+- **`Geof_Mar`** — Geofísica Marinha (`levantamento_marinho_01`)
+
+Prioriza o **processo de raciocínio (80% / 8,00 pts)** sobre a **síntese final (20% / 2,00 pts)**, com curadoria bibliográfica hierárquica em **2 camadas** (**Camada 1:** slides oficiais da UC em `SLIDES/<UC>`; **Camada 2:** livros e materiais curados de `98_MATERIAL`), visualizador dinâmico de PDF/perfil em 170 DPI, leitor universal de turmas UNIFESP (`.csv`/`.xlsx`), **Etapa 6** com sugestão de melhoria obrigatória (`0,00 pt`) e exportação em 4 colunas para o **Moodle PT-BR**.
 
 ## Documentação Principal
-- **Operação, Multi-UC, Moodle, Deploy e Replicação:** [MANUAL_DOCENTE.md](MANUAL_DOCENTE.md)
-- **Especificação Arquitetural (v2.1):** [PLANO_MESTRE.md](PLANO_MESTRE.md)
-- **Estado Atual e Validações:** [ESTADO_PROJETO.md](ESTADO_PROJETO.md)
+- **Operação das 4 UCs, Curadoria `98_MATERIAL`, Moodle e Deploy:** [MANUAL_DOCENTE.md](MANUAL_DOCENTE.md)
+- **Especificação Arquitetural Base:** [PLANO_MESTRE.md](PLANO_MESTRE.md)
+- **Estado Atual e Validações (v3.0):** [ESTADO_PROJETO.md](ESTADO_PROJETO.md)
 - **Protocolo Operacional e LGPD:** [AGENTS.md](AGENTS.md)
 
 ## Comandos Rápidos (Ambiente `/home/fabio/venvs/projeto42`)
 
 ```bash
-# 1. Executar localmente (UCs: Perfilagem | Geof_Geral | Geof_Mar; Modos: teste_docente | piloto_turma | producao_real)
-PROJETO42_UC=Perfilagem PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bin/streamlit run app/main.py
+# 1. Executar localmente (UCs: Perfilagem | Geof_HC | Geof_Amb | Geof_Mar; Modos: teste_docente | piloto_turma | producao_real)
+PROJETO42_UC=Geof_HC PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bin/streamlit run app/main.py
 
-# 2. Testar a máquina de estados determinística sem chamar a API Gemini
-PROJETO42_UC=Perfilagem PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bin/python app/socratic_engine.py --caso poco_exercicio_01 --aluno 202600001 --dry-run
+# 2. Indexar slides primários da UC + curar acervo complementar em 98_MATERIAL
+/home/fabio/venvs/projeto42/bin/python app/indexar_fontes.py --uc Geof_HC
 
-# 3. Consolidar envios (pasta local ou ZIP do Moodle) -> CSV Moodle (4 colunas) + Excel 3 abas
-/home/fabio/venvs/projeto42/bin/python app/consolidar_turma.py --uc Perfilagem --politica maior_nota
+# 3. Testar a máquina de estados determinística sem chamar a API Gemini
+PROJETO42_UC=Geof_HC PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bin/python app/socratic_engine.py --caso exploracao_multimetodo_01 --aluno 202600001 --dry-run
+
+# 4. Gerar bloco limpo TURMA_AUTORIZADA_CSV a partir da lista UNIFESP (.csv/.xlsx) e consolidar notas Moodle
+/home/fabio/venvs/projeto42/bin/python app/turma_loader.py --entrada uc/Geof_HC/config/listadeestudanteuc.xlsx --gerar-secrets
+/home/fabio/venvs/projeto42/bin/python app/consolidar_turma.py --uc Geof_HC --politica maior_nota
 ```

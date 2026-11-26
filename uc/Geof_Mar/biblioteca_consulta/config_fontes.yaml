@@ -1,6 +1,82 @@
-# Opcional: ajuste manual de título, tipo ('slide' ou 'pagina') ou offset de página de livros.
-# Exemplo:
-# Geofisica_Marinha_Ref.pdf:
-#   titulo: "Geofísica Marinha — Referência"
-#   tipo: "pagina"
-#   offset_pagina: 0
+# Curadoria em 2 Camadas — UC Geofísica Marinha (Geof_Mar — v3.0)
+# Camada 1: fontes_slides -> /mnt/c/Users/Fabio/WORK/98_MATERIAL/SLIDES/Geof_Mar
+# Camada 2: material_central -> /mnt/c/Users/Fabio/WORK/98_MATERIAL
+uc: "Geof_Mar"
+metodos_uc:
+  - "batimetria"
+  - "sonografia"
+  - "acustica_marinha"
+  - "marinha"
+  - "sismica"
+  - "magnetometria"
+  - "gravimetria"
+palavras_chave_extras:
+  - "ecobatimetro"
+  - "sonar"
+  - "varredura"
+  - "subbottom"
+  - "chirp"
+  - "boomer"
+  - "hidrofone"
+  - "streamer"
+
+slides_primarios:
+  modo_selecao: "todos_da_pasta"
+  fontes:
+    - arquivo: "Intro_Geofisica_Mar.pdf"
+      titulo: "Introdução à Geofísica Marinha"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "NavioCMIII.pdf"
+      titulo: "Navio Ciências do Mar III — Equipamentos Geofísicos Embarcados"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "Batimetria.pdf"
+      titulo: "Batimetria e Ecobatimetria"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sonografia.pdf"
+      titulo: "Sonografia — Sonar de Varredura Lateral"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "Geofísica_Acústica_Marinha.pdf"
+      titulo: "Geofísica Acústica Marinha e Perfilagem de Subfundo"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sismica 1.pdf"
+      titulo: "Sísmica 1 — Fundamentos e Propagação de Ondas"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sismica 2.pdf"
+      titulo: "Sísmica 2 — Fontes e Sísmica de Refração"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sismica 3.pdf"
+      titulo: "Sísmica 3 — Sísmica de Reflexão"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "06_gravimetria.pdf"
+      titulo: "Métodos Potenciais — Gravimetria"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "07_magnetometria.pdf"
+      titulo: "Métodos Potenciais — Magnetometria"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "05_eletroresistividade.pdf"
+      titulo: "Método da Eletrorresistividade"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "formulas_refracao.pdf"
+      titulo: "Formulário de Sísmica de Refração"
+      tipo: "pagina"
+      ativo: true
+
+material_complementar:
+  habilitado: true
+  excluir_pastas:
+    - "SLIDES"
+    - "PROGRAMAS"
+  max_arquivos: 6
+  max_trechos: 55
+  min_relevancia: 0.15

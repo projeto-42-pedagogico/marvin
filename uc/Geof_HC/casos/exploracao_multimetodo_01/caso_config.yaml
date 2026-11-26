@@ -1,8 +1,8 @@
 caso_id: exploracao_multimetodo_01
 ativo: true
 titulo: "Exploração Petrolífera Conceitual Multi-Método em Bacia Sedimentar"
-disciplina: "Geofísica Geral"
-versao: "1.1"
+disciplina: "Geofísica de Hidrocarbonetos"
+versao: "3.0"
 
 # Espaço visual de PDF generalizado (renderizado em 170 DPI via PyMuPDF com cache em app/main.py)
 # Para incluir figuras/mapas futuramente, basta substituir enunciado.pdf nesta pasta.
@@ -53,7 +53,7 @@ gabarito_interno_tutor:
       susceptibilidade magnética, inverter a condição V2 > V1 na refração ou afirmar que
       eletrorresistividade de superfície imageia petróleo a quilômetros de profundidade).
     - Quando houver erro ou lacuna na 1ª tentativa, faça 1 pergunta curta e amigável citando o
-      slide correspondente de uc/Geof_Geral/biblioteca_consulta/indice_fontes.json.
+      slide correspondente de uc/Geof_HC/biblioteca_consulta/indice_fontes.json.
 
   verificacao_por_formato:
     pdf:

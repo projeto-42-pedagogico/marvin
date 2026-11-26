@@ -1,0 +1,59 @@
+# Curadoria em 2 Camadas — UC Geofísica de Hidrocarbonetos (Geof_HC — v3.0)
+# Camada 1: fontes_slides -> /mnt/c/Users/Fabio/WORK/98_MATERIAL/SLIDES/Geof_HC
+# Camada 2: material_central -> /mnt/c/Users/Fabio/WORK/98_MATERIAL
+uc: "Geof_HC"
+metodos_uc:
+  - "sismica"
+  - "refracao"
+  - "reflexao"
+  - "gravimetria"
+  - "magnetometria"
+  - "eletrorresistividade"
+palavras_chave_extras:
+  - "petroleo"
+  - "hidrocarbonetos"
+  - "bacia"
+  - "trapa"
+  - "impedancia"
+  - "bouguer"
+
+slides_primarios:
+  modo_selecao: "todos_da_pasta"
+  fontes:
+    - arquivo: "sismica 1.pdf"
+      titulo: "Sísmica 1 — Fundamentos e Propagação de Ondas"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sismica 2.pdf"
+      titulo: "Sísmica 2 — Fontes, Aquisição e Refração"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sismica 3.pdf"
+      titulo: "Sísmica 3 — Sísmica de Reflexão"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "formulas_refracao.pdf"
+      titulo: "Formulário de Sísmica de Refração"
+      tipo: "pagina"
+      ativo: true
+    - arquivo: "06_gravimetria.pdf"
+      titulo: "Aula 06 — Métodos Potenciais e Gravimetria"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "07_magnetometria.pdf"
+      titulo: "Aula 07 — Magnetometria"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "05_eletroresistividade.pdf"
+      titulo: "Aula 05 — Método da Eletrorresistividade"
+      tipo: "slide"
+      ativo: true
+
+material_complementar:
+  habilitado: true
+  excluir_pastas:
+    - "SLIDES"
+    - "PROGRAMAS"
+  max_arquivos: 6
+  max_trechos: 50
+  min_relevancia: 0.16

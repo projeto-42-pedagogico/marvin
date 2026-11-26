@@ -26,7 +26,7 @@ import yaml
 from pydantic import BaseModel, Field
 
 try:
-    from app.indexar_fontes import buscar_fontes
+    from app.indexar_fontes import NIVEL_COMPLEMENTAR, NIVEL_PRIMARIA, buscar_fontes, buscar_fontes_camadas
     from app.rubric_evaluator import (
         FATOR_NIVEL,
         MAPA_ESTAGIO_CRITERIO,
@@ -41,7 +41,7 @@ try:
     from app.uc_paths import resolver_caminhos_uc
     from app.well_context import ContextoCasoCarregado, WellContextLoader
 except ImportError:
-    from indexar_fontes import buscar_fontes
+    from indexar_fontes import NIVEL_COMPLEMENTAR, NIVEL_PRIMARIA, buscar_fontes, buscar_fontes_camadas
     from rubric_evaluator import (
         FATOR_NIVEL,
         MAPA_ESTAGIO_CRITERIO,
@@ -655,11 +655,21 @@ class SocraticEngine:
         termos_estagio = " ".join(roteiro.get("termos_busca_bibliografia", []))
         pergunta_txt = self._obter_pergunta_texto(self.estagio_atual, self.questao_atual_no_estagio)
         consulta_combinada = f"{mensagem_aluno} {termos_estagio} {pergunta_txt}".strip()
-        achados = buscar_fontes(consulta_combinada, arquivo_indice=self.arquivo_indice, top_k=3)
+        primarias, complementares = buscar_fontes_camadas(
+            consulta_combinada,
+            arquivo_indice=self.arquivo_indice,
+            top_primarias=3,
+            top_complementares=2,
+        )
+        achados = primarias + complementares
+        if not achados:
+            achados = buscar_fontes(consulta_combinada, arquivo_indice=self.arquivo_indice, top_k=3)
+
         limpos: List[Dict[str, Any]] = []
         for item in achados:
             limpos.append({
                 **item,
+                "nivel_fonte": item.get("nivel_fonte", NIVEL_PRIMARIA),
                 "rotulo_citacao": higienizar_texto_marvin(item.get("rotulo_citacao", "")),
                 "titulo_secao": higienizar_texto_marvin(item.get("titulo_secao", "")),
                 "trecho": higienizar_texto_marvin(item.get("trecho", "")),
@@ -694,13 +704,30 @@ class SocraticEngine:
             self.estagio_atual, self.questao_atual_no_estagio
         )
 
-        bloco_refs = "Nenhuma fonte indexada encontrada para este turno."
-        if refs_bibliografia:
-            linhas_ref = []
-            for r in refs_bibliografia:
+        refs_primarias = [
+            r for r in refs_bibliografia if r.get("nivel_fonte", NIVEL_PRIMARIA) == NIVEL_PRIMARIA
+        ]
+        refs_complementares = [
+            r for r in refs_bibliografia if r.get("nivel_fonte") == NIVEL_COMPLEMENTAR
+        ]
+
+        if refs_primarias:
+            linhas_prim = []
+            for r in refs_primarias:
                 sec = f" | Seção: {r['titulo_secao']}" if r.get("titulo_secao") else ""
-                linhas_ref.append(f"- {r['rotulo_citacao']}{sec} -> Trecho: {r['trecho']}")
-            bloco_refs = "\n".join(linhas_ref)
+                linhas_prim.append(f"- {r['rotulo_citacao']}{sec} -> Trecho: {r['trecho']}")
+            bloco_refs_primarias = "\n".join(linhas_prim)
+        else:
+            bloco_refs_primarias = "Nenhum slide primário da UC encontrado para este turno."
+
+        if refs_complementares:
+            linhas_comp = []
+            for r in refs_complementares:
+                sec = f" | Seção: {r['titulo_secao']}" if r.get("titulo_secao") else ""
+                linhas_comp.append(f"- {r['rotulo_citacao']}{sec} -> Trecho: {r['trecho']}")
+            bloco_refs_complementares = "\n".join(linhas_comp)
+        else:
+            bloco_refs_complementares = "Nenhuma fonte complementar de 98_MATERIAL selecionada para este turno."
 
         proibicoes = self.guardrails.get("proibicoes_absolutas", [])
         bloco_guardrails = (
@@ -769,8 +796,13 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
 === GUARDRAILS INVIOLÁVEIS ===
 {bloco_guardrails}
 
-=== FONTES BIBLIOGRÁFICAS INDEXADAS (SLIDES E PÁGINAS EXATAS) ===
-{bloco_refs}
+=== FONTES PRIMÁRIAS — SLIDES DE AULA DA UC (`primaria_slides`) ===
+INSTRUÇÃO DE USO PRIMÁRIO: Use PRIMEIRAMENTE estas fontes para saber exatamente o que foi explicado em aula, formular dicas alinhadas ao nível da turma e citar o slide específico que o estudante deve revisar quando houver dúvida ou lacuna.
+{bloco_refs_primarias}
+
+=== FONTES COMPLEMENTARES — BIBLIOTECA 98_MATERIAL (`secundaria_complementar`) ===
+INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para verificar a assertividade técnica da resposta do estudante e sugerir melhorias conceituais/aprofundamentos conectados aos temas dos slides, NUNCA exigindo conteúdo ou cálculos que não foram dados nos slides de aula.
+{bloco_refs_complementares}
 
 === ORIENTAÇÃO CONFIDENCIAL DO CASO (ESTRITAMENTE SIGILOSO — NUNCA VAZAR AO ESTUDANTE) ===
 {contexto_confidencial}

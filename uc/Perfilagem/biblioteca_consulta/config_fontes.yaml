@@ -1,63 +1,68 @@
-# Seleção explícita de slides da UC Perfilagem (pasta compartilhada SLIDES)
-# Para listar novos PDFs em SLIDES:
-#   /home/fabio/venvs/projeto42/bin/python app/indexar_fontes.py --uc Perfilagem --listar-disponiveis
-modo_selecao: explicito
-fontes:
-  - arquivo: "01_perfilagem_introducao.pdf"
-    titulo: "Aula 01 — Introdução à Perfilagem de Poços"
-    tipo: "slide"
-    ativo: true
-  - arquivo: "02_perfilagem_GR_SP.pdf"
-    titulo: "Aula 02 — Perfis de Raios Gama (GR) e Potencial Espontâneo (SP)"
-    tipo: "slide"
-    ativo: true
-  - arquivo: "13_perfilagem_macroresistividade.pdf"
-    titulo: "Aula 13 — Perfis de Macrorresistividade"
-    tipo: "slide"
-    ativo: true
-  - arquivo: "14_perfilagem_microresistividade.pdf"
-    titulo: "Aula 14 — Perfis de Microrresistividade"
-    tipo: "slide"
-    ativo: true
-  - arquivo: "15_perfilagem_densidade.pdf"
-    titulo: "Aula 15 — Perfil de Densidade"
-    tipo: "slide"
-    ativo: true
-  - arquivo: "16_perfilagem_neutrons.pdf"
-    titulo: "Aula 16 — Perfil de Neutrões"
-    tipo: "slide"
-    ativo: true
-  - arquivo: "17_perfilagem_sonico.pdf"
-    titulo: "Aula 17 — Perfil Sônico"
-    tipo: "slide"
-    ativo: true
+# Curadoria em 2 Camadas — UC Perfilagem (v3.0)
+# Camada 1: fontes_slides -> /mnt/c/Users/Fabio/WORK/98_MATERIAL/SLIDES/Perfilagem
+# Camada 2: material_central -> /mnt/c/Users/Fabio/WORK/98_MATERIAL
+uc: "Perfilagem"
+metodos_uc:
+  - "perfilagem"
+  - "raios_gama"
+  - "sonico"
+  - "densidade"
+  - "neutrao"
+  - "resistividade"
+  - "petrofisica"
+palavras_chave_extras:
+  - "wyllie"
+  - "archie"
+  - "larionov"
+  - "caliper"
+  - "porosidade"
+  - "saturacao"
 
-  # Demais arquivos presentes na pasta compartilhada SLIDES (outras UCs — inativos aqui)
-  - arquivo: "05_eletroresistividade.pdf"
-    titulo: "Geofísica Geral 05 — Eletrorresistividade"
-    tipo: "slide"
-    ativo: false
-  - arquivo: "06_gravimetria.pdf"
-    titulo: "Geofísica Geral 06 — Gravimetria"
-    tipo: "slide"
-    ativo: false
-  - arquivo: "07_magnetometria.pdf"
-    titulo: "Geofísica Geral 07 — Magnetometria"
-    tipo: "slide"
-    ativo: false
-  - arquivo: "formulas_refracao.pdf"
-    titulo: "Geofísica Geral — Formulário de Refração"
-    tipo: "pagina"
-    ativo: false
-  - arquivo: "sismica 1.pdf"
-    titulo: "Geofísica Geral — Sísmica 1"
-    tipo: "slide"
-    ativo: false
-  - arquivo: "sismica 2.pdf"
-    titulo: "Geofísica Geral — Sísmica 2"
-    tipo: "slide"
-    ativo: false
-  - arquivo: "sismica 3.pdf"
-    titulo: "Geofísica Geral — Sísmica 3"
-    tipo: "slide"
-    ativo: false
+slides_primarios:
+  modo_selecao: "todos_da_pasta"
+  fontes:
+    - arquivo: "01_perfilagem_introducao.pdf"
+      titulo: "Aula 01 — Introdução à Perfilagem de Poços"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "02_perfilagem_GR_SP.pdf"
+      titulo: "Aula 02 — Perfis de Raios Gama (GR) e Potencial Espontâneo (SP)"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "13_perfilagem_macroresistividade.pdf"
+      titulo: "Aula 13 — Perfis de Macrorresistividade"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "14_perfilagem_microresistividade.pdf"
+      titulo: "Aula 14 — Perfis de Microrresistividade"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "15_perfilagem_densidade.pdf"
+      titulo: "Aula 15 — Perfil de Densidade"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "16_perfilagem_neutrons.pdf"
+      titulo: "Aula 16 — Perfil de Neutrões"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "17_perfilagem_sonico.pdf"
+      titulo: "Aula 17 — Perfil Sônico"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "19_perfilagem_NMR.pdf"
+      titulo: "Aula 19 — Perfil de Ressonância Magnética Nuclear (NMR)"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "20_perfilagem_dipmeter_FMS_BHTV.pdf"
+      titulo: "Aula 20 — Perfis de Mergulho e Imagem (Dipmeter, FMS e BHTV)"
+      tipo: "slide"
+      ativo: true
+
+material_complementar:
+  habilitado: true
+  excluir_pastas:
+    - "SLIDES"
+    - "PROGRAMAS"
+  max_arquivos: 6
+  max_trechos: 50
+  min_relevancia: 0.18

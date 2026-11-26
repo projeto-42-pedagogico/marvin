@@ -2,6 +2,7 @@ curso: "Geofísica Marinha"
 metodo: "socratico_processo"
 configuracao_perfis: "config/perfis_avaliacao.yaml"
 
+# Chaves canônicas obrigatórias para o RubricEvaluator (soma exata = 10,00 pts: 80% processo + 20% síntese final)
 pesos_avaliacao:
   leitura_e_diagnostico_curvas: 2.0
   justificativa_fisica_e_modelo: 2.0
@@ -11,13 +12,45 @@ pesos_avaliacao:
 
 total_pontos: 10.0
 
+etapas:
+  1:
+    chave_criterio: "leitura_e_diagnostico_curvas"
+    nome: "Fundamentos Acústicos e Batimetria"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Barreira eletromagnética da água salgada vs. propagação do som, princípio do ecobatímetro, velocidade do som na água (~1500 m/s) e monofeixe vs. multifeixe."
+  2:
+    chave_criterio: "justificativa_fisica_e_modelo"
+    nome: "Sonografia (Sonar de Varredura Lateral)"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Diferença entre batimetria (relevo) e sonografia (textura/obstáculos), retroespalhamento acústico (backscatter em fundos duros vs. lamosos) e frequência vs. alcance."
+  3:
+    chave_criterio: "selecao_parametros_e_aplicacao"
+    nome: "Perfilagem de Subfundo (SBP) e Sísmica Marinha"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Investigação das camadas abaixo do leito marinho por contraste de impedância acústica (densidade x velocidade) e compromisso frequência vs. penetração (Chirp/Boomer)."
+  4:
+    chave_criterio: "autocritica_e_consistencia"
+    nome: "Magnetometria e Gravimetria Marinha"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Uso do magnetômetro marinho rebocado (rochas magnéticas, cabos/dutos e naufrágios metálicos) e da gravimetria marinha (contraste de densidade em bacias submersas)."
+  5:
+    chave_criterio: "resultado_final"
+    nome: "Levantamento Marinho Integrado e Amostragem"
+    categoria: "sintese_final"
+    peso: 2.0
+    descricao: "Integração dos métodos acústicos e potenciais embarcados com amostragens geológicas pontuais (testemunhadores/pegadores) para projetos offshore seguros."
+
 etapa_6_avaliacao_app:
   peso: 0.0
   impacto_na_nota: false
-  descricao: "Formulário nativo de avaliação do aplicativo ao término da Etapa 5."
+  descricao: "Formulário nativo de avaliação do aplicativo ao término da Etapa 5 (com sugestão de melhoria obrigatória)."
 
 regras_tutor:
-  - "Não entregar resposta final pronta nem conversão TWT-profundidade calculada antes do raciocínio do estudante."
-  - "Exigir identificação de escalas (tempo duplo TWT em ms, profundidade em m), fundo marinho, múltiplas, refletores e fácies acústicas."
-  - "Cobrar justificativa física da impedância acústica, coeficiente de reflexão, trade-off frequência vs. penetração e identificação de artefatos."
-  - "A quantidade de questões e o peso individual seguem config/perfis_avaliacao.yaml (total 10,00 pontos nas Etapas 1–5 + Etapa 6 sem nota)."
+  - "Não entregar resposta final pronta nem diagnóstico marinho direto sem raciocínio prévio do estudante."
+  - "Adotar postura introdutória e acessível (nível bem fácil): aceitar respostas diretas com as palavras do aluno quando expressarem corretamente a ideia física central dos slides da UC, sem exigir contas."
+  - "Corrigir confusões entre métodos superficiais do fundo (ecobatímetro vs. sonar de varredura lateral) e métodos de subsuperfície (SBP/sísmica marinha, gravimetria e magnetometria)."
+  - "A quantidade de questões e o peso individual seguem config/perfis_avaliacao.yaml (8,00 pts nas Etapas 1–4 + 2,00 pts na Etapa 5 = 10,00 pts + Etapa 6 sem nota)."

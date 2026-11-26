@@ -1,0 +1,82 @@
+# Curadoria em 2 Camadas — UC Geofísica Ambiental (Geof_Amb — v3.0)
+# Camada 1: fontes_slides -> /mnt/c/Users/Fabio/WORK/98_MATERIAL/SLIDES/Geof_Amb
+# Camada 2: material_central -> /mnt/c/Users/Fabio/WORK/98_MATERIAL
+uc: "Geof_Amb"
+metodos_uc:
+  - "gpr"
+  - "eletromagnetico"
+  - "eletrorresistividade"
+  - "refracao"
+  - "gravimetria"
+  - "magnetometria"
+  - "ambiental"
+palavras_chave_extras:
+  - "contaminacao"
+  - "pluma"
+  - "aterro"
+  - "aquifero"
+  - "condutividade"
+  - "dieletrica"
+  - "tambores"
+  - "cavernas"
+
+slides_primarios:
+  modo_selecao: "todos_da_pasta"
+  fontes:
+    - arquivo: "01_intro gpr.pdf"
+      titulo: "Aula 01 — Introdução à Geofísica Ambiental e ao GPR"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "02_gpr cont 1.pdf"
+      titulo: "Aula 02 — GPR: Constante Dielétrica, Condutividade e Penetração"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "03_gpr cont 2.pdf"
+      titulo: "Aula 03 — GPR: Resolução, Antenas e Alvos Enterrados"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "04_EM.pdf"
+      titulo: "Aula 04 — Métodos Eletromagnéticos Indutivos (EM)"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "05_eletroresistividade.pdf"
+      titulo: "Aula 05 — Método da Eletrorresistividade"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "06_gravimetria.pdf"
+      titulo: "Aula 06 — Gravimetria e Microgravimetria Ambiental"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "07_magnetometria.pdf"
+      titulo: "Aula 07 — Magnetometria Aplicada"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sismica 1.pdf"
+      titulo: "Sísmica 1 — Fundamentos e Propagação de Ondas"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sismica 2.pdf"
+      titulo: "Sísmica 2 — Fontes Rasas e Sísmica de Refração"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "sismica 3.pdf"
+      titulo: "Sísmica 3 — Sísmica de Reflexão"
+      tipo: "slide"
+      ativo: true
+    - arquivo: "formulas_refracao.pdf"
+      titulo: "Formulário de Sísmica de Refração"
+      tipo: "pagina"
+      ativo: true
+    - arquivo: "08_sismica 1.pdf"
+      titulo: "Sísmica 1 (cópia numerada — deduplicada)"
+      tipo: "slide"
+      ativo: false
+
+material_complementar:
+  habilitado: true
+  excluir_pastas:
+    - "SLIDES"
+    - "PROGRAMAS"
+  max_arquivos: 6
+  max_trechos: 50
+  min_relevancia: 0.16

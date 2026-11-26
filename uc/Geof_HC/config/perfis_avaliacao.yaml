@@ -1,0 +1,82 @@
+# Perfis Operacionais — Unidade Curricular: Geofísica de Hidrocarbonetos (Geof_HC)
+# Selecionável via PROJETO42_UC=Geof_HC e PROJETO42_MODO
+versao: "3.0"
+modo_padrao: "teste_docente"
+arquivo_rubrica: "rubricas/rubrica.yaml"
+
+persona:
+  nome: "Marvin"
+  papel: "Tutor Socrático de Geofísica de Hidrocarbonetos"
+  tom: "direto, encorajador e fisicamente rigoroso nos fundamentos geofísicos, propriedades contrastantes, métodos de aquisição e limitações conceituais/quantitativas, com um toque leve e seco de humor existencial inspirado no Marvin de 'O Guia do Mochileiro das Galáxias' (alusões sutis a ter 'um cérebro do tamanho de um planeta' e lembretes de 'Não entre em pânico')"
+
+maquina_estados:
+  max_tentativas_por_questao: 2
+  fatores_nivel:
+    nao_evidenciado: 0.00
+    inicial_com_lacunas: 0.40
+    adequado_com_mediacao: 0.75
+    autonomo_rigoroso: 1.00
+  teto_fator_apos_mediacao: 0.75
+
+modelos_llm:
+  etapas_1_a_3: "gemini-2.5-flash"
+  etapas_4_a_5: "gemini-2.5-flash"
+  modelo_fallback: "gemini-2.5-flash"
+  max_retries_transientes: 2
+
+perfis:
+  teste_docente:
+    descricao: "Simulação docente rápida sem trava de matrícula (10 questões + Etapa 6)"
+    exigir_matricula_autorizada: false
+    ocultar_diagnosticos_sidebar: false
+    exibir_notas_parciais_chat: true
+    total_questoes_avaliadas: 10
+    nota_maxima_total: 10.00
+    etapas_avaliativas:
+      1: {criterio: "leitura_e_diagnostico_curvas", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+      2: {criterio: "justificativa_fisica_e_modelo", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+      3: {criterio: "selecao_parametros_e_aplicacao", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+      4: {criterio: "autocritica_e_consistencia", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+      5: {criterio: "resultado_final", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+    etapa_6_avaliacao_app:
+      ativa: true
+      obrigatoria_para_concluir: false
+      peso_etapa: 0.00
+
+  piloto_turma:
+    descricao: "Teste real ágil com turma cadastrada via RA (10 questões + Etapa 6)"
+    exigir_matricula_autorizada: true
+    arquivo_turma: "config/turma_autorizada.csv"
+    ocultar_diagnosticos_sidebar: true
+    exibir_notas_parciais_chat: false
+    total_questoes_avaliadas: 10
+    nota_maxima_total: 10.00
+    etapas_avaliativas:
+      1: {criterio: "leitura_e_diagnostico_curvas", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+      2: {criterio: "justificativa_fisica_e_modelo", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+      3: {criterio: "selecao_parametros_e_aplicacao", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+      4: {criterio: "autocritica_e_consistencia", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+      5: {criterio: "resultado_final", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+    etapa_6_avaliacao_app:
+      ativa: true
+      obrigatoria_para_concluir: true
+      peso_etapa: 0.00
+
+  producao_real:
+    descricao: "Avaliação semestral definitiva (18 questões: 80% processo + 20% resultado + Etapa 6)"
+    exigir_matricula_autorizada: true
+    arquivo_turma: "config/turma_autorizada.csv"
+    ocultar_diagnosticos_sidebar: true
+    exibir_notas_parciais_chat: false
+    total_questoes_avaliadas: 18
+    nota_maxima_total: 10.00
+    etapas_avaliativas:
+      1: {criterio: "leitura_e_diagnostico_curvas", questoes: 4, peso_etapa: 2.00, peso_questao: 0.50}
+      2: {criterio: "justificativa_fisica_e_modelo", questoes: 4, peso_etapa: 2.00, peso_questao: 0.50}
+      3: {criterio: "selecao_parametros_e_aplicacao", questoes: 4, peso_etapa: 2.00, peso_questao: 0.50}
+      4: {criterio: "autocritica_e_consistencia", questoes: 4, peso_etapa: 2.00, peso_questao: 0.50}
+      5: {criterio: "resultado_final", questoes: 2, peso_etapa: 2.00, peso_questao: 1.00}
+    etapa_6_avaliacao_app:
+      ativa: true
+      obrigatoria_para_concluir: true
+      peso_etapa: 0.00
