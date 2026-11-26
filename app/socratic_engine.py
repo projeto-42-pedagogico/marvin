@@ -1336,6 +1336,14 @@ IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exa
             if isinstance(avaliacao_app, AvaliacaoAplicativo)
             else AvaliacaoAplicativo.model_validate(avaliacao_app)
         )
+        comentario_limpo = (obj_etapa6.comentarios_melhoria or "").strip()
+        if not comentario_limpo:
+            raise ValueError(
+                "O campo obrigatório 'comentarios_melhoria' ('O que podemos melhorar no Marvin ou no aplicativo para a próxima edição?') não pode ficar vazio."
+            )
+        if obj_etapa6.comentarios_melhoria != comentario_limpo:
+            obj_etapa6 = obj_etapa6.model_copy(update={"comentarios_melhoria": comentario_limpo})
+
         encerrada_ant = bool(self.sessao.encerrada_antecipadamente)
         etapa_parada = self.sessao.estagio_encerramento_antecipado
 

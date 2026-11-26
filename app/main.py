@@ -508,8 +508,9 @@ def _renderizar_formulario_etapa_6(engine: SocraticEngine) -> None:
                 placeholder="Ex.: falta de tempo, dificuldade em alguma etapa, problema no celular/internet, etc.",
             )
         comentarios = st.text_area(
-            "O que podemos melhorar no Marvin ou no aplicativo para a próxima edição?",
-            placeholder="Escreva suas sugestões, dificuldades encontradas ou pontos positivos (opcional)...",
+            "O que podemos melhorar no Marvin ou no aplicativo para a próxima edição? (obrigatório)",
+            placeholder="Escreva uma sugestão, crítica ou observação sobre o Marvin ou o aplicativo...",
+            key="etapa6_comentarios_melhoria",
         )
         enviado = st.form_submit_button(
             "✅ Enviar Feedback e Concluir Avaliação",
@@ -518,13 +519,20 @@ def _renderizar_formulario_etapa_6(engine: SocraticEngine) -> None:
         )
 
     if enviado:
+        comentarios_limpos = (comentarios or "").strip()
+        if not comentarios_limpos:
+            st.error(
+                "Por favor, responda ao campo 'O que podemos melhorar no Marvin ou no aplicativo para a próxima edição?' para concluir a avaliação."
+            )
+            return
+
         avaliacao_app = AvaliacaoAplicativo(
             dispositivo=dispositivo,
             nota_usabilidade=int(nota_usabilidade),
             nota_clareza_marvin=int(nota_clareza),
             nota_visualizacao_perfil=int(nota_perfil),
             motivo_encerramento_antecipado=motivo_encerramento.strip(),
-            comentarios_melhoria=comentarios.strip(),
+            comentarios_melhoria=comentarios_limpos,
         )
         caminho = engine.registrar_etapa_6(avaliacao_app)
         st.session_state.log_salvo_path = caminho

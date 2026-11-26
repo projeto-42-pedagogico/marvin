@@ -1,9 +1,9 @@
 # Estado Atual do Projeto 42 — Tutor Socrático "Marvin"
 
-**Última atualização:** 2026-11-25 (UC `Geof_Geral` v1.1 Concluída na branch `geof-geral` — Perguntas Nível Bem Fácil, Nova Ordem das 5 Etapas e Novo `enunciado.pdf`)  
+**Última atualização:** 2026-11-25 (Ajuste v2.1.6 Concluído na branch `geof-geral` — Campo de Melhoria Obrigatório na Etapa 6 em Todas as UCs)  
 **Referência Arquitetural:** `PLANO_MESTRE.md` (v2.1) e `AGENTS.md`  
-**Branch / Último Commit:** `geof-geral` (`e283010` + v1.1 na árvore de trabalho — `main` intocada em `751b145`)  
-**Fase Operacional Atual:** UC `Geof_Geral` v1.1 Validada na branch isolada `geof-geral` → Pronta para revisão docente das 10 perguntas e commit na `geof-geral`
+**Branch / Último Commit:** `geof-geral` (`5824bc2` + Ajuste v2.1.6 na árvore de trabalho — `main` intocada em `751b145`)  
+**Fase Operacional Atual:** Ajuste v2.1.6 Validado na branch isolada `geof-geral` → Pronta para revisão docente e commit na `geof-geral`
 
 ---
 
@@ -19,8 +19,8 @@
 | `uc/Geof_Mar/` | ✅ Molde Pronto | Estrutura-molde pronta (`perfis_avaliacao.yaml`, `guardrails_socraticos.yaml`, `turma_exemplo.csv`, `rubricas/rubrica.yaml`, `casos/caso_exercicio_01/`), aguardando PDFs didáticos. |
 | `uc/*/config/turma_exemplo.csv` e `uc/Perfilagem/config/turma_autorizada.csv` | ✅ Concluído | Formato padronizado em 2 colunas (`ra,nome_completo`, sem e-mail). Alunos reais protegidos em `uc/Perfilagem/config/turma_autorizada.csv` (ignorado pelo Git) e `turma_exemplo.csv` mantido apenas com 2 RAs fictícios (`202600001`, `202600002`). |
 | `app/well_context.py` e `app/indexar_fontes.py` | ✅ Concluído | `well_context.py` suporta `pdf_path`, `imagem_path: null`, `rotulo_anexo_pdf`, `rotulos_etapas`, flag `ativo` por caso e tolerância a `pdf_path` ausente sem crash; `indexar_fontes.py` implementa `modo_selecao: explicito`/`todos`, resolução por caminho relativo/subpasta única, trava anti-esvaziamento (`--forcar-vazio`) e CLI `--listar-disponiveis` (com detecção de `.pptx` e geração de YAML). |
-| `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC com rótulos de etapa por caso (`rotulos_etapas`), anexação dinâmica de páginas de `pdf_path` (170 DPI via `pymupdf`) quando sem imagem fixa, persona Marvin Mochileiro, encerramento antecipado → Etapa 6 com justificativa, `higienizar_texto_marvin()`, rubrica dinâmica e máquina de estados determinística (`estagio 1..6`, teto `0.75`). |
-| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Visualizador de PDF generalizado (painel lateral + popover mobile + download `.pdf`, rótulo `rotulo_anexo_pdf`, renderização 170 DPI via `pymupdf` com `@st.cache_data` por caminho + `mtime` e `st.info` se `pdf_path` ausente), imports blindados no Cloud, `app/turma_loader.py`, `?docente=1` + `form_senha_docente` e encerramento incompleto via Etapa 6. |
+| `app/rubric_evaluator.py` e `app/socratic_engine.py` | ✅ Concluído | Motor socrático multi-UC com rótulos de etapa por caso (`rotulos_etapas`), anexação dinâmica de páginas de `pdf_path` (170 DPI via `pymupdf`) quando sem imagem fixa, persona Marvin Mochileiro, encerramento antecipado → Etapa 6 com justificativa, trava defensiva em `registrar_etapa_6()` exigindo `comentarios_melhoria` não vazio com `ValueError` (preservando retrocompatibilidade do modelo `AvaliacaoAplicativo` para leitura de `.JSON` legados), `higienizar_texto_marvin()`, rubrica dinâmica e máquina de estados determinística (`estagio 1..6`, teto `0.75`). |
+| `app/main.py` e `app/pages/painel_professor.py` | ✅ Concluído | Visualizador de PDF generalizado (painel lateral + popover mobile + download `.pdf`, rótulo `rotulo_anexo_pdf`, renderização 170 DPI via `pymupdf` com `@st.cache_data` por caminho + `mtime` e `st.info` se `pdf_path` ausente), formulário da Etapa 6 com campo `"O que podemos melhorar no Marvin ou no aplicativo para a próxima edição? (obrigatório)"` validado contra branco/espaços com `st.error`, imports blindados no Cloud, `app/turma_loader.py`, `?docente=1` + `form_senha_docente` e encerramento incompleto via Etapa 6. |
 | `app/consolidar_turma.py` | ✅ Concluído | CLI `--uc` integrado ao `app/turma_loader.py` (`--turma` aceitando `.csv` simples/Moodle/UNIFESP ou `.xlsx` e descoberta automática via `localizar_arquivo_turma_local`), CSV Moodle com **4 colunas exatas** e Excel 3 abas (`Notas_Moodle`, `Analise_Processo` e `Feedback_App_Etapa6`). |
 
 ---
@@ -114,6 +114,18 @@
    - `uc/Geof_Geral/casos/exploracao_multimetodo_01/enunciado.pdf` regerado via `pymupdf` (1 página A4, fundo branco, `142,0 KB`, renderização 170 DPI `1405x1989 px` conferida visualmente).
 4. **Dry-run (`socratic_engine.py --dry-run`):** `PROJETO42_UC=Geof_Geral PROJETO42_MODO=teste_docente --caso exploracao_multimetodo_01` fechou **`8.75/10.00`** (`teste_docente`, 10 questões) e **`10.00/10.00`** (`producao_real`, 18 questões) com Checkpoint + Etapa 6 OK.
 5. **Smoke test `AppTest` (`app/main.py`):** Em `PROJETO42_UC=Geof_Geral PROJETO42_MODO=teste_docente` (com RA isolado de teste `TESTE_V11_GEOF`), confirmou exibição do novo `enunciado.pdf` e abertura na **Etapa 1 de 5: Refração Sísmica** sem exceções.
+
+### Registro de Validação — Ajuste v2.1.6 na branch `geof-geral` (2026-11-25)
+1. **Isolamento:** Branch `geof-geral` confirmada; `main` intocada em `751b145`; zero alterações em `uc/Perfilagem/` e zero `git push`.
+2. **Compilação (`py_compile`):** `app/main.py`, `app/socratic_engine.py`, `app/rubric_evaluator.py` e `app/consolidar_turma.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+3. **Trava no Motor e Retrocompatibilidade (`tempfile.TemporaryDirectory`):**
+   - `registrar_etapa_6()` rejeitou `""` e `"   \n\t  "` (tanto em `AvaliacaoAplicativo` quanto em `dict`) levantando `ValueError` e mantendo `sessao_concluida == False`, `estagio_atual == 6` e `avaliacao_aplicativo is None`.
+   - Com texto válido (`"  Adicionar mais exemplos práticos.  "`), higienizou com `.strip()` e concluiu normalmente gerando o JSON final.
+   - `AvaliacaoSessao.model_validate(...)` e `consolidar_turma()` leram e consolidaram sem erro um `.JSON` legado contendo `comentarios_melhoria == ""`.
+4. **Smoke test `AppTest` (`app/main.py` em `PROJETO42_UC=Geof_Geral PROJETO42_MODO=teste_docente`):**
+   - Submissão da Etapa 6 com campo vazio ou apenas espaços exibiu `st.error("Por favor, responda ao campo 'O que podemos melhorar no Marvin ou no aplicativo para a próxima edição?' para concluir a avaliação.")` e manteve `sessao_concluida == False`.
+   - Reenvio após preencher `"Adicionar mais exemplos práticos nas etapas iniciais."` concluiu a sessão (`sessao_concluida == True`) sem erros e exibiu a instrução/botão de entrega `.JSON`.
+5. **Dry-run (`socratic_engine.py --dry-run`):** `Geof_Geral` manteve `8.75/10.00` (`teste_docente`) e `10.00/10.00` (`producao_real`).
 
 ---
 
