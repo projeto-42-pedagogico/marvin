@@ -1586,7 +1586,15 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
         caminho = self.evaluator.salvar_sessao(self.sessao)
         ra_chave = self.sessao.ra_matricula or self.sessao.aluno_id
         self.remover_checkpoint(ra_chave, self.sessao.caso_id)
-        if self.sessao.avaliacao_aplicativo is not None:
+        etapa_6_ativa = bool(
+            self.config_perfil.get("etapa_6_avaliacao_app", {}).get("ativa", True)
+        )
+        concluiu_entrega = (
+            self.sessao.avaliacao_aplicativo is not None
+            or self.sessao.estagio_final_alcancado >= 6
+            or (not etapa_6_ativa and not self.sessao.encerrada_antecipadamente)
+        )
+        if concluiu_entrega:
             registrar_conclusao(
                 uc=self.uc,
                 caso_id=self.sessao.caso_id,

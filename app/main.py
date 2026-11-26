@@ -33,6 +33,7 @@ import app.pages.painel_professor as painel_professor_mod
 from app.conclusoes_store import (
     ConclusaoJaRegistradaError,
     consultar_conclusao,
+    listar_sessoes_finalizadas_em_disco,
 )
 from app.rubric_evaluator import (
     AvaliacaoAplicativo,
@@ -202,16 +203,14 @@ def _tem_checkpoint_disco(caminhos: CaminhosUC, ra: str, caso_id: str) -> bool:
 def _buscar_finalizada_disco(caminhos: CaminhosUC, ra: str, caso_id: str) -> Optional[Path]:
     if not ra or not caso_id:
         return None
-    pasta = caminhos.pasta_logs
-    if not pasta.exists():
-        return None
-    ident = sanitizar_identificador(ra)
-    candidatos = sorted(
-        [p for p in pasta.glob(f"{ident}_{caso_id}_*.json") if p.is_file()],
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
+    sessoes = listar_sessoes_finalizadas_em_disco(
+        pasta_logs=caminhos.pasta_logs,
+        caso_id=caso_id,
+        ra=ra,
     )
-    return candidatos[0] if candidatos else None
+    if sessoes:
+        return Path(sessoes[0]["caminho"])
+    return None
 
 
 def _gerar_csv_sessao(sessao: AvaliacaoSessao) -> bytes:
@@ -1002,7 +1001,9 @@ def renderizar_pagina_tutor() -> None:
             and engine_sessao.estagio_atual < 6
         )
 
-        if aguardando_etapa_6_sb:
+        if ra_valido and esta_bloqueado_caso:
+            encerrar_sidebar = False
+        elif aguardando_etapa_6_sb:
             st.info(
                 "📝 Conclua o formulário da **Etapa 6** na tela principal para finalizar e baixar sua entrega."
             )
@@ -1087,20 +1088,29 @@ def renderizar_pagina_tutor() -> None:
             return
 
         if caminho_ant is not None:
-            st.success(
-                "✅ **Você já possui uma avaliação finalizada registrada para este caso.** "
-                "Você pode consultar/baixar sua entrega ou iniciar uma nova tentativa."
-            )
-            c1, c2 = st.columns(2)
-            with c1:
-                if st.button("📄 Visualizar Entrega Anterior", type="primary", key="main_ver_ant", **_STRETCH_KW):
+            if not esta_bloqueado_caso:
+                st.success(
+                    "✅ **Você já possui uma avaliação finalizada registrada para este caso.** "
+                    "Você pode consultar/baixar sua entrega ou iniciar uma nova tentativa."
+                )
+                c1, c2 = st.columns(2)
+                with c1:
+                    if st.button("📄 Visualizar Entrega Anterior", type="primary", key="main_ver_ant", **_STRETCH_KW):
+                        _carregar_sessao_entregue(uc_ativa, modo_atual, api_key_padrao, caminho_ant, caso_selecionado, ra_confirmado)
+                        st.rerun()
+                with c2:
+                    if st.button("🔄 Iniciar nova sessão do zero", key="main_nova_tent", **_STRETCH_KW):
+                        _iniciar_nova_sessao(
+                            uc_ativa, modo_atual, api_key_padrao, caso_selecionado, ra_confirmado, nome_confirmado, email_confirmado
+                        )
+                        st.rerun()
+            else:
+                st.warning(
+                    f"🔒 **Avaliação já enviada para este caso de estudo (`{caso_selecionado}`).** "
+                    "Você pode apenas visualizar/baixar o comprovante da sua entrega."
+                )
+                if st.button("📄 Visualizar / Baixar Comprovante da Entrega", type="primary", key="main_ver_ant_bloq", **_STRETCH_KW):
                     _carregar_sessao_entregue(uc_ativa, modo_atual, api_key_padrao, caminho_ant, caso_selecionado, ra_confirmado)
-                    st.rerun()
-            with c2:
-                if st.button("🔄 Iniciar nova sessão do zero", key="main_nova_tent", **_STRETCH_KW):
-                    _iniciar_nova_sessao(
-                        uc_ativa, modo_atual, api_key_padrao, caso_selecionado, ra_confirmado, nome_confirmado, email_confirmado
-                    )
                     st.rerun()
             return
 
@@ -1126,6 +1136,18 @@ def renderizar_pagina_tutor() -> None:
             f"O envio final (Etapa 6) para a matrícula **`{ra_confirmado}`** já foi registrado em outra sessão/aba. "
             f"Cada estudante pode enviar apenas uma vez por caso de estudo."
         )
+        caminho_ant_2 = _buscar_finalizada_disco(caminhos, ra_confirmado, caso_selecionado)
+        if caminho_ant_2 is not None:
+            if st.button(
+                "📄 Visualizar / Baixar Comprovante da Entrega",
+                type="primary",
+                key="main_ver_comprovante_aba2",
+                **_STRETCH_KW,
+            ):
+                _carregar_sessao_entregue(
+                    uc_ativa, modo_atual, api_key_padrao, caminho_ant_2, caso_selecionado, ra_confirmado
+                )
+                st.rerun()
         return
 
     # ── Cabeçalho Determinístico + Toggle Rápido de Visualização ──

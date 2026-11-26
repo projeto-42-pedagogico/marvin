@@ -30,10 +30,14 @@ import app.socratic_engine as socratic_engine_mod
 from app.conclusoes_store import (
     RAS_ISENTOS_BLOQUEIO,
     consultar_conclusao,
+    diagnosticar_github,
     listar_conclusoes_locais,
     obter_config_github,
+    obter_resumo_config_github,
+    obter_ultimo_status_github,
     ra_isento_bloqueio,
     remover_conclusao,
+    sincronizar_conclusoes_locais_para_github,
 )
 from app.turma_loader import (
     carregar_turma_autorizada,
@@ -415,10 +419,13 @@ def _gerar_zip_todos_jsons(pasta_logs: Path) -> bytes:
 
 def _renderizar_controle_bloqueios_docente(caminhos: CaminhosUC) -> None:
     """
-    Seção autenticada do Painel do Professor para consultar e desbloquear
-    pontualmente um RA que já enviou a Etapa 6 (sem apagar logs JSON de auditoria).
+    Seção autenticada do Painel do Professor para:
+    - diagnosticar e sincronizar a persistência remota no GitHub (`estado-conclusoes`);
+    - consultar e desbloquear pontualmente um RA que já enviou a Etapa 6 (sem apagar logs JSON).
     """
+    resumo_gh = obter_resumo_config_github()
     cfg_gh = obter_config_github()
+    ultimo_st_gh = obter_ultimo_status_github(caminhos.pasta_logs)
     modo_persist = (
         f"Local + GitHub (`{cfg_gh['repo']}@{cfg_gh['branch']}` — apenas hashes SHA-256)"
         if cfg_gh
@@ -436,9 +443,76 @@ def _renderizar_controle_bloqueios_docente(caminhos: CaminhosUC) -> None:
         st.caption(
             f"**Persistência ativa:** {modo_persist} • **RAs de teste sempre isentos:** `{isentos_fmt}`"
         )
+
+        # ── Painel de Status e Diagnóstico da Persistência Remota GitHub ──
+        tok_label = (
+            f"Sim (`{resumo_gh['origem_token']}`)"
+            if resumo_gh["token_configurado"]
+            else "Não"
+        )
+        if resumo_gh["repo_valido"]:
+            repo_label = f"`{resumo_gh['repo']}`"
+        elif resumo_gh["repo_configurado_bruto"]:
+            repo_label = f"⚠️ inválido (`{resumo_gh['repo_configurado_bruto']}`)"
+        else:
+            repo_label = "*(não configurado)*"
+
+        st.markdown(
+            f"**Status GitHub (Persistência Remota):** "
+            f"Token detectado: **{tok_label}** • "
+            f"Repositório: {repo_label} • "
+            f"Branch: `{resumo_gh['branch']}`"
+        )
+        if ultimo_st_gh:
+            st_code = int(ultimo_st_gh.get("http_status") or 0)
+            st_msg = str(ultimo_st_gh.get("mensagem") or "").strip()
+            st_op = str(ultimo_st_gh.get("operacao") or "").strip()
+            st_iso = str(ultimo_st_gh.get("atualizado_em_iso") or "")[:19].replace("T", " ")
+            if not ultimo_st_gh.get("ok"):
+                st.error(
+                    f"⚠️ **Último erro GitHub** (`{st_op}` • HTTP `{st_code}` • `{st_iso} UTC`): {st_msg}"
+                )
+            else:
+                st.caption(
+                    f"Última operação GitHub OK (`{st_op}` • HTTP `{st_code}` • `{st_iso} UTC`): {st_msg}"
+                )
+
+        col_gh1, col_gh2 = st.columns(2)
+        with col_gh1:
+            testar_gh_btn = st.button(
+                "🔍 Testar Conexão GitHub",
+                key=f"btn_testar_github_{caminhos.nome}",
+                **_STRETCH_KW,
+            )
+        with col_gh2:
+            sync_gh_btn = st.button(
+                "🔄 Sincronizar Conclusões Locais → GitHub",
+                key=f"btn_sync_github_{caminhos.nome}",
+                **_STRETCH_KW,
+            )
+
+        if testar_gh_btn:
+            diag = diagnosticar_github(pasta_logs=caminhos.pasta_logs)
+            if diag["ok"]:
+                st.success(f"✅ {diag['mensagem']}")
+            else:
+                st.error(f"❌ Falha na conexão GitHub: {diag['mensagem']}")
+
+        if sync_gh_btn:
+            res_sync = sincronizar_conclusoes_locais_para_github(
+                uc=caminhos.nome,
+                pasta_logs=caminhos.pasta_logs,
+            )
+            if res_sync["ok"]:
+                st.success(f"✅ {res_sync['mensagem']}")
+            else:
+                st.error(f"❌ {res_sync['mensagem']}")
+
+        st.divider()
         if conclusoes_locais:
+            colunas_exib = [c for c in ("caso_id", "ra", "sessao_id", "concluido_em_iso", "origem") if c in conclusoes_locais[0]]
             st.dataframe(
-                pd.DataFrame(conclusoes_locais)[["caso_id", "ra", "sessao_id", "concluido_em_iso"]],
+                pd.DataFrame(conclusoes_locais)[colunas_exib],
                 hide_index=True,
                 **_STRETCH_KW,
             )
@@ -489,12 +563,12 @@ def _renderizar_controle_bloqueios_docente(caminhos: CaminhosUC) -> None:
                     ra=ra_alvo,
                     pasta_logs=caminhos.pasta_logs,
                 )
-                if res["removido_local"] or res["removido_remoto"]:
+                if res["removido_local"] or res["removido_remoto"] or res.get("desbloqueio_registrado"):
                     st.success(
                         f"🔓 Bloqueio removido para RA `{ra_alvo}` no caso `{caso_alvo}` "
                         f"(local: {'sim' if res['removido_local'] else 'não'}, "
                         f"remoto: {'sim' if res['removido_remoto'] else 'não'}). "
-                        "Os logs de auditoria anteriores foram preservados."
+                        "Os logs de auditoria anteriores foram preservados sem rebloquear o estudante."
                     )
                 else:
                     st.info(
