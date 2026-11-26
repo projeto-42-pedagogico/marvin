@@ -27,6 +27,11 @@ import pandas as pd
 import streamlit as st
 
 import app.socratic_engine as socratic_engine_mod
+from app.turma_loader import (
+    carregar_turma_autorizada,
+    chave_ordenacao_ptbr,
+    obter_blocos_ordenados,
+)
 from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc
 
 if not hasattr(socratic_engine_mod, "higienizar_texto_marvin"):
@@ -153,14 +158,129 @@ def _listar_checkpoints_ativos(pasta_checkpoints: Path) -> List[Path]:
     )
 
 
+def _ordenar_df_alfabetico(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Ordena um DataFrame de estudantes/submissões em ordem alfabética PT-BR (A–Z)
+    insensível a acentos (Unicode NFD + casefold), com desempate por RA.
+    """
+    if df.empty:
+        return df.copy()
+    col_nome = "nome_aluno" if "nome_aluno" in df.columns else None
+    col_ra = (
+        "ra_matricula"
+        if "ra_matricula" in df.columns
+        else ("aluno_id" if "aluno_id" in df.columns else None)
+    )
+    df_ord = df.copy()
+    chaves = [
+        chave_ordenacao_ptbr(
+            row.get(col_nome, "") if col_nome else "",
+            row.get(col_ra, "") if col_ra else "",
+        )
+        for _, row in df_ord.iterrows()
+    ]
+    df_ord["_chave_ord_ptbr"] = chaves
+    df_ord = df_ord.sort_values("_chave_ord_ptbr", ascending=True, kind="mergesort")
+    return df_ord.drop(columns=["_chave_ord_ptbr"]).reset_index(drop=True)
+
+
+def _obter_sequencia_blocos(
+    turma_ref: Optional[Dict[str, Dict[str, Any]]],
+    *dfs: pd.DataFrame,
+) -> List[str]:
+    """Retorna os blocos/turnos declarados na turma preservando a ordem original."""
+    blocos = obter_blocos_ordenados(turma_ref or {})
+    vistos = set(blocos)
+    for df_item in dfs:
+        if df_item is not None and not df_item.empty and "turno" in df_item.columns:
+            for val in df_item["turno"].dropna().tolist():
+                t = str(val).strip()
+                if t and t not in vistos:
+                    blocos.append(t)
+                    vistos.add(t)
+    return blocos
+
+
+def _renderizar_tabelas_por_bloco(
+    df: pd.DataFrame,
+    blocos: List[str],
+    rotulo_singular: str = "submissão",
+    rotulo_plural: str = "submissões",
+) -> pd.DataFrame:
+    """
+    Renderiza a tabela em ordem alfabética PT-BR (A–Z):
+    - Sem blocos/turnos definidos: uma única tabela ordenada A–Z.
+    - Com blocos/turnos definidos: seções separadas na ordem declarada nos Secrets/CSV
+      (ex.: VESPERTINO, NOTURNO) + 'Outros / Sem turno' apenas se houver RA sem bloco,
+      cada tabela ordenada A–Z por nome do estudante.
+    """
+    if not blocos:
+        df_ord = _ordenar_df_alfabetico(df)
+        df_show = df_ord.drop(
+            columns=[c for c in ("turno", "_ordem_bloco") if c in df_ord.columns]
+        )
+        st.dataframe(df_show, hide_index=True, **_STRETCH_KW)
+        return df_show
+
+    df_work = df.copy()
+    if "turno" not in df_work.columns:
+        df_work["turno"] = ""
+    else:
+        df_work["turno"] = df_work["turno"].fillna("").astype(str).str.strip()
+
+    partes_ordenadas: List[pd.DataFrame] = []
+    for bloco in blocos:
+        sub = _ordenar_df_alfabetico(df_work[df_work["turno"] == bloco])
+        n_sub = len(sub)
+        rot = rotulo_singular if n_sub == 1 else rotulo_plural
+        st.markdown(f"#### {bloco} ({n_sub} {rot})")
+        if sub.empty:
+            st.caption(f"Nenhuma {rotulo_singular} registrada neste bloco.")
+        else:
+            sub_show = sub.drop(columns=[c for c in ("_ordem_bloco",) if c in sub.columns])
+            st.dataframe(sub_show, hide_index=True, **_STRETCH_KW)
+            partes_ordenadas.append(sub_show)
+
+    sem_turno = _ordenar_df_alfabetico(df_work[df_work["turno"] == ""])
+    if not sem_turno.empty:
+        n_st = len(sem_turno)
+        rot_st = rotulo_singular if n_st == 1 else rotulo_plural
+        st.markdown(f"#### Outros / Sem turno ({n_st} {rot_st})")
+        sem_show = sem_turno.drop(columns=[c for c in ("_ordem_bloco",) if c in sem_turno.columns])
+        st.dataframe(sem_show, hide_index=True, **_STRETCH_KW)
+        partes_ordenadas.append(sem_show)
+
+    if partes_ordenadas:
+        return pd.concat(partes_ordenadas, ignore_index=True)
+    return df_work.drop(columns=[c for c in ("_ordem_bloco",) if c in df_work.columns]).iloc[0:0]
+
+
+def _buscar_registro_turma(
+    ra: str,
+    turma_ref: Optional[Dict[str, Dict[str, Any]]],
+) -> Dict[str, Any]:
+    if not turma_ref or not ra:
+        return {}
+    if ra in turma_ref:
+        return turma_ref[ra]
+    if "_" in ra:
+        prefixo = ra.split("_", 1)[0].strip()
+        if prefixo in turma_ref:
+            return turma_ref[prefixo]
+    return {}
+
+
 def _carregar_sessoes_estruturadas(
     caminhos: CaminhosUC,
+    turma_ref: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, List[Dict[str, Any]]]:
     """
     Lê todos os JSONs definitivos em uc/<UC>/logs_processo/ para construir:
     - df_notas (escala determinística 0.00–10.00)
     - df_etapa6 (feedbacks do aplicativo)
     - lista bruta de dicts para drill-down
+    Cruza cada submissão com `turma_ref` (via `turma_loader.py`) para obter
+    `nome_completo` (fallback no JSON) e `turno`/`ordem_bloco`.
     """
     jsons = _listar_jsons_sessao(caminhos.pasta_logs)
     linhas_notas: List[Dict[str, Any]] = []
@@ -172,12 +292,25 @@ def _carregar_sessoes_estruturadas(
             dados = json.loads(jp.read_text(encoding="utf-8"))
         except Exception:
             continue
-        dados["_arquivo_nome"] = jp.name
-        dados["_arquivo_stem"] = jp.stem
-        registros_brutos.append(dados)
 
         ra = str(dados.get("ra_matricula") or dados.get("aluno_id") or "—").strip()
-        nome = str(dados.get("nome_aluno") or "").strip()
+        reg_turma = _buscar_registro_turma(ra, turma_ref)
+        nome_json = str(dados.get("nome_aluno") or "").strip()
+        nome = (
+            str(reg_turma.get("nome_completo") or "").strip()
+            or nome_json
+            or str(dados.get("aluno_id") or ra or "—").strip()
+        )
+        turno = str(reg_turma.get("turno") or "").strip()
+        ordem_bloco = int(reg_turma.get("ordem_bloco") or 0)
+
+        dados["_arquivo_nome"] = jp.name
+        dados["_arquivo_stem"] = jp.stem
+        dados["_nome_exibicao"] = nome
+        dados["_turno"] = turno
+        dados["_ordem_bloco"] = ordem_bloco
+        registros_brutos.append(dados)
+
         modo = str(dados.get("modo_avaliacao") or "legado").strip()
         turnos = dados.get("turnos", [])
         questoes = dados.get("questoes_avaliadas", [])
@@ -189,7 +322,9 @@ def _carregar_sessoes_estruturadas(
         linhas_notas.append({
             "sessao_id": dados.get("sessao_id", ""),
             "ra_matricula": ra,
-            "nome_aluno": nome or str(dados.get("aluno_id", "—")),
+            "nome_aluno": nome,
+            "turno": turno,
+            "_ordem_bloco": ordem_bloco,
             "modo_avaliacao": modo,
             "caso_id": dados.get("caso_id", ""),
             "estagio_alcancado": int(dados.get("estagio_final_alcancado", 0)),
@@ -215,7 +350,9 @@ def _carregar_sessoes_estruturadas(
             v = int(app_fb.get("nota_visualizacao_perfil", 0))
             linhas_etapa6.append({
                 "ra_matricula": ra,
-                "nome_aluno": nome or ra,
+                "nome_aluno": nome,
+                "turno": turno,
+                "_ordem_bloco": ordem_bloco,
                 "modo_avaliacao": modo,
                 "dispositivo": app_fb.get("dispositivo", "—"),
                 "usabilidade_1_5": u,
@@ -236,6 +373,22 @@ def _carregar_sessoes_estruturadas(
     if df_notas.empty and csv_consolidado.exists():
         try:
             df_notas = pd.read_csv(csv_consolidado)
+            if not df_notas.empty:
+                col_id = "ra_matricula" if "ra_matricula" in df_notas.columns else ("aluno_id" if "aluno_id" in df_notas.columns else None)
+                if col_id:
+                    turnos_csv: List[str] = []
+                    ordens_csv: List[int] = []
+                    nomes_csv: List[str] = []
+                    for _, row in df_notas.iterrows():
+                        ra_row = str(row.get(col_id) or "").strip()
+                        reg_t = _buscar_registro_turma(ra_row, turma_ref)
+                        nome_orig = str(row.get("nome_aluno") or "").strip()
+                        nomes_csv.append(str(reg_t.get("nome_completo") or "").strip() or nome_orig or ra_row)
+                        turnos_csv.append(str(reg_t.get("turno") or "").strip())
+                        ordens_csv.append(int(reg_t.get("ordem_bloco") or 0))
+                    df_notas["nome_aluno"] = nomes_csv
+                    df_notas["turno"] = turnos_csv
+                    df_notas["_ordem_bloco"] = ordens_csv
         except Exception:
             df_notas = pd.DataFrame()
 
@@ -283,8 +436,17 @@ def renderizar_painel_professor(
         f"Escala determinística 0,00–10,00 (Processo 8,0 + Resultado 2,0)"
     )
 
+    turma_ref = carregar_turma_autorizada(
+        uc=caminhos.nome,
+        modo=modo_efetivo,
+        base_dir=BASE_DIR,
+    )
     checkpoints_ativos = _listar_checkpoints_ativos(caminhos.pasta_checkpoints)
-    df, df_etapa6, registros_brutos = _carregar_sessoes_estruturadas(caminhos)
+    df, df_etapa6, registros_brutos = _carregar_sessoes_estruturadas(
+        caminhos,
+        turma_ref=turma_ref,
+    )
+    blocos_uc = _obter_sequencia_blocos(turma_ref, df, df_etapa6)
 
     if checkpoints_ativos:
         with st.expander(
@@ -359,17 +521,21 @@ def renderizar_painel_professor(
 
     with aba_notas:
         st.subheader("Tabela Consolidada de Notas")
-        df_ord = (
-            df_filtrado.sort_values(col_nota, ascending=False)
-            if col_nota in df_filtrado.columns
-            else df_filtrado
+        df_exibido = _renderizar_tabelas_por_bloco(
+            df_filtrado,
+            blocos_uc,
+            rotulo_singular="submissão",
+            rotulo_plural="submissões",
         )
-        st.dataframe(df_ord, hide_index=True, **_STRETCH_KW)
 
-        if "nota_processo_8" in df_filtrado.columns and "resultado_final_2" in df_filtrado.columns:
+        if (
+            not df_exibido.empty
+            and "nota_processo_8" in df_exibido.columns
+            and "resultado_final_2" in df_exibido.columns
+        ):
             st.subheader("Processo (8,0 pts) vs. Interpretação Final (2,0 pts)")
-            col_label = "nome_aluno" if "nome_aluno" in df_filtrado.columns else col_id_filtro
-            df_graf = df_filtrado[[col_label, "nota_processo_8", "resultado_final_2"]].copy()
+            col_label = "nome_aluno" if "nome_aluno" in df_exibido.columns else col_id_filtro
+            df_graf = df_exibido[[col_label, "nota_processo_8", "resultado_final_2"]].copy()
             df_graf = df_graf.rename(columns={
                 col_label: "Estudante",
                 "nota_processo_8": "Processo (8,0 pts)",
@@ -380,7 +546,7 @@ def renderizar_painel_professor(
         # ── Flags de Atenção ──
         st.subheader("⚠️ Flags de Atenção")
         flags: List[str] = []
-        for _, row in df_filtrado.iterrows():
+        for _, row in df_exibido.iterrows():
             total_t = int(row.get("total_turnos", 0) or 0)
             pedidos_a = int(row.get("pedidos_atalho", 0) or 0)
             nota = float(row.get(col_nota, 0) or 0)
@@ -419,7 +585,7 @@ def renderizar_painel_professor(
         with c1:
             st.download_button(
                 label="📥 Baixar Consolidado (.CSV)",
-                data=df_filtrado.to_csv(index=False).encode("utf-8-sig"),
+                data=df_exibido.to_csv(index=False).encode("utf-8-sig"),
                 file_name="consolidado_notas_projeto42.csv",
                 mime="text/csv",
                 **_STRETCH_KW,
@@ -439,10 +605,28 @@ def renderizar_painel_professor(
         if not registros_brutos:
             st.info("Nenhum log JSON disponível em `logs_processo/`.")
         else:
-            mapa_sessoes = {
-                f"{r.get('ra_matricula') or r.get('aluno_id', '?')} | {r.get('caso_id', '?')} | {r.get('sessao_id', '?')} ({r.get('modo_avaliacao', 'legado')})": r
-                for r in registros_brutos
-            }
+            def _chave_auditoria(r: Dict[str, Any]) -> Any:
+                ra_r = str(r.get("ra_matricula") or r.get("aluno_id") or "").strip()
+                nome_r = str(r.get("_nome_exibicao") or r.get("nome_aluno") or ra_r).strip()
+                chave_alf = chave_ordenacao_ptbr(nome_r, ra_r)
+                if blocos_uc:
+                    ordem_r = int(r.get("_ordem_bloco") or 0)
+                    turno_r = str(r.get("_turno") or "").strip()
+                    return (ordem_r if (turno_r and ordem_r > 0) else 999999, chave_alf)
+                return chave_alf
+
+            registros_ordenados = sorted(registros_brutos, key=_chave_auditoria)
+            mapa_sessoes: Dict[str, Dict[str, Any]] = {}
+            for r in registros_ordenados:
+                ra_r = str(r.get("ra_matricula") or r.get("aluno_id") or "?").strip()
+                nome_r = str(r.get("_nome_exibicao") or r.get("nome_aluno") or ra_r).strip()
+                turno_r = str(r.get("_turno") or "").strip()
+                prefixo_turno = f"[{turno_r}] " if (blocos_uc and turno_r) else ""
+                rotulo_sessao = (
+                    f"{prefixo_turno}{nome_r} ({ra_r}) | {r.get('caso_id', '?')} | "
+                    f"{r.get('sessao_id', '?')} ({r.get('modo_avaliacao', 'legado')})"
+                )
+                mapa_sessoes[rotulo_sessao] = r
             chave_sel = st.selectbox(
                 "Selecione uma sessão para auditoria:",
                 options=list(mapa_sessoes.keys()),
@@ -458,9 +642,12 @@ def renderizar_painel_professor(
                     f"{float(dados.get('nota_processo', 0)):.2f} / {float(dados.get('nota_resultado', 0)):.2f}",
                 )
 
-                if dados.get("nome_aluno"):
+                nome_aud = dados.get("_nome_exibicao") or dados.get("nome_aluno")
+                turno_aud = dados.get("_turno")
+                if nome_aud:
+                    trecho_turno = f" | **Turno:** {turno_aud}" if turno_aud else ""
                     st.caption(
-                        f"**Nome:** {dados.get('nome_aluno')} | **E-mail:** {dados.get('email_aluno') or '—'}"
+                        f"**Nome:** {nome_aud}{trecho_turno} | **E-mail:** {dados.get('email_aluno') or '—'}"
                     )
                 if dados.get("encerrada_antecipadamente"):
                     et_ant = dados.get("estagio_encerramento_antecipado")
@@ -572,7 +759,12 @@ def renderizar_painel_professor(
             st.dataframe(resumo_disp, hide_index=True, **_STRETCH_KW)
 
             st.markdown("**Comentários e Sugestões de Melhoria:**")
-            st.dataframe(df_etapa6, hide_index=True, **_STRETCH_KW)
+            _renderizar_tabelas_por_bloco(
+                df_etapa6,
+                blocos_uc,
+                rotulo_singular="resposta",
+                rotulo_plural="respostas",
+            )
 
 
 def main() -> None:

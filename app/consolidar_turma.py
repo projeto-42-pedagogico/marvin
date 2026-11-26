@@ -37,7 +37,12 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from app.rubric_evaluator import MAPA_ESTAGIO_CRITERIO
-from app.turma_loader import carregar_turma_arquivo, localizar_arquivo_turma_local
+from app.turma_loader import (
+    carregar_turma_arquivo,
+    chave_ordenacao_ptbr,
+    localizar_arquivo_turma_local,
+    obter_blocos_ordenados,
+)
 from app.uc_paths import resolver_caminhos_uc
 
 
@@ -116,7 +121,7 @@ def _deve_ignorar_caminho(partes: Tuple[str, ...]) -> bool:
 
 def _extrair_ra_e_identidade(
     dados: Dict[str, Any],
-    turma: Dict[str, Dict[str, str]],
+    turma: Dict[str, Dict[str, Any]],
 ) -> Tuple[str, str, str]:
     ra_explicit = str(dados.get("ra_matricula") or "").strip()
     aluno_id = str(dados.get("aluno_id") or "").strip()
@@ -142,7 +147,7 @@ def _extrair_ra_e_identidade(
 
 def carregar_sessoes_entrada(
     entrada: Path,
-    turma: Dict[str, Dict[str, str]],
+    turma: Dict[str, Dict[str, Any]],
     caso_filtro: Optional[str] = None,
 ) -> List[SessaoCarregada]:
     if not entrada.exists():
@@ -368,7 +373,7 @@ def consolidar_turma(
     dir_entrada = entrada or caminhos.pasta_logs
     dir_saida = saida or caminhos.pasta_relatorios
 
-    turma: Dict[str, Dict[str, str]] = {}
+    turma: Dict[str, Dict[str, Any]] = {}
     if turma_csv is not None:
         if not turma_csv.exists():
             raise FileNotFoundError(f"Arquivo da turma não encontrado: {turma_csv}")
@@ -385,11 +390,29 @@ def consolidar_turma(
     for s in sessoes:
         por_ra.setdefault(s.ra, []).append(s)
 
-    # Ordem determinística: primeiro RAs presentes na turma, depois RAs fora da turma
-    ras_ordenados: List[str] = list(turma.keys())
-    for ra in sorted(por_ra.keys()):
-        if ra not in turma:
-            ras_ordenados.append(ra)
+    blocos_turma = obter_blocos_ordenados(turma)
+    tem_turnos = bool(blocos_turma)
+
+    # Ordem determinística: alfabética PT-BR (A–Z) por nome, ou agrupada por
+    # ordem_bloco + ordem alfabética PT-BR quando houver blocos/turnos definidos.
+    todos_ras = list(dict.fromkeys(list(turma.keys()) + list(por_ra.keys())))
+
+    def _chave_ordenacao_ra(ra_item: str) -> Any:
+        reg = turma.get(ra_item, {})
+        tent = por_ra.get(ra_item, [])
+        nome_ref = str(
+            reg.get("nome_completo")
+            or (tent[0].nome_aluno if tent else "")
+            or ra_item
+        ).strip()
+        chave_alf = chave_ordenacao_ptbr(nome_ref, ra_item)
+        if tem_turnos:
+            turno_val = str(reg.get("turno") or "").strip()
+            ordem_val = int(reg.get("ordem_bloco") or 0)
+            return (ordem_val if (turno_val and ordem_val > 0) else 999999, chave_alf)
+        return chave_alf
+
+    ras_ordenados: List[str] = sorted(todos_ras, key=_chave_ordenacao_ra)
 
     registros_moodle_csv: List[List[str]] = []
     linhas_aba1: List[List[Any]] = []
@@ -410,16 +433,18 @@ def consolidar_turma(
         tentativas = por_ra.get(ra, [])
         em_turma = (not turma) or (ra in turma)
         reg_turma = turma.get(ra, {})
+        turno_aluno = str(reg_turma.get("turno") or "").strip()
+        col_turno: List[Any] = [turno_aluno] if tem_turnos else []
 
         if not tentativas:
             # Ausente na entrega
-            nome = reg_turma.get("nome_completo", ra)
+            nome = str(reg_turma.get("nome_completo") or ra)
             registros_moodle_csv.append([ra, nome, nota_ausente_str, ""])
             linhas_aba1.append([
-                ra, nome, nota_ausente_xlsx, "", "Ausente", 0, "", caso_filtro or "",
+                ra, nome, *col_turno, nota_ausente_xlsx, "", "Ausente", 0, "", caso_filtro or "",
             ])
             linhas_aba2.append([
-                ra, nome, "", caso_filtro or "", "Ausente",
+                ra, nome, *col_turno, "", caso_filtro or "", "Ausente",
                 None, None, None, None, None, None, None, None,
                 0, 0, 0, 0, 0, 0, None, "0", "Ausente",
             ])
@@ -427,7 +452,7 @@ def consolidar_turma(
 
         escolhida = _selecionar_sessao_por_politica(tentativas, politica=politica)
         dados = escolhida.dados
-        nome = reg_turma.get("nome_completo") or escolhida.nome_aluno
+        nome = str(reg_turma.get("nome_completo") or escolhida.nome_aluno)
 
         completa = _sessao_esta_completa(dados)
         if not em_turma:
@@ -449,6 +474,7 @@ def consolidar_turma(
         linhas_aba1.append([
             ra,
             nome,
+            *col_turno,
             round(nota_total, 2),
             feedback,
             status_entrega,
@@ -480,6 +506,7 @@ def consolidar_turma(
         linhas_aba2.append([
             ra,
             nome,
+            *col_turno,
             escolhida.modo_avaliacao,
             escolhida.caso_id,
             status_entrega,
@@ -511,6 +538,7 @@ def consolidar_turma(
             linhas_aba3.append([
                 ra,
                 nome,
+                *col_turno,
                 str(app_fb.get("dispositivo") or "—").strip(),
                 u,
                 c,
@@ -541,6 +569,8 @@ def consolidar_turma(
 
     # ── Artefato 2: relatorio_docente_completo.xlsx (3 Abas) ──
     wb = Workbook()
+    cab_turno = ["Turno"] if tem_turnos else []
+    off = 1 if tem_turnos else 0
 
     # Aba 1: Notas_Moodle
     ws1 = wb.active
@@ -548,6 +578,7 @@ def consolidar_turma(
     ws1.append([
         "Número de identificação",
         "Nome completo",
+        *cab_turno,
         "Nota_Projeto_42",
         "Feedback_Projeto_42",
         "Status_Entrega",
@@ -557,13 +588,14 @@ def consolidar_turma(
     ])
     for linha in linhas_aba1:
         ws1.append(linha)
-    _estilizar_planilha(ws1, colunas_numericas_2dec=(3,))
+    _estilizar_planilha(ws1, colunas_numericas_2dec=(3 + off,))
 
     # Aba 2: Analise_Processo
     ws2 = wb.create_sheet("Analise_Processo")
     ws2.append([
         "RA",
         "Nome",
+        *cab_turno,
         "Modo",
         "Caso_ID",
         "Status_Entrega",
@@ -587,13 +619,17 @@ def consolidar_turma(
     ])
     for linha in linhas_aba2:
         ws2.append(linha)
-    _estilizar_planilha(ws2, colunas_numericas_2dec=(6, 7, 8, 9, 10, 11, 12, 13, 20))
+    _estilizar_planilha(
+        ws2,
+        colunas_numericas_2dec=tuple(c + off for c in (6, 7, 8, 9, 10, 11, 12, 13, 20)),
+    )
 
     # Aba 3: Feedback_App_Etapa6
     ws3 = wb.create_sheet("Feedback_App_Etapa6")
     ws3.append([
         "RA",
         "Nome",
+        *cab_turno,
         "Dispositivo",
         "Usabilidade_1_5",
         "Clareza_Marvin_1_5",
@@ -607,7 +643,7 @@ def consolidar_turma(
     ])
     for linha in linhas_aba3:
         ws3.append(linha)
-    _estilizar_planilha(ws3, colunas_numericas_2dec=(7,))
+    _estilizar_planilha(ws3, colunas_numericas_2dec=(7 + off,))
 
     # Quadro-resumo abaixo da tabela na Aba 3
     linha_inicio_resumo = len(linhas_aba3) + 3
@@ -627,11 +663,17 @@ def consolidar_turma(
         c_res.font = Font(bold=True)
         c_res.fill = fill_resumo
 
+    idx_disp = 2 + off
+    idx_u = 3 + off
+    idx_c = 4 + off
+    idx_v = 5 + off
+    idx_media = 6 + off
+
     grupos_resumo: List[Tuple[str, List[List[Any]]]] = [("Geral (Todos)", linhas_aba3)]
     dispositivos_padrao = ["Celular", "Computador", "Tablet"]
-    extras = sorted({str(r[2]) for r in linhas_aba3 if str(r[2]) not in dispositivos_padrao})
+    extras = sorted({str(r[idx_disp]) for r in linhas_aba3 if str(r[idx_disp]) not in dispositivos_padrao})
     for disp in dispositivos_padrao + extras:
-        grupos_resumo.append((disp, [r for r in linhas_aba3 if str(r[2]) == disp]))
+        grupos_resumo.append((disp, [r for r in linhas_aba3 if str(r[idx_disp]) == disp]))
 
     for offset, (grupo_nome, itens) in enumerate(grupos_resumo, start=1):
         r_idx = row_hdr_resumo + offset
@@ -640,10 +682,10 @@ def consolidar_turma(
         ws3.cell(row=r_idx, column=2, value=n_resp)
         if n_resp > 0:
             vals = [
-                round(sum(r[3] for r in itens) / n_resp, 2),
-                round(sum(r[4] for r in itens) / n_resp, 2),
-                round(sum(r[5] for r in itens) / n_resp, 2),
-                round(sum(r[6] for r in itens) / n_resp, 2),
+                round(sum(r[idx_u] for r in itens) / n_resp, 2),
+                round(sum(r[idx_c] for r in itens) / n_resp, 2),
+                round(sum(r[idx_v] for r in itens) / n_resp, 2),
+                round(sum(r[idx_media] for r in itens) / n_resp, 2),
             ]
             for c_off, val in enumerate(vals, start=3):
                 c_num = ws3.cell(row=r_idx, column=c_off, value=val)

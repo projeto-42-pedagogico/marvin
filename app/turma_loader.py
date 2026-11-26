@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """
-Carregador centralizado de lista de estudantes do Projeto 42 (v2.1.5).
+Carregador centralizado de lista de estudantes do Projeto 42 (v3.0.1).
 
 Suporta nativamente:
 - Lista institucional UNIFESP (`listadeestudanteuc.csv` ou `.xlsx`) com linhas
   iniciais de metadados (`Unidade Curricular`, `Turno`, `Semestre`,
   `Docente Responsável`, etc.) e cabeçalho real em qualquer uma das 30
   primeiras linhas (`Nº`, `Matricula`, `Nome`, `Curso`, `Termo`, ...).
+- Blocos de turno iniciados por `#` (ex.: `# VESPERTINO`, `# NOTURNO`,
+  `## Vespertino`) dentro de `TURMA_AUTORIZADA_CSV` ou arquivos `.csv` locais,
+  além de coluna explícita opcional `turno`/`turma`/`bloco`.
 - Exportação Excel PT-BR (`;` em `cp1252`/`latin-1` ou `.xlsx` com matrícula
   numérica/float `202601.0` convertida para string limpa `"202601"`).
 - Exportação Moodle PT-BR (`Número de identificação`, `Nome completo` ou
@@ -16,6 +19,11 @@ Suporta nativamente:
 Uso CLI:
     /home/fabio/venvs/projeto42/bin/python app/turma_loader.py \
         --entrada uc/Perfilagem/config/listadeestudanteuc.xlsx \
+        --gerar-secrets
+
+    /home/fabio/venvs/projeto42/bin/python app/turma_loader.py \
+        --bloco VESPERTINO:lista_vesp.csv \
+        --bloco NOTURNO:lista_not.csv \
         --gerar-secrets
 """
 
@@ -60,6 +68,7 @@ COLUNAS_NOME_COMPLETO: Tuple[str, ...] = (
 COLUNAS_NOME: Tuple[str, ...] = ("nome",)
 COLUNAS_SOBRENOME: Tuple[str, ...] = ("sobrenome",)
 COLUNAS_EMAIL: Tuple[str, ...] = ("email", "endereco de email", "e-mail")
+COLUNAS_TURNO: Tuple[str, ...] = ("turno", "turma", "bloco")
 
 ROTULOS_RODAPE: Tuple[str, ...] = (
     "total",
@@ -96,10 +105,76 @@ def normalizar_cabecalho(texto: Any) -> str:
     return " ".join(sem_acento.strip().lower().split())
 
 
+def chave_ordenacao_ptbr(nome: Any, ra: Any = "") -> Tuple[str, str]:
+    """
+    Chave determinística de ordenação alfabética PT-BR insensível a acentos e caixa
+    (Unicode NFD removendo marcas combinantes + `.casefold()`), com desempate por RA.
+    """
+    nome_limpo = _limpar_texto(nome)
+    sem_acento = "".join(
+        c
+        for c in unicodedata.normalize("NFD", nome_limpo)
+        if unicodedata.category(c) != "Mn"
+    ).casefold()
+    ra_limpo = _limpar_texto(ra).casefold()
+    return (sem_acento, ra_limpo)
+
+
 def _limpar_texto(valor: Any) -> str:
     if valor is None:
         return ""
     return " ".join(str(valor).replace("\xa0", " ").strip().split())
+
+
+def _extrair_marcador_bloco(linha: Sequence[Any]) -> Optional[str]:
+    """
+    Detecta linha de marcador de bloco/turno iniciada por `#` (ex.: `# VESPERTINO`,
+    `# NOTURNO`, `## Vespertino`, `"# VESPERTINO"`). Retorna o rótulo limpo do bloco
+    (ou string vazia para comentário `#` vazio), ou `None` se não for marcador.
+    """
+    primeira_util = ""
+    for cel in linha:
+        txt = _limpar_texto(cel).strip("\"'").strip()
+        if txt:
+            primeira_util = txt
+            break
+    if not primeira_util.startswith("#"):
+        return None
+    rotulo = re.sub(r"^#+\s*", "", primeira_util).strip("\"'").strip()
+    return " ".join(rotulo.split())
+
+
+def _extrair_turno_metadados(linhas_pre_cabecalho: Sequence[Sequence[Any]]) -> str:
+    """
+    Captura o valor do turno nas linhas iniciais de metadados institucionais
+    UNIFESP (ex.: `"Turno","NOTURNO",...`).
+    """
+    for celulas in linhas_pre_cabecalho:
+        nao_vazias = [
+            _limpar_texto(c).strip("\"'").strip()
+            for c in celulas
+            if _limpar_texto(c).strip("\"'").strip()
+        ]
+        if len(nao_vazias) >= 2 and normalizar_cabecalho(nao_vazias[0]) == "turno":
+            return nao_vazias[1]
+    return ""
+
+
+def obter_blocos_ordenados(turma: Dict[str, Dict[str, Any]]) -> List[str]:
+    """
+    Retorna a lista única de turnos/blocos definidos em `turma` preservando a
+    ordem declarada (`ordem_bloco`). Retorna `[]` quando não há blocos definidos.
+    """
+    ordem_por_bloco: Dict[str, int] = {}
+    for idx_fallback, reg in enumerate(turma.values(), start=1):
+        turno = _limpar_texto(reg.get("turno", ""))
+        if not turno:
+            continue
+        ordem_reg = int(reg.get("ordem_bloco") or 0)
+        ordem_efetiva = ordem_reg if ordem_reg > 0 else (100000 + idx_fallback)
+        if turno not in ordem_por_bloco or ordem_efetiva < ordem_por_bloco[turno]:
+            ordem_por_bloco[turno] = ordem_efetiva
+    return [b for b, _ in sorted(ordem_por_bloco.items(), key=lambda kv: (kv[1], kv[0].casefold()))]
 
 
 def _limpar_matricula(valor: Any) -> str:
@@ -162,12 +237,22 @@ def _mapear_colunas_cabecalho(celulas: Sequence[Any]) -> Optional[Dict[str, Opti
         return None
 
     idx_email = next((mapa_indices[k] for k in COLUNAS_EMAIL if k in mapa_indices), None)
+    idx_turno = next(
+        (
+            mapa_indices[k]
+            for k in COLUNAS_TURNO
+            if k in mapa_indices
+            and mapa_indices[k] not in {idx_ra, idx_nome_completo, idx_nome, idx_sobrenome}
+        ),
+        None,
+    )
     return {
         "ra": idx_ra,
         "nome_completo": idx_nome_completo,
         "nome": idx_nome,
         "sobrenome": idx_sobrenome,
         "email": idx_email,
+        "turno": idx_turno,
     }
 
 
@@ -180,18 +265,33 @@ def _obter_celula(linha: Sequence[Any], idx: Optional[int]) -> Any:
 def _extrair_registros_de_linhas(
     linhas_dados: Iterable[Sequence[Any]],
     mapa_cols: Dict[str, Optional[int]],
-) -> Dict[str, Dict[str, str]]:
-    turma: Dict[str, Dict[str, str]] = {}
+    turno_padrao: str = "",
+) -> Dict[str, Dict[str, Any]]:
+    turma: Dict[str, Dict[str, Any]] = {}
     idx_ra = mapa_cols["ra"]
     idx_nome_completo = mapa_cols["nome_completo"]
     idx_nome = mapa_cols["nome"]
     idx_sobrenome = mapa_cols["sobrenome"]
     idx_email = mapa_cols["email"]
+    idx_turno = mapa_cols.get("turno")
 
     cabecalhos_nome_validos = set(COLUNAS_NOME_COMPLETO) | set(COLUNAS_NOME)
 
+    turno_atual = _limpar_texto(turno_padrao)
+    ordem_blocos: Dict[str, int] = {}
+    if turno_atual:
+        ordem_blocos[turno_atual] = 1
+
     for linha in linhas_dados:
         if not linha:
+            continue
+
+        marcador_bloco = _extrair_marcador_bloco(linha)
+        if marcador_bloco is not None:
+            if marcador_bloco:
+                turno_atual = marcador_bloco
+                if marcador_bloco not in ordem_blocos:
+                    ordem_blocos[marcador_bloco] = len(ordem_blocos) + 1
             continue
 
         ra = _limpar_matricula(_obter_celula(linha, idx_ra))
@@ -222,10 +322,21 @@ def _extrair_registros_de_linhas(
             continue
 
         email = _limpar_texto(_obter_celula(linha, idx_email)) if idx_email is not None else ""
+        turno_celula = _limpar_texto(_obter_celula(linha, idx_turno)) if idx_turno is not None else ""
+        turno_reg = turno_celula or turno_atual
+        if turno_reg:
+            if turno_reg not in ordem_blocos:
+                ordem_blocos[turno_reg] = len(ordem_blocos) + 1
+            ordem_bloco_reg = ordem_blocos[turno_reg]
+        else:
+            ordem_bloco_reg = 0
+
         turma[ra] = {
             "ra": ra,
             "nome_completo": nome_completo,
             "email": email,
+            "turno": turno_reg,
+            "ordem_bloco": ordem_bloco_reg,
         }
 
     return turma
@@ -236,6 +347,8 @@ def _detectar_cabecalho_csv(linhas: List[str]) -> Optional[Tuple[int, str, Dict[
     for idx in range(limite):
         linha_bruta = linhas[idx]
         if not linha_bruta.strip():
+            continue
+        if _extrair_marcador_bloco([linha_bruta]) is not None:
             continue
 
         delimitadores = (";", ",") if linha_bruta.count(";") > linha_bruta.count(",") else (",", ";")
@@ -250,10 +363,12 @@ def _detectar_cabecalho_csv(linhas: List[str]) -> Optional[Tuple[int, str, Dict[
     return None
 
 
-def parsear_csv_turma(conteudo_csv: str) -> Dict[str, Dict[str, str]]:
+def parsear_csv_turma(conteudo_csv: str) -> Dict[str, Dict[str, Any]]:
     """
     Analisa conteúdo textual CSV (delimitador `,` ou `;`), ignorando linhas de
-    metadados institucionais antes do cabeçalho real (até as 30 primeiras linhas).
+    metadados institucionais antes do cabeçalho real (até as 30 primeiras linhas),
+    capturando metadado UNIFESP `"Turno","..."`, coluna explícita `turno`/`turma`/`bloco`
+    e marcadores de bloco `# <TURNO>` após o cabeçalho.
     """
     texto = (conteudo_csv or "").lstrip("\ufeff")
     if not texto.strip():
@@ -265,11 +380,24 @@ def parsear_csv_turma(conteudo_csv: str) -> Dict[str, Dict[str, str]]:
         return {}
 
     idx_cabecalho, delimitador, mapa_cols = deteccao
+    turno_padrao = ""
+    if idx_cabecalho > 0:
+        linhas_pre: List[List[str]] = []
+        for linha_pre in linhas[:idx_cabecalho]:
+            if not linha_pre.strip():
+                continue
+            delim_pre = ";" if linha_pre.count(";") > linha_pre.count(",") else delimitador
+            try:
+                linhas_pre.append(next(csv.reader([linha_pre], delimiter=delim_pre), []))
+            except Exception:
+                continue
+        turno_padrao = _extrair_turno_metadados(linhas_pre)
+
     bloco_tabela = "\n".join(linhas[idx_cabecalho:])
     leitor = csv.reader(io.StringIO(bloco_tabela), delimiter=delimitador)
     # Consome a linha de cabeçalho já identificada
     next(leitor, None)
-    return _extrair_registros_de_linhas(leitor, mapa_cols)
+    return _extrair_registros_de_linhas(leitor, mapa_cols, turno_padrao=turno_padrao)
 
 
 def _decodificar_bytes_csv(raw: bytes) -> str:
@@ -281,7 +409,7 @@ def _decodificar_bytes_csv(raw: bytes) -> str:
     return raw.decode("latin-1", errors="replace")
 
 
-def _carregar_xlsx_turma(caminho: Path) -> Dict[str, Dict[str, str]]:
+def _carregar_xlsx_turma(caminho: Path) -> Dict[str, Dict[str, Any]]:
     from openpyxl import load_workbook
 
     wb = load_workbook(caminho, data_only=True, read_only=True)
@@ -292,26 +420,31 @@ def _carregar_xlsx_turma(caminho: Path) -> Dict[str, Dict[str, str]]:
 
         iterador = ws.iter_rows(values_only=True)
         mapa_cols: Optional[Dict[str, Optional[int]]] = None
+        linhas_pre: List[Sequence[Any]] = []
 
         for idx, linha in enumerate(iterador):
             if idx >= MAX_LINHAS_BUSCA_CABECALHO:
                 break
             if not linha or not any(c is not None and str(c).strip() for c in linha):
                 continue
+            if _extrair_marcador_bloco(linha) is not None:
+                continue
             mapa = _mapear_colunas_cabecalho(linha)
             if mapa is not None:
                 mapa_cols = mapa
                 break
+            linhas_pre.append(linha)
 
         if mapa_cols is None:
             return {}
 
-        return _extrair_registros_de_linhas(iterador, mapa_cols)
+        turno_padrao = _extrair_turno_metadados(linhas_pre)
+        return _extrair_registros_de_linhas(iterador, mapa_cols, turno_padrao=turno_padrao)
     finally:
         wb.close()
 
 
-def carregar_turma_arquivo(caminho: Path) -> Dict[str, Dict[str, str]]:
+def carregar_turma_arquivo(caminho: Path) -> Dict[str, Dict[str, Any]]:
     """
     Carrega lista de estudantes a partir de arquivo `.csv` (UTF-8/CP1252/Latin-1)
     ou `.xlsx` (Excel via openpyxl em modo `data_only=True, read_only=True`).
@@ -364,7 +497,7 @@ def carregar_turma_autorizada(
     uc: Optional[str] = None,
     modo: Optional[str] = None,
     base_dir: Optional[Path] = None,
-) -> Dict[str, Dict[str, str]]:
+) -> Dict[str, Dict[str, Any]]:
     """
     Carrega a turma autorizada na ordem de precedência:
     1) `conteudo_csv_override` (quando fornecido explicitamente em testes)
@@ -408,22 +541,52 @@ def carregar_turma_autorizada(
     return {}
 
 
-def formatar_csv_normalizado(turma: Dict[str, Dict[str, str]]) -> str:
-    """Serializa a turma no formato padronizado 2 colunas (`ra,nome_completo`)."""
+def formatar_csv_normalizado(
+    turma: Dict[str, Dict[str, Any]],
+    incluir_blocos: Optional[bool] = None,
+) -> str:
+    """
+    Serializa a turma no formato padronizado 2 colunas (`ra,nome_completo`).
+    Quando `incluir_blocos=True` (ou quando `incluir_blocos=None` e houver 2+
+    blocos definidos em `turma`), emite linhas `# <TURNO>` preservando a ordem
+    dos blocos.
+    """
+    blocos = obter_blocos_ordenados(turma)
+    emitir_blocos = (len(blocos) >= 2) if incluir_blocos is None else (incluir_blocos and bool(blocos))
+
     buf = io.StringIO()
     writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(["ra", "nome_completo"])
+
+    if not emitir_blocos:
+        for reg in turma.values():
+            writer.writerow([reg["ra"], reg["nome_completo"]])
+        return buf.getvalue()
+
+    # Registros sem turno ficam imediatamente após o cabeçalho para não herdarem
+    # o último bloco ao serem relidos.
     for reg in turma.values():
-        writer.writerow([reg["ra"], reg["nome_completo"]])
+        if not _limpar_texto(reg.get("turno", "")):
+            writer.writerow([reg["ra"], reg["nome_completo"]])
+
+    for bloco in blocos:
+        buf.write(f"# {bloco}\n")
+        for reg in turma.values():
+            if _limpar_texto(reg.get("turno", "")) == bloco:
+                writer.writerow([reg["ra"], reg["nome_completo"]])
+
     return buf.getvalue()
 
 
-def gerar_bloco_secrets_toml(turma: Dict[str, Dict[str, str]]) -> str:
+def gerar_bloco_secrets_toml(
+    turma: Dict[str, Dict[str, Any]],
+    incluir_blocos: Optional[bool] = None,
+) -> str:
     """
     Gera bloco TOML limpo (`TURMA_AUTORIZADA_CSV = \"\"\"...\"\"\"`) pronto para
     colar nos Secrets do Streamlit Community Cloud sem risco de quebrar o TOML.
     """
-    csv_limpo = formatar_csv_normalizado(turma).rstrip("\r\n")
+    csv_limpo = formatar_csv_normalizado(turma, incluir_blocos=incluir_blocos).rstrip("\r\n")
     # Escapa barras e aspas duplas para que valores com vírgula ou aspas nunca
     # colidam com o delimitador de fechamento `"""` do TOML.
     csv_toml = csv_limpo.replace("\\", "\\\\").replace('"', '\\"')
@@ -442,14 +605,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Valida listas de estudantes (.csv ou .xlsx, incluindo formato UNIFESP "
-            "listadeestudanteuc) e gera bloco limpo de Secrets para o Streamlit Cloud."
+            "listadeestudanteuc e blocos # TURNO) e gera bloco limpo de Secrets para o Streamlit Cloud."
         )
     )
     parser.add_argument(
         "--entrada",
-        required=True,
+        required=False,
+        default=None,
         type=str,
-        help="Caminho para o arquivo .csv ou .xlsx da turma.",
+        help="Caminho para um arquivo único .csv ou .xlsx da turma.",
+    )
+    parser.add_argument(
+        "--bloco",
+        action="append",
+        default=[],
+        metavar="ROTULO:CAMINHO",
+        help=(
+            "Carrega arquivo associado a um bloco de turno (pode ser repetido). "
+            "Exemplo: --bloco VESPERTINO:lista_vesp.csv --bloco NOTURNO:lista_not.csv"
+        ),
     )
     parser.add_argument(
         "--gerar-secrets",
@@ -464,36 +638,105 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    entrada = Path(args.entrada)
-    if not entrada.is_file():
-        print(f"Erro: arquivo não encontrado: {entrada}", file=sys.stderr)
-        return 1
-
-    turma = carregar_turma_arquivo(entrada)
-    if not turma:
+    if bool(args.entrada) == bool(args.bloco):
         print(
-            f"Erro: nenhum registro válido de estudante encontrado em {entrada}. "
-            "Verifique se há colunas de matrícula/RA e nome nas primeiras 30 linhas.",
+            "Erro: informe exatamente `--entrada <arquivo>` OU um ou mais `--bloco ROTULO:CAMINHO`.",
             file=sys.stderr,
         )
         return 1
 
-    ras_amostra = [mascarar_ra(ra) for ra in list(turma.keys())[:2]]
     canal_resumo = sys.stderr if args.gerar_secrets else sys.stdout
-    print(
-        f"Arquivo validado: {entrada.name} | Total de estudantes: {len(turma)} | "
-        f"Primeiros RAs (mascarados): {', '.join(ras_amostra)}",
-        file=canal_resumo,
-    )
+    incluir_blocos: Optional[bool] = None
+
+    if args.bloco:
+        turma: Dict[str, Dict[str, Any]] = {}
+        ordem_blocos_cli: Dict[str, int] = {}
+        contagem_blocos: Dict[str, int] = {}
+
+        for spec in args.bloco:
+            if ":" not in spec:
+                print(
+                    f"Erro: formato inválido em --bloco '{spec}'. Use ROTULO:CAMINHO "
+                    "(ex.: VESPERTINO:lista_vesp.csv).",
+                    file=sys.stderr,
+                )
+                return 1
+            rotulo_raw, caminho_raw = spec.split(":", 1)
+            rotulo = _limpar_texto(rotulo_raw)
+            caminho = Path(caminho_raw.strip())
+            if not rotulo:
+                print(f"Erro: rótulo de bloco vazio em --bloco '{spec}'.", file=sys.stderr)
+                return 1
+            if not caminho.is_file():
+                print(f"Erro: arquivo do bloco '{rotulo}' não encontrado: {caminho}", file=sys.stderr)
+                return 1
+
+            turma_bloco = carregar_turma_arquivo(caminho)
+            if not turma_bloco:
+                print(
+                    f"Erro: nenhum registro válido de estudante encontrado no bloco '{rotulo}' ({caminho}).",
+                    file=sys.stderr,
+                )
+                return 1
+
+            if rotulo not in ordem_blocos_cli:
+                ordem_blocos_cli[rotulo] = len(ordem_blocos_cli) + 1
+                contagem_blocos[rotulo] = 0
+            ordem_idx = ordem_blocos_cli[rotulo]
+
+            for ra, reg in turma_bloco.items():
+                if ra in turma:
+                    continue
+                turma[ra] = {
+                    "ra": reg["ra"],
+                    "nome_completo": reg["nome_completo"],
+                    "email": reg.get("email", ""),
+                    "turno": rotulo,
+                    "ordem_bloco": ordem_idx,
+                }
+                contagem_blocos[rotulo] += 1
+
+        incluir_blocos = True
+        ras_amostra = [mascarar_ra(ra) for ra in list(turma.keys())[:2]]
+        resumo_blocos = ", ".join(f"{b} ({contagem_blocos[b]})" for b in ordem_blocos_cli)
+        print(
+            f"Blocos validados: {resumo_blocos} | Total de estudantes: {len(turma)} | "
+            f"Primeiros RAs (mascarados): {', '.join(ras_amostra)}",
+            file=canal_resumo,
+        )
+    else:
+        entrada = Path(args.entrada)
+        if not entrada.is_file():
+            print(f"Erro: arquivo não encontrado: {entrada}", file=sys.stderr)
+            return 1
+
+        turma = carregar_turma_arquivo(entrada)
+        if not turma:
+            print(
+                f"Erro: nenhum registro válido de estudante encontrado em {entrada}. "
+                "Verifique se há colunas de matrícula/RA e nome nas primeiras 30 linhas.",
+                file=sys.stderr,
+            )
+            return 1
+
+        ras_amostra = [mascarar_ra(ra) for ra in list(turma.keys())[:2]]
+        print(
+            f"Arquivo validado: {entrada.name} | Total de estudantes: {len(turma)} | "
+            f"Primeiros RAs (mascarados): {', '.join(ras_amostra)}",
+            file=canal_resumo,
+        )
 
     if args.salvar_csv:
         destino = Path(args.salvar_csv)
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(formatar_csv_normalizado(turma), encoding="utf-8-sig")
+        destino.write_text(
+            formatar_csv_normalizado(turma, incluir_blocos=incluir_blocos),
+            encoding="utf-8-sig",
+        )
         print(f"CSV normalizado gravado em: {destino}", file=canal_resumo)
 
     if args.gerar_secrets:
-        sys.stdout.write(gerar_bloco_secrets_toml(turma))
+        sys.stdout.write(gerar_bloco_secrets_toml(turma, incluir_blocos=incluir_blocos))
 
     return 0
 

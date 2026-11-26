@@ -1,22 +1,22 @@
-# Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0)
+# Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0.1)
 
-**Última atualização:** 2026-11-26 (Reestruturação v3.0 Concluída — Arquitetura 4 UCs `Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar` + Curadoria Hierárquica em 2 Camadas sobre `98_MATERIAL`)  
-**Referência Arquitetural:** `MANUAL_DOCENTE.md` (v3.0), `PLANO_MESTRE.md` e `AGENTS.md`  
-**Branch / Último Commit:** `main` (`03cada2` + Reestruturação v3.0 na árvore de trabalho — sem `git push`)  
-**Fase Operacional Atual:** Arquitetura v3.0 Validada nas 4 UCs → Pronta para revisão docente, commit local na `main` e publicação/recriação dos 4 apps independentes no Streamlit Community Cloud
+**Última atualização:** 2026-11-26 (Ajuste v3.0.1 Concluído — Blocos `# <TURNO>` em `TURMA_AUTORIZADA_CSV`, CLI `--bloco` e Ordenação Alfabética PT-BR / Agrupamento por Turno no Painel do Professor e Consolidador)  
+**Referência Arquitetural:** `MANUAL_DOCENTE.md` (v3.0.1), `PLANO_MESTRE.md` e `AGENTS.md`  
+**Branch / Último Commit:** `main` (`aa436e9` + Ajuste v3.0.1 na árvore de trabalho — sem `git push`)  
+**Fase Operacional Atual:** Arquitetura v3.0.1 Validada nas 4 UCs → Pronta para revisão docente, commit local na `main` e publicação/atualização dos 4 apps independentes no Streamlit Community Cloud
 
 ---
 
-## 1. Status Geral dos Módulos (v3.0 — 4 UCs + 2 Camadas em `98_MATERIAL`)
+## 1. Status Geral dos Módulos (v3.0.1 — 4 UCs + 2 Camadas em `98_MATERIAL` + Turnos)
 
-| Módulo / Diretório | Status Atual | Estado Real no Repositório (v3.0) |
+| Módulo / Diretório | Status Atual | Estado Real no Repositório (v3.0.1) |
 | :--- | :---: | :--- |
-| `AGENTS.md`, `MANUAL_DOCENTE.md`, `README.md`, `ESTADO_PROJETO.md` | ✅ Concluído | Documentação integralmente atualizada para a arquitetura v3.0 (4 UCs, curadoria em 2 camadas em `98_MATERIAL`, Etapa 6 com melhoria obrigatória e guia para criar os 4 apps no Streamlit Cloud). |
+| `AGENTS.md`, `MANUAL_DOCENTE.md`, `README.md`, `ESTADO_PROJETO.md` | ✅ Concluído | Documentação integralmente atualizada para v3.0.1 (4 UCs, curadoria em 2 camadas em `98_MATERIAL`, blocos `# <TURNO>` / CLI `--bloco`, ordenação alfabética PT-BR no Painel do Professor e guia para os 4 apps no Streamlit Cloud). |
 | `.gitignore`, `.streamlit/secrets.toml.example`, `requirements.txt` | ✅ Concluído | Blindagem LGPD, de credenciais e de direitos autorais cobrindo `turma_autorizada.*`, `listadeestudante*.*`, `logs_processo/`, `relatorios/` e os symlinks `uc/*/biblioteca_consulta/fontes_slides`, `material_central`, `fontes_pdf` e `biblioteca_98_material`. |
-| `app/uc_paths.py` e `app/turma_loader.py` | ✅ Concluído | `uc_paths.py` mapeia `pasta_fontes_slides` e `pasta_material_central` (com compatibilidade `pasta_fontes_pdf`) para `Perfilagem`, `Geof_HC`, `Geof_Amb` e `Geof_Mar`; `turma_loader.py` lê listas UNIFESP `.csv`/`.xlsx` e gera `TURMA_AUTORIZADA_CSV` via `--gerar-secrets`. |
+| `app/uc_paths.py` e `app/turma_loader.py` | ✅ Concluído | `uc_paths.py` mapeia `pasta_fontes_slides` e `pasta_material_central` nas 4 UCs; `turma_loader.py` lê listas UNIFESP `.csv`/`.xlsx` (capturando metadado `"Turno"`), reconhece marcadores `# <TURNO>` e coluna opcional `turno`/`turma`/`bloco`, armazena `turno` e `ordem_bloco`, fornece `chave_ordenacao_ptbr()` / `obter_blocos_ordenados()` e suporta CLI `--bloco ROTULO:CAMINHO --gerar-secrets` (mantendo `--entrada` retrocompatível). |
 | `app/indexar_fontes.py` | ✅ Concluído | Curadoria determinística em 2 fases: **Fase 1 (`primaria_slides`)** indexa slides de `SLIDES/<UC>` e extrai vocabulário técnico real; **Fase 2 (`secundaria_complementar`)** vasculha `98_MATERIAL` (excluindo `SLIDES/` de outras UCs e `PROGRAMAS/`) com BM25 leve em Python puro + expansão bilíngue PT/EN, respeitando `max_arquivos`, `max_trechos`, `min_relevancia` e trava anti-esvaziamento (`--forcar-vazio`, `--listar-disponiveis`, `--metodos`, `--buscar`). |
 | `app/socratic_engine.py` e `app/rubric_evaluator.py` | ✅ Concluído | `_buscar_referencias_bibliograficas()` e `_montar_system_prompt()` separam explicitamente **`FONTES PRIMÁRIAS — SLIDES DE AULA DA UC`** (base de cobrança e dicas) de **`FONTES COMPLEMENTARES — BIBLIOTECA 98_MATERIAL`** (verificação técnica sem exigir conteúdo fora dos slides), mantendo humor Marvin Mochileiro, máquina de estados determinística (`0,00–10,00`), encerramento antecipado → Etapa 6 e trava de melhoria obrigatória (`v2.1.6`). |
-| `app/well_context.py`, `app/main.py`, `app/pages/painel_professor.py`, `app/consolidar_turma.py` | ✅ Concluído | Visualizador PDF dinâmico em 170 DPI (`pymupdf` + `@st.cache_data`), suporte LAS/DLIS/LaTeX, Etapa 6 com campo de melhoria obrigatório, painel docente protegido por `?docente=1` + `DOCENTE_SENHA` e consolidador Moodle 4 colunas + Excel 3 abas. |
+| `app/well_context.py`, `app/main.py`, `app/pages/painel_professor.py`, `app/consolidar_turma.py` | ✅ Concluído | Visualizador PDF dinâmico em 170 DPI (`pymupdf` + `@st.cache_data`), Etapa 6 com melhoria obrigatória, Painel do Professor protegido por `?docente=1` + `DOCENTE_SENHA` exibindo submissões e Etapa 6 em **ordem alfabética PT-BR (A–Z)** ou **agrupadas por bloco `# <TURNO>` em A–Z** (ex.: `VESPERTINO` / `NOTURNO` + `Outros / Sem turno` quando aplicável), e consolidador preservando o CSV Moodle de 4 colunas e adicionando a coluna `Turno` nas 3 abas do Excel quando houver blocos definidos. |
 | `uc/Perfilagem/` | ✅ Concluído | Avaliação `poco_exercicio_01`, rubrica e configs preservadas **100% intactas**; biblioteca atualizada em 2 camadas (`9` PDFs / `329` slides primários + `50` trechos complementares de `Ellis`/`SLB`/`Jones`, `476,4 KB`). |
 | `uc/Geof_HC/` *(migrada de `Geof_Geral`)* | ✅ Concluído | Geofísica de Hidrocarbonetos com `exploracao_multimetodo_01` (10 questões básicas: 1. Refração, 2. Reflexão, 3. Gravimetria/Magnetometria, 4. Eletrorresistividade, 5. Sísmica + Gravimetria), `enunciado.pdf` v3.0, logs locais preservados e índice em 2 camadas (`7` PDFs / `295` slides + `50` trechos complementares de `Burger`/`Jones`/`Ellis`, `301,3 KB`). `uc/Geof_Geral/` removido. |
 | `uc/Geof_Amb/` *(nova UC)* | ✅ Concluído | Geofísica Ambiental com `investigacao_ambiental_01` (10 questões básicas ancoradas nos slides reais: 1. GPR, 2. Eletrorresistividade, 3. EM e Magnetometria, 4. Sísmica Rasa e Microgravimetria, 5. Diagnóstico Ambiental Integrado), `enunciado.pdf` v3.0 e índice em 2 camadas (`11` PDFs ativos / `459` slides + `50` trechos de `Burger`/`Jones`/`Ellis`, `431,4 KB`). |
@@ -56,8 +56,24 @@
 
 ---
 
-## 4. Próximos Passos Planejados
+## 4. Registro de Validação — Ajuste v3.0.1 (2026-11-26)
 
-- **Conferir localmente no navegador** (`PROJETO42_UC=Geof_Amb` e `PROJETO42_UC=Geof_Mar` em `teste_docente`), fazer `git add -A && git commit` na branch `main` e executar `git push` quando desejar publicar.
-- **Publicar/recriar os 4 aplicativos no Streamlit Community Cloud** apontando para `app/main.py` (`main`), definindo `PROJETO42_UC` (`"Perfilagem"`, `"Geof_HC"`, `"Geof_Amb"`, `"Geof_Mar"`) e `TURMA_AUTORIZADA_CSV` nos Secrets de cada app (conforme Seção 5 do `MANUAL_DOCENTE.md`).
+1. **Compilação (`py_compile`):** `app/turma_loader.py`, `app/pages/painel_professor.py`, `app/consolidar_turma.py` e `app/main.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+2. **Parse TOML e Blocos `# <TURNO>` (`tempfile.TemporaryDirectory`):**
+   - `tomllib.loads()` sobre `TURMA_AUTORIZADA_CSV` com `# VESPERTINO`, `# NOTURNO`, `## Integral` e `#` vazio validado em `parsear_csv_turma()`: associação exata de `turno` e `ordem_bloco`, **zero alunos falsos** criados para linhas `#`, além de validação da coluna explícita `turno` e do metadado UNIFESP `"Turno","..."` em `.csv` e `.xlsx`, com 100% de retrocompatibilidade para UCs sem marcadores (`turno == ""`).
+3. **CLI `--bloco` e Retrocompatibilidade (`app/turma_loader.py`):**
+   - `--bloco VESPERTINO:... --bloco NOTURNO:... --gerar-secrets` gerou bloco TOML válido em `tomllib.loads()` e passou em round-trip completo por `parsear_csv_turma()`; `--entrada <arquivo> --gerar-secrets` manteve o formato simples de 2 colunas inalterado.
+4. **Ordenação PT-BR e Consolidação (`app/consolidar_turma.py`):**
+   - Nomes acentuados (`Ágata`, `Amanda`, `Érico`, `Fábio`, `Zélia`) ordenados corretamente via NFD + `.casefold()` + desempate por RA.
+   - `moodle_import_notas.csv` preservou estritamente as **4 colunas** em ordem alfabética (UC simples) ou `ordem_bloco` + A–Z (UC com turnos); as 3 abas do Excel (`Notas_Moodle`, `Analise_Processo`, `Feedback_App_Etapa6`) incluíram a coluna `Turno` com formatação numérica `0.00` e quadro-resumo de UX intactos quando há blocos definidos.
+5. **Testes `AppTest` no Painel do Professor (`app/pages/painel_professor.py`):**
+   - **UC simples (`Geof_Amb`, sem blocos):** renderização de tabela única ordenada A–Z (`Ágata` → `Zélia`) nas abas de Notas e Etapa 6, sem coluna `turno` nem seções de bloco.
+   - **UC com turnos (`Geof_Mar`, `# VESPERTINO` + `# NOTURNO`):** seções separadas `VESPERTINO (3 submissões)` e `NOTURNO (2 submissões)` (e equivalentes na Etapa 6), cada uma ordenada A–Z, exibindo `Outros / Sem turno` apenas quando há RA submetido sem bloco associado, além de smoke test direto com `AppTest.from_file("app/pages/painel_professor.py")`.
+
+---
+
+## 5. Próximos Passos Planejados
+
+- **Revisar alterações locais** (`git status` / `git diff`), fazer `git commit` na branch `main` e executar `git push` quando desejar publicar o Ajuste v3.0.1 no Streamlit Community Cloud.
+- **Atualizar `TURMA_AUTORIZADA_CSV` em `Geof_Mar`** usando `app/turma_loader.py --bloco VESPERTINO:... --bloco NOTURNO:... --gerar-secrets` nos Secrets do app correspondente no Streamlit Community Cloud (conforme Seções 4.1 e 5 do `MANUAL_DOCENTE.md`).
 - *(Opcional)* Passar OCR nos 4 PDFs ilustrados de `SLIDES/Geof_Mar` (`Intro_Geofisica_Mar.pdf`, `Batimetria.pdf`, `sonografia.pdf`, `Geofísica_Acústica_Marinha.pdf`) caso deseje busca textual linha a linha também nessas lâminas visuais.

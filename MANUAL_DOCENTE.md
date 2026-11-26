@@ -1,6 +1,6 @@
-# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0 Multi-UC)
+# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.1 Multi-UC)
 
-Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL` e importação direta em 4 colunas no **Moodle PT-BR**).
+Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.1)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, suporte a blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
 
 ---
 
@@ -96,14 +96,26 @@ O módulo `app/indexar_fontes.py` alimenta o Marvin em duas camadas explícitas 
 
 ## 4. Cadastro da Turma UNIFESP (LGPD) e Consolidação Moodle PT-BR
 
-### 4.1 Lista de Estudantes (`listadeestudanteuc.csv` / `.xlsx` ou `ra,nome_completo`)
+### 4.1 Lista de Estudantes (`listadeestudanteuc.csv` / `.xlsx`, `ra,nome_completo` e Blocos `# <TURNO>`)
 Coloque o arquivo exportado do sistema da UNIFESP diretamente em `uc/<UC>/config/` (todos bloqueados no `.gitignore`):
 1. `turma_autorizada.xlsx` → 2. `turma_autorizada.csv` → 3. `listadeestudanteuc.xlsx` → 4. `listadeestudanteuc.csv`.
 
+O carregador `app/turma_loader.py` também reconhece:
+- **Marcadores de turno iniciados por `#`** após a linha de cabeçalho (ex.: `# VESPERTINO`, `# NOTURNO`, `## Vespertino`), atribuindo o turno correspondente aos estudantes abaixo sem criar registros falsos;
+- **Coluna explícita opcional** `turno` / `turma` / `bloco` em arquivos `.csv` ou `.xlsx`;
+- **Metadado institucional UNIFESP** `"Turno","..."` nas linhas iniciais de `listadeestudanteuc.csv`/`.xlsx`.
+
 Para gerar o bloco TOML limpo de `TURMA_AUTORIZADA_CSV` para o Streamlit Community Cloud:
 ```bash
+# Turma única (ex.: Perfilagem, Geof_HC, Geof_Amb)
 /home/fabio/venvs/projeto42/bin/python app/turma_loader.py \
   --entrada uc/Geof_HC/config/listadeestudanteuc.xlsx \
+  --gerar-secrets
+
+# Turma com múltiplos turnos/blocos (ex.: Geof_Mar — VESPERTINO e NOTURNO)
+/home/fabio/venvs/projeto42/bin/python app/turma_loader.py \
+  --bloco VESPERTINO:uc/Geof_Mar/config/lista_vespertino.csv \
+  --bloco NOTURNO:uc/Geof_Mar/config/lista_noturno.csv \
   --gerar-secrets
 ```
 
@@ -115,8 +127,8 @@ Para gerar o bloco TOML limpo de `TURMA_AUTORIZADA_CSV` para o Streamlit Communi
   --politica maior_nota
 ```
 Gera em `uc/<UC>/relatorios/`:
-- `moodle_import_notas.csv` (`utf-8-sig`, **4 colunas**: `Número de identificação,Nome completo,Nota_Projeto_42,Feedback_Projeto_42`);
-- `relatorio_docente_completo.xlsx` (**3 abas**: `Notas_Moodle`, `Analise_Processo` e `Feedback_App_Etapa6` com motivo de encerramento antecipado e sugestões obrigatórias de melhoria).
+- `moodle_import_notas.csv` (`utf-8-sig`, sempre com exatamente **4 colunas**: `Número de identificação,Nome completo,Nota_Projeto_42,Feedback_Projeto_42`, ordenado alfabeticamente em PT-BR ou por bloco + A–Z quando houver turnos);
+- `relatorio_docente_completo.xlsx` (**3 abas**: `Notas_Moodle`, `Analise_Processo` e `Feedback_App_Etapa6` com motivo de encerramento antecipado, sugestões obrigatórias de melhoria e coluna `Turno` incluída automaticamente quando a turma definir blocos/turnos, ordenada em A–Z dentro de cada turno).
 
 ---
 
@@ -149,7 +161,19 @@ ra,nome_completo
 202600002,Estudante Exemplo 2
 """
 ```
-- **Painel do Professor em cada app:** acesse `<URL_DO_APP>/?docente=1` e informe `DOCENTE_SENHA` na barra lateral.
+Para UCs com mais de um turno (como `Geof_Mar`), separe os blocos com marcadores `# <TURNO>` (gerados automaticamente por `--bloco ... --gerar-secrets`):
+```toml
+TURMA_AUTORIZADA_CSV = """
+ra,nome_completo
+# VESPERTINO
+202600001,Ágata Exemplo
+202600002,Zélia Exemplo
+# NOTURNO
+202600003,Érico Exemplo
+202600004,Fábio Exemplo
+"""
+```
+- **Painel do Professor em cada app:** acesse `<URL_DO_APP>/?docente=1` e informe `DOCENTE_SENHA` na barra lateral. As tabelas de **Notas** e **Feedbacks da Etapa 6** são exibidas automaticamente em **ordem alfabética PT-BR (A–Z)** (insensível a acentos) em todas as UCs — e **separadas por bloco de turno** (`VESPERTINO`, `NOTURNO`, etc., cada bloco em ordem A–Z, além de `Outros / Sem turno` somente se houver RA sem bloco) quando houver marcadores `# <TURNO>` definidos.
 
 ---
 
