@@ -114,7 +114,7 @@ def _eh_sessao_valida(dados: Any) -> bool:
 def _deve_ignorar_caminho(partes: Tuple[str, ...]) -> bool:
     for p in partes:
         p_low = p.lower()
-        if p_low in {"checkpoints", "ativas", "__macosx"} or p.startswith("."):
+        if p_low in {"checkpoints", "ativas", "estado", "__macosx"} or p.startswith("."):
             return True
     return False
 

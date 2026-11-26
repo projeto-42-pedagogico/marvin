@@ -27,6 +27,11 @@ import yaml
 from pydantic import BaseModel, Field
 
 try:
+    from app.conclusoes_store import (
+        ConclusaoJaRegistradaError,
+        consultar_conclusao,
+        registrar_conclusao,
+    )
     from app.indexar_fontes import NIVEL_COMPLEMENTAR, NIVEL_PRIMARIA, buscar_fontes, buscar_fontes_camadas
     from app.rubric_evaluator import (
         FATOR_NIVEL,
@@ -42,6 +47,11 @@ try:
     from app.uc_paths import resolver_caminhos_uc
     from app.well_context import ContextoCasoCarregado, WellContextLoader
 except ImportError:
+    from conclusoes_store import (
+        ConclusaoJaRegistradaError,
+        consultar_conclusao,
+        registrar_conclusao,
+    )
     from indexar_fontes import NIVEL_COMPLEMENTAR, NIVEL_PRIMARIA, buscar_fontes, buscar_fontes_camadas
     from rubric_evaluator import (
         FATOR_NIVEL,
@@ -251,6 +261,7 @@ class SocraticEngine:
         api_key: Optional[str] = None,
         modelos_por_estagio: Optional[Dict[int, str]] = None,
         pasta_logs_override: Optional[Path] = None,
+        usar_registro_remoto: Optional[bool] = None,
     ) -> None:
         self.base_dir = base_dir or Path(__file__).resolve().parent.parent
         self.caminhos = resolver_caminhos_uc(self.base_dir, uc)
@@ -261,6 +272,11 @@ class SocraticEngine:
         self.arquivo_indice = self.caminhos.arquivo_indice_fontes
         self.pasta_casos = self.caminhos.pasta_casos
         self.pasta_logs = pasta_logs_override or self.caminhos.pasta_logs
+        self.usar_registro_remoto: bool = (
+            (pasta_logs_override is None)
+            if usar_registro_remoto is None
+            else bool(usar_registro_remoto)
+        )
 
         self.perfis_cfg: Dict[str, Any] = yaml.safe_load(
             self.caminho_perfis.read_text(encoding="utf-8")
@@ -399,6 +415,22 @@ class SocraticEngine:
         sid = sessao_id or uuid.uuid4().hex[:8]
         ra_efetivo = (ra_matricula or aluno_id).strip()
         aluno_efetivo = (aluno_id or ra_matricula).strip()
+
+        reg_bloqueio = consultar_conclusao(
+            uc=self.uc,
+            caso_id=caso_id,
+            ra=ra_efetivo,
+            pasta_logs=self.pasta_logs,
+            usar_remoto=self.usar_registro_remoto,
+        )
+        if reg_bloqueio is not None:
+            raise ConclusaoJaRegistradaError(
+                uc=self.uc,
+                caso_id=caso_id,
+                ra=ra_efetivo,
+                registro=reg_bloqueio,
+            )
+
         self.sessao = self.evaluator.iniciar_sessao(
             sessao_id=sid,
             aluno_id=aluno_efetivo,
@@ -477,6 +509,21 @@ class SocraticEngine:
         self, ra_matricula: str, caso_id: str
     ) -> tuple[AvaliacaoSessao, List[Dict[str, Any]]]:
         """Restaura integralmente estado determinístico, sessão e mensagens_ui."""
+        reg_bloqueio = consultar_conclusao(
+            uc=self.uc,
+            caso_id=caso_id,
+            ra=ra_matricula,
+            pasta_logs=self.pasta_logs,
+            usar_remoto=self.usar_registro_remoto,
+        )
+        if reg_bloqueio is not None:
+            raise ConclusaoJaRegistradaError(
+                uc=self.uc,
+                caso_id=caso_id,
+                ra=ra_matricula,
+                registro=reg_bloqueio,
+            )
+
         caminho = self._caminho_checkpoint(ra_matricula, caso_id)
         if not caminho.exists():
             raise FileNotFoundError(
@@ -1513,8 +1560,15 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
 
         self.evaluator.consolidar_avaliacao(self.sessao, parecer_sintetico=parecer, marcar_fim=True)
         caminho = self.evaluator.salvar_sessao(self.sessao)
-        self.remover_checkpoint(
-            self.sessao.ra_matricula or self.sessao.aluno_id, self.sessao.caso_id
+        ra_chave = self.sessao.ra_matricula or self.sessao.aluno_id
+        self.remover_checkpoint(ra_chave, self.sessao.caso_id)
+        registrar_conclusao(
+            uc=self.uc,
+            caso_id=self.sessao.caso_id,
+            ra=ra_chave,
+            pasta_logs=self.pasta_logs,
+            sessao_id=self.sessao.sessao_id,
+            usar_remoto=self.usar_registro_remoto,
         )
         return caminho
 
@@ -1530,9 +1584,17 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
         parecer = parecer_final or self.ultimo_parecer or "Sessão finalizada pelo estudante."
         self.evaluator.consolidar_avaliacao(self.sessao, parecer_sintetico=parecer, marcar_fim=True)
         caminho = self.evaluator.salvar_sessao(self.sessao)
-        self.remover_checkpoint(
-            self.sessao.ra_matricula or self.sessao.aluno_id, self.sessao.caso_id
-        )
+        ra_chave = self.sessao.ra_matricula or self.sessao.aluno_id
+        self.remover_checkpoint(ra_chave, self.sessao.caso_id)
+        if self.sessao.avaliacao_aplicativo is not None:
+            registrar_conclusao(
+                uc=self.uc,
+                caso_id=self.sessao.caso_id,
+                ra=ra_chave,
+                pasta_logs=self.pasta_logs,
+                sessao_id=self.sessao.sessao_id,
+                usar_remoto=self.usar_registro_remoto,
+            )
         return caminho
 
 

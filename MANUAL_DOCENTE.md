@@ -1,6 +1,6 @@
-# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.3 Multi-UC)
+# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.5 Multi-UC)
 
-Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.3)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, **4 entrypoints dedicados** para deploy multi-app na branch `main` do Streamlit Cloud, suporte a blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
+Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.5)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, **4 entrypoints dedicados** para deploy multi-app na branch `main` do Streamlit Cloud, otimização de tokens, bloqueio de reenvio pós-Etapa 6 por `(UC, caso_id, RA)` com isenção de `202601`/`202602`, blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
 
 ---
 
@@ -26,6 +26,7 @@ projeto_42/
 ├── app/                                # Motor único compartilhado pelas 4 UCs
 │   ├── uc_paths.py                     # Resolvedor central (PROJETO42_UC, fontes_slides, material_central)
 │   ├── turma_loader.py                 # Leitor universal de turmas UNIFESP (.csv/.xlsx) + CLI --gerar-secrets
+│   ├── conclusoes_store.py             # Bloqueio durável pós-Etapa 6 por (UC, caso, RA) + sync GitHub SHA-256
 │   ├── indexar_fontes.py               # Curador em 2 camadas (Slides da UC + acervo 98_MATERIAL via BM25)
 │   ├── well_context.py                 # Carregador PDF dinâmico (170 DPI), LAS, DLIS e fórmulas LaTeX
 │   ├── rubric_evaluator.py             # Modelos Pydantic e cálculo determinístico 0,00–10,00
@@ -65,6 +66,7 @@ projeto_42/
   - `"Não sei"` / `"Pular"`: curto-circuito instantâneo com **zero chamadas à API Gemini**, registra `0,00 pt`, sugere revisão do slide da UC e avança.
   - **Encerramento antecipado (`⏹️ Encerrar Avaliação (Incompleta)`):** preserva a nota parcial conquistada, redireciona para a **Etapa 6** solicitando o motivo da interrupção e mantém classificação `Incompleta` no relatório docente.
   - **Etapa 6 com melhoria obrigatória:** exige preenchimento não vazio do campo *"O que podemos melhorar no Marvin ou no aplicativo para a próxima edição? (obrigatório)"* antes de liberar o download do comprovante `.JSON` (mantendo retrocompatibilidade total com `.JSON` antigos).
+  - **Envio único pós-Etapa 6 por `(UC, caso_id, RA)` (`v3.0.5`):** assim que um estudante regular envia a Etapa 6 de um caso, sua matrícula fica bloqueada para **novos envios naquele caso específico** (mantendo retomada livre antes da Etapa 6, acesso normal a outros casos futuros e download do comprovante se disponível em disco). Os RAs de teste **`202601` e `202602`** são sempre isentos. O docente pode consultar ou remover pontualmente o bloqueio de qualquer RA dentro da área autenticada do Painel do Professor (`🔓 Controle de Conclusões e Desbloqueio Pontual`).
 
 ---
 
@@ -178,7 +180,15 @@ ra,nome_completo
 202604,Fábio Exemplo
 """
 ```
-- **Painel do Professor em cada app:** acesse `<URL_DO_APP>/?docente=1` e informe `DOCENTE_SENHA` na barra lateral. As tabelas de **Notas** e **Feedbacks da Etapa 6** são exibidas automaticamente em **ordem alfabética PT-BR (A–Z)** (insensível a acentos) em todas as UCs — e **separadas por bloco de turno** (`VESPERTINO`, `NOTURNO`, etc., cada bloco em ordem A–Z, além de `Outros / Sem turno` somente se houver RA sem bloco) quando houver marcadores `# <TURNO>` definidos.
+Para garantir que o **bloqueio pós-Etapa 6 sobreviva a reinícios de container no Streamlit Community Cloud**, adicione também (opcional) nos Secrets dos apps:
+```toml
+PROJETO42_GITHUB_TOKEN = "github_pat_seu_token_com_contents_write"
+PROJETO42_GITHUB_REPO = "faperosi/Projeto_42"
+PROJETO42_GITHUB_BRANCH = "estado-conclusoes"   # Branch separada da main (não dispara redeploy)
+```
+*(LGPD: o arquivo remoto armazena exclusivamente hashes SHA-256 de `(UC, caso_id, RA)`, sem nenhum nome ou matrícula em texto claro. Se essas chaves não forem definidas, o bloqueio continua funcionando normalmente via arquivo local `uc/<UC>/logs_processo/estado/conclusoes_etapa6.json`.)*
+
+- **Painel do Professor em cada app:** acesse `<URL_DO_APP>/?docente=1` e informe `DOCENTE_SENHA` na barra lateral. Além das tabelas de **Notas** e **Feedbacks da Etapa 6** em **ordem alfabética PT-BR (A–Z)** (ou **separadas por bloco de turno** `VESPERTINO`, `NOTURNO`, etc., quando definidos), o painel conta com a seção autenticada **`🔓 Controle de Conclusões e Desbloqueio Pontual`** para consultar o status de um RA ou liberá-lo para refazer um caso em caso de problema técnico real (preservando os logs anteriores).
 
 ---
 

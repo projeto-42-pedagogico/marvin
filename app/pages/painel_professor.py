@@ -27,12 +27,21 @@ import pandas as pd
 import streamlit as st
 
 import app.socratic_engine as socratic_engine_mod
+from app.conclusoes_store import (
+    RAS_ISENTOS_BLOQUEIO,
+    consultar_conclusao,
+    listar_conclusoes_locais,
+    obter_config_github,
+    ra_isento_bloqueio,
+    remover_conclusao,
+)
 from app.turma_loader import (
     carregar_turma_autorizada,
     chave_ordenacao_ptbr,
     obter_blocos_ordenados,
 )
 from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc, resolver_nome_uc
+from app.well_context import WellContextLoader
 
 if not hasattr(socratic_engine_mod, "higienizar_texto_marvin"):
     try:
@@ -404,6 +413,95 @@ def _gerar_zip_todos_jsons(pasta_logs: Path) -> bytes:
     return buffer.getvalue()
 
 
+def _renderizar_controle_bloqueios_docente(caminhos: CaminhosUC) -> None:
+    """
+    Seção autenticada do Painel do Professor para consultar e desbloquear
+    pontualmente um RA que já enviou a Etapa 6 (sem apagar logs JSON de auditoria).
+    """
+    cfg_gh = obter_config_github()
+    modo_persist = (
+        f"Local + GitHub (`{cfg_gh['repo']}@{cfg_gh['branch']}` — apenas hashes SHA-256)"
+        if cfg_gh
+        else "Local em disco (`logs_processo/estado/`)"
+    )
+    conclusoes_locais = listar_conclusoes_locais(caminhos.pasta_logs, uc=caminhos.nome)
+    casos_disp = WellContextLoader(caminhos.pasta_casos).listar_casos_disponiveis()
+    opcoes_casos = [c["caso_id"] for c in casos_disp]
+    isentos_fmt = ", ".join(sorted(RAS_ISENTOS_BLOQUEIO))
+
+    with st.expander(
+        f"🔓 Controle de Conclusões e Desbloqueio Pontual — Etapa 6 ({len(conclusoes_locais)} registro(s) local(is))",
+        expanded=False,
+    ):
+        st.caption(
+            f"**Persistência ativa:** {modo_persist} • **RAs de teste sempre isentos:** `{isentos_fmt}`"
+        )
+        if conclusoes_locais:
+            st.dataframe(
+                pd.DataFrame(conclusoes_locais)[["caso_id", "ra", "sessao_id", "concluido_em_iso"]],
+                hide_index=True,
+                **_STRETCH_KW,
+            )
+
+        with st.form(f"form_desbloqueio_docente_{caminhos.nome}"):
+            col_c, col_r = st.columns([1.2, 1.0])
+            with col_c:
+                if opcoes_casos:
+                    caso_alvo = st.selectbox("Caso de Estudo:", options=opcoes_casos)
+                else:
+                    caso_alvo = st.text_input("Caso de Estudo (caso_id):").strip()
+            with col_r:
+                ra_alvo = st.text_input(
+                    "RA do Estudante:",
+                    placeholder="Digite o RA para consultar ou desbloquear",
+                ).strip()
+
+            b1, b2 = st.columns(2)
+            consultar_btn = b1.form_submit_button("🔍 Consultar Status", **_STRETCH_KW)
+            desbloquear_btn = b2.form_submit_button("🔓 Desbloquear RA para Novo Envio", **_STRETCH_KW)
+
+        if consultar_btn or desbloquear_btn:
+            if not ra_alvo or not caso_alvo:
+                st.warning("Informe o Caso de Estudo e o RA do estudante.")
+            elif ra_isento_bloqueio(ra_alvo):
+                st.info(
+                    f"ℹ️ O RA `{ra_alvo}` faz parte dos RAs de teste isentos (`{isentos_fmt}`) e nunca é bloqueado."
+                )
+            elif consultar_btn:
+                reg = consultar_conclusao(
+                    uc=caminhos.nome,
+                    caso_id=caso_alvo,
+                    ra=ra_alvo,
+                    pasta_logs=caminhos.pasta_logs,
+                    forcar_remoto=True,
+                )
+                if reg is not None:
+                    st.warning(
+                        f"🔒 RA `{ra_alvo}` está **bloqueado** para `{caso_alvo}` "
+                        f"(origem: `{reg.get('origem', 'local')}` • registrado em `{reg.get('concluido_em_iso', '—')}`)."
+                    )
+                else:
+                    st.success(f"✅ RA `{ra_alvo}` está **liberado** para o caso `{caso_alvo}`.")
+            elif desbloquear_btn:
+                res = remover_conclusao(
+                    uc=caminhos.nome,
+                    caso_id=caso_alvo,
+                    ra=ra_alvo,
+                    pasta_logs=caminhos.pasta_logs,
+                )
+                if res["removido_local"] or res["removido_remoto"]:
+                    st.success(
+                        f"🔓 Bloqueio removido para RA `{ra_alvo}` no caso `{caso_alvo}` "
+                        f"(local: {'sim' if res['removido_local'] else 'não'}, "
+                        f"remoto: {'sim' if res['removido_remoto'] else 'não'}). "
+                        "Os logs de auditoria anteriores foram preservados."
+                    )
+                else:
+                    st.info(
+                        f"Nenhum bloqueio ativo encontrado para RA `{ra_alvo}` no caso `{caso_alvo}`."
+                    )
+
+
 def renderizar_painel_professor(
     modo_atual: Optional[str] = None,
     uc: Optional[str] = None,
@@ -452,6 +550,8 @@ def renderizar_painel_professor(
         turma_ref=turma_ref,
     )
     blocos_uc = _obter_sequencia_blocos(turma_ref, df, df_etapa6)
+
+    _renderizar_controle_bloqueios_docente(caminhos)
 
     if checkpoints_ativos:
         with st.expander(

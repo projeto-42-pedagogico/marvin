@@ -30,6 +30,10 @@ import yaml
 
 import app.socratic_engine as socratic_engine_mod
 import app.pages.painel_professor as painel_professor_mod
+from app.conclusoes_store import (
+    ConclusaoJaRegistradaError,
+    consultar_conclusao,
+)
 from app.rubric_evaluator import (
     AvaliacaoAplicativo,
     AvaliacaoSessao,
@@ -634,20 +638,23 @@ def _iniciar_nova_sessao(
     ra: str,
     nome: str,
     email: str,
-) -> None:
+) -> bool:
     engine = SocraticEngine(
         base_dir=BASE_DIR,
         uc=uc_ativa,
         modo_avaliacao=modo_atual,
         api_key=api_key,
     )
+    try:
+        engine.iniciar_sessao(
+            caso_id=caso_id,
+            ra_matricula=ra,
+            nome_aluno=nome,
+            email_aluno=email,
+        )
+    except ConclusaoJaRegistradaError:
+        return False
     engine.remover_checkpoint(ra, caso_id)
-    engine.iniciar_sessao(
-        caso_id=caso_id,
-        ra_matricula=ra,
-        nome_aluno=nome,
-        email_aluno=email,
-    )
     abertura = higienizar_texto_marvin(engine.gerar_mensagem_abertura())
     msgs = [{"role": "assistant", "content": abertura, "fontes": []}]
     engine.salvar_checkpoint(mensagens_ui=msgs)
@@ -657,6 +664,7 @@ def _iniciar_nova_sessao(
     st.session_state.log_salvo_path = None
     st.session_state.aviso_recuperacao = None
     st.session_state.chave_aluno_caso = f"{uc_ativa}_{ra}_{caso_id}_{modo_atual}"
+    return True
 
 
 def _retomar_sessao_checkpoint(
@@ -665,14 +673,17 @@ def _retomar_sessao_checkpoint(
     api_key: str,
     caso_id: str,
     ra: str,
-) -> None:
+) -> bool:
     engine = SocraticEngine(
         base_dir=BASE_DIR,
         uc=uc_ativa,
         modo_avaliacao=modo_atual,
         api_key=api_key,
     )
-    _, msgs = engine.carregar_checkpoint(ra, caso_id)
+    try:
+        _, msgs = engine.carregar_checkpoint(ra, caso_id)
+    except ConclusaoJaRegistradaError:
+        return False
     for m in msgs:
         if m.get("role") == "assistant":
             m["content"] = higienizar_texto_marvin(m.get("content", ""))
@@ -690,6 +701,7 @@ def _retomar_sessao_checkpoint(
             f"**Etapa {engine.estagio_atual}/5 • Questão {engine.questao_atual_no_estagio}/{engine.questoes_no_estagio_atual}**."
         )
     st.session_state.chave_aluno_caso = f"{uc_ativa}_{ra}_{caso_id}_{modo_atual}"
+    return True
 
 
 def _carregar_sessao_entregue(
@@ -948,9 +960,22 @@ def renderizar_pagina_tutor() -> None:
         sessao_em_curso = sessao_carregada_correta and not engine_sessao.sessao_concluida
 
         tem_cp = _tem_checkpoint_disco(caminhos, ra_confirmado, caso_selecionado) if ra_valido else False
+        bloqueio_conclusao = (
+            consultar_conclusao(
+                uc=caminhos.nome,
+                caso_id=caso_selecionado,
+                ra=ra_confirmado,
+                pasta_logs=caminhos.pasta_logs,
+            )
+            if ra_valido
+            else None
+        )
+        esta_bloqueado_caso = bloqueio_conclusao is not None
 
         st.divider()
-        if ra_valido and tem_cp and not sessao_em_curso:
+        if ra_valido and esta_bloqueado_caso:
+            st.info("🔒 Envio final (Etapa 6) já registrado para este caso.")
+        elif ra_valido and tem_cp and not sessao_em_curso:
             if st.button("▶️ Retomar sessão em andamento", type="primary", key="sb_retomar", **_STRETCH_KW):
                 _retomar_sessao_checkpoint(uc_ativa, modo_atual, api_key_padrao, caso_selecionado, ra_confirmado)
                 st.rerun()
@@ -1021,6 +1046,28 @@ def renderizar_pagina_tutor() -> None:
 
         caminho_ant = _buscar_finalizada_disco(caminhos, ra_confirmado, caso_selecionado)
 
+        if esta_bloqueado_caso:
+            data_iso = str((bloqueio_conclusao or {}).get("concluido_em_iso") or "").strip()
+            detalhe_data = f" em `{data_iso[:19].replace('T', ' ')} UTC`" if data_iso else ""
+            st.warning(
+                f"🔒 **Avaliação já enviada para este caso de estudo (`{caso_selecionado}`).**\n\n"
+                f"O envio final (Etapa 6) para a matrícula **`{ra_confirmado}`** já foi registrado{detalhe_data}. "
+                f"Cada estudante pode realizar apenas **1 envio por caso de estudo**.\n\n"
+                f"Se houve algum problema técnico que exija refazer a atividade, procure o docente responsável."
+            )
+            if caminho_ant is not None:
+                if st.button(
+                    "📄 Visualizar / Baixar Comprovante da Entrega",
+                    type="primary",
+                    key="main_ver_comprovante_bloqueado",
+                    **_STRETCH_KW,
+                ):
+                    _carregar_sessao_entregue(
+                        uc_ativa, modo_atual, api_key_padrao, caminho_ant, caso_selecionado, ra_confirmado
+                    )
+                    st.rerun()
+            return
+
         if tem_cp:
             st.warning(
                 "⏳ **Foi encontrada uma sessão em andamento salva para sua matrícula!** "
@@ -1071,6 +1118,15 @@ def renderizar_pagina_tutor() -> None:
         return
 
     engine: SocraticEngine = st.session_state.engine
+
+    if esta_bloqueado_caso and not engine.sessao_concluida:
+        st.title(f"🤖 Tutor Socrático Marvin — Projeto 42 ({uc_ativa})")
+        st.warning(
+            f"🔒 **Avaliação já enviada para o caso `{caso_selecionado}`.**\n\n"
+            f"O envio final (Etapa 6) para a matrícula **`{ra_confirmado}`** já foi registrado em outra sessão/aba. "
+            f"Cada estudante pode enviar apenas uma vez por caso de estudo."
+        )
+        return
 
     # ── Cabeçalho Determinístico + Toggle Rápido de Visualização ──
     col_tit, col_btn_end = st.columns([2.6, 1.4])
