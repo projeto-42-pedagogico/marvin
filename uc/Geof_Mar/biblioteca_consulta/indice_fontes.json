@@ -1,6 +1,6 @@
 {
   "versao_indice": "3.0",
-  "gerado_em_iso": "2026-11-26T10:26:34.816116+00:00",
+  "gerado_em_iso": "2026-11-26T11:25:55.957101+00:00",
   "uc": "Geof_Mar",
   "modo_selecao": "todos_da_pasta",
   "metodos_uc": [
@@ -21,28 +21,28 @@
     "magnetico",
     "profundidade",
     "gravidade",
-    "medicao",
-    "tempo",
-    "tiro",
     "onda",
-    "magnetica",
+    "tempo",
+    "medicao",
     "velocidade",
+    "tiro",
     "densidade",
+    "resolucao",
+    "magnetica",
     "ondas",
+    "frequencia",
+    "fonte",
     "magneticos",
     "polos",
-    "correcao",
-    "fonte",
     "variacoes",
+    "correcao",
+    "energia",
+    "sismico",
     "geofones",
-    "intercept",
-    "frequencia",
     "variacao",
-    "anomalia",
-    "externo",
-    "forca",
-    "time",
-    "aplicacao"
+    "intercept",
+    "notebook",
+    "gemini"
   ],
   "total_arquivos": 14,
   "total_arquivos_primarios": 12,
@@ -166,7 +166,7 @@
       "tipo": "pagina",
       "nivel_fonte": "secundaria_complementar",
       "trechos_selecionados": 24,
-      "relevancia_max": 0.8924
+      "relevancia_max": 0.8923
     },
     {
       "arquivo": "Marine-Geophysics_Jones.pdf",
@@ -175,7 +175,7 @@
       "tipo": "pagina",
       "nivel_fonte": "secundaria_complementar",
       "trechos_selecionados": 31,
-      "relevancia_max": 0.9301
+      "relevancia_max": 0.93
     }
   ],
   "entradas": [
@@ -2625,9 +2625,9 @@
       "numero_pdf": 1,
       "numero_referencia": 1,
       "rotulo_citacao": "Slide 1 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Investigação da Subsuperfície",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Investigação da Subsuperfície e Camadas Geológicas Módulo 3: A Jornada Sísmica da Física Acústica à Interpretação Geológica INSTRUTOR | OCEANOGRAFIA GEOFÍSICA"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p2",
@@ -2639,9 +2639,9 @@
       "numero_pdf": 2,
       "numero_referencia": 2,
       "rotulo_citacao": "Slide 2 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "A Agua Oculta 0 Fundo, mas Conduz 0 Som",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "a A Agua Oculta 0 Fundo, mas Conduz 0 Som o Para enxergar através de centenas ou milhares de metros de água — e penetrar os sedimentos abaixo — substituímos a luz pelo som. A sísmica rasa é a nossa ferramenta de visão indireta, revelando a arquitetura do substrato marinho em alta resolução. (Gemini Notebook O estudo geológico terrestre baseia-se na observação direta e no mapeamento de afloramentos. No ambiente marinho, a coluna d'água atua como uma barreira visual impenetrável."
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p3",
@@ -2653,9 +2653,9 @@
       "numero_pdf": 3,
       "numero_referencia": 3,
       "rotulo_citacao": "Slide 3 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "A Anatomia do Pulso Sísmico no Fundo do Mar",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "A Anatomia do Pulso Sísmico no Fundo do Mar ¢ um Velocidade (v): A rapidez com que a onda elástica atravessa esse material (na água = 1500 m/s; em sedimentos consolidados >2000 m/s). A interação entre essas duas variáveis define se o som continuará descendo ou retornará ao navio. Densidade (p): A massa do material por unidade de volume (ex: lodo mole vs. rocha vulcânica dura). 18 Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p4",
@@ -2667,9 +2667,9 @@
       "numero_pdf": 4,
       "numero_referencia": 4,
       "rotulo_citacao": "Slide 4 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Impedância Acústica (Z): A Resistência do Meio",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Impedância Acústica (Z): A Resistência do Meio A É Onde Z é a Impedância, p é a seaceen do meio, e v é a velocidade da onda. ÁGUA Z1 SEDIMENTO Z2 ROCHA Z3 O Paradigma Sísmico: Nós não enxergamos areia ou argila. O que os equipamentos registram são contrastes de impedância acústica entre camadas adjacentes. Se duas camadas geológicas distintas tiverem a mesma densidade e velocidade, elas serão invisíveis ao sonar acústico."
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p5",
@@ -2681,9 +2681,9 @@
       "numero_pdf": 5,
       "numero_referencia": 5,
       "rotulo_citacao": "Slide 5 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "O Coeficiente de Reflexão (R): A Matemática do Eco",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "O Coeficiente de Reflexão (R): A Matemática do Eco Onda Onda Onda Incidente Incidente Refletida Z1 Onda Onda Transmitida Transmitida Eco Fraco Eco Forte Amplitude Direta: Quanto maior a diferença de Inversão de Fase: Se o som passa de um meio denso impedância acústica entre os meios, maior será a para um menos denso (Z,>Z,), ocorre uma reflexão amplitude da onda refletida. com fase invertida (crucial para detectar gás). (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p6",
@@ -2695,9 +2695,9 @@
       "numero_pdf": 6,
       "numero_referencia": 6,
       "rotulo_citacao": "Slide 6 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "O Grande Dilema: Resolução vs. Penetração",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "O Grande Dilema: Resolução vs. Penetração A escolha do equipamento sísmico é sempre um compromisso físico inescapável regido pela frequência do pulso acústico. (=== Espectro de Baixa Frequência (Ex: 50 Hz) Vantagem: Baixa atenuação. A onda penetra quilômetros na crosta terrestre. Desvantagem: Baixa resolução (dezenas de metros). Camadas finas tornam-se invisíveis. Penetração (m) 10km 1km 3 s 3 10m im RESOLUÇÃO im 10cm 1em PENETRAÇÃO tem 1k Frequência Acústica (Hz) 10k Hz Resolução (cm) | Espectro de Alta Frequência (Ex: 10 kHz) | Vantagem: Alta resolução vertical (centimetros). Refletores finos são mapeados. Desvantagem: Alta atenuação acústica. A onda perde energia rapidamente e penetra apenas os primeiros | metros do sedimento. 18 Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p7",
@@ -2709,9 +2709,9 @@
       "numero_pdf": 7,
       "numero_referencia": 7,
       "rotulo_citacao": "Slide 7 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Os Limites da Visão: Critérios de Rayleigh e Fresnel",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Os Limites da Visão: Critérios de Rayleigh e Fresnel E Ma 12 Zona de Fresnel (w,) Resolução Vertical (Critério de Rayleigh): A espessura mínima que uma camada deve ter para que o topo e a base sejam vistos como dois refletores distintos é 1/4 da longitude de onda (A/4). Abaixo disso, ns ocorre interferência destrutiva. Exemplo prático: a 100 Hz, o limite de resolução é de = 12 metros. Resolução Horizontal (Zona de Fresnel): A onda sísmica não atinge o fundo como um ponto de laser, mas como uma lanterna. A primeira Zona de Fresnel (w, = (2zA)'/?) 9 define o raio de reflexão primária. Objetos menores que esta zona não são resolvidos individualmente. o o Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p8",
@@ -2723,9 +2723,9 @@
       "numero_pdf": 8,
       "numero_referencia": 8,
       "rotulo_citacao": "Slide 8 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Arquitetura do Sistema de Aquisição Sísmica",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Arquitetura do Sistema de Aquisição Sísmica 1. Geração 2. Propagação 3. Reflexão 4. Recepção 5. Conversão (Fonte) (Meio) (Alvo) (Sensores) (A/D) 0111010110 VN 0101001000 Ss 9910101010 = —> »)) — —> —> AU l-sec.v, 1001001001 © ih 1. Geração (Fonte) 2. Propagação (Meio) 3. Reflexão (Alvo) 4. Recepção (Sensores) 5. Conversão (A/D) Pulso elétrico, A onda viaja pela Contrastes de Hidrofones Sinais analógicos são mecânico ou ar coluna d'água e impedância (Streamers) captam amplificados, comprimido gera a interage com o leito refletem porções da as variações digitalizados (ex: onda acústica. marinho e energia de volta à de pressão. formato SEG-Y) e subsuperfície. superfície. empilhados. Todo levantamento geofísico marinho opera sob esta mesma cadeia linear de arquitetura de informação. (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p9",
@@ -2737,9 +2737,9 @@
       "numero_pdf": 9,
       "numero_referencia": 9,
       "rotulo_citacao": "Slide 9 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "O Arsenal Emissor: Fontes Acústicas Impulsivas",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "O Arsenal Emissor: Fontes Acústicas Impulsivas Para penetrar além dos sedimentos superficiais, utilizamos fontes impulsivas que geram alta energia em banda larga, geralmente operando abaixo de 20 kHz. Boomers (Eletromecânicos) Sparkers (Faísca Elétrica) Airguns (Ar Comprimido) * Mecanismo: Placas metálicas repelidas violentamente por bobinas magnéticas. e Perfil: Alta resolução rasa. Frequências médias-altas. * Mecanismo: Descarga elétrica direta na água do mar vaporiza a água, criando uma bolha expansiva. ¢ Perfil: Excelente para penetração intermediária em plataformas continentais. —— —_ ¢ Mecanismo: Liberação súbita de ar a alta pressão (ex: 2000 psi) criando cavitação. ? e Perfil: Foco em sísmica profunda (indústria de óleo/gás). Pulsos de baixa frequência e altíssima energia. o (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p10",
@@ -2751,9 +2751,9 @@
       "numero_pdf": 10,
       "numero_referencia": 10,
       "rotulo_citacao": "Slide 10 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Foco Tecnológico: Sistema S-Boom (Applied Acoustics)",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Foco Tecnológico: Sistema S-Boom (Applied Acoustics) ES Ta Estudo de caso de uma fonte impulsiva de alta performance desenhada para refletividade multicanal em águas rasas a médias. Especificações Operacionais (Catamarã AA 252): - Potência de Transmissão: 222 dB re IuPa @ 1m - Energia Máxima: 1000 Joules (Descarga capacitiva). - Arquitetura: Composto por 3 placas Boomer trabalhando em uníssono. - Voltagem: Opera com impulsos letais de 3600 a 4000 Vdc. - Cadência: Taxa de tiro de até 3 Hz (3 pulsos por psegundo 012509). J para alta resolução geológ (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p11",
@@ -2765,9 +2765,9 @@
       "numero_pdf": 11,
       "numero_referencia": 11,
       "rotulo_citacao": "Slide 11 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Receptores: Os Ouvidos do Navio",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Receptores: Os Ouvidos do Navio O sinal refletido retorna à superfície com uma fração minúscula de sua energia original. Para captá-lo, utilizamos Hidrofones. O Princípio Piezoelétrico: Hidrofones são cristais (como titanato de bário) que geram uma micro- A Anatomia do Streamer: corrente elétrica quando submetidos às variações de pressão da onda sonora na água. Hidrofones individuais não são usados sozinhos. Eles são agrupados Conversores e alojados nestes cabos rebocados. Analógico-Digitais (A/D) Eles contêm seções ativas e controla- dores de profundidade (passarinhos) para evitar o ruído da superfície. (SS SSS Soo Revestimento flexível Preenchimento de óleo/gel Cabo de força/tensão (Mangueira) (Flutuabilidade e isolamento mecânico) (Strength member) AM Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p12",
@@ -2779,9 +2779,9 @@
       "numero_pdf": 12,
       "numero_referencia": 12,
       "rotulo_citacao": "Slide 12 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Prática de Campo: Streamer Geometrics MicroEel",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Prática de Campo: Streamer Geometrics MicroEel Como a teoria de arranjos se traduz em um equipamento leve de sismica rasa? 1,562 metros Intervalo entre Grupos —— = EE= = E = Arquitetura do Arranjo MicroEel: | - Seção Ativa: Composta por 12 canais independentes de gravação digital. | - Densidade de Sensores: 1 a 4 hidrofones conectado! em paralelo por grupo (canal). Agrupar | hidrofones ajuda a cancelar ruídos aleatórios da água (vn) e foca a sensibilidade na energia vertical. - Geometria de Espaçamento: Intervalo exato de 1,562 metros entre os grupos de hidrofones. Esse espaçamento dita a resolução espacial e a capacidade de processamento Common Mid-Point (CMP). & (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p13",
@@ -2793,9 +2793,9 @@
       "numero_pdf": 13,
       "numero_referencia": 13,
       "rotulo_citacao": "Slide 13 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Arquitetura de Aquisição: Single vs. Multichannel",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Arquitetura de Aquisição: Single vs. Multichannel Single-Channel (Monocanal): É aee m iso rio Configuração: Dezenas de metros, hidrofones Hydrophone array conectados em paralelo como se fossem um | único microfone gigante. RA; Vantagem: Simples, barato, processamento em Sea floor tempo real. Ideal para batimetria e perfis Sub-bottom reflector estratigráficos imediatos. radar ont’ Multichannel (Multicanal): Navigation receiver | CMP geometry Configuração: Múltiplos canais independentes Depth Magnetic Water tem, Depressor Active Passive controllers compass break Evnate section Sea floor Sub-bottom reflector separados por distancias conhecidas. Vantagem: Permite cobertura múltipla (o mesmo ponto no fundo é iluminado várias vezes de ângulos diferentes). Fundamental para cálculos de velocidade sísmica e supressão de ruídos/múltiplas durante o processamento. 19 Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p14",
@@ -2807,9 +2807,9 @@
       "numero_pdf": 14,
       "numero_referencia": 14,
       "rotulo_citacao": "Slide 14 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Perfiladores de Subfundo (SBP): O Raio-X Sedimentar",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Perfiladores de Subfundo (SBP): O Raio-X Sedimentar A sísmica de reflexão profunda (Airguns) busca bacias sedimentares inteiras para óleo e gás. Os Sub-Bottom Profilers (SBPs) são a evolução da acústica focada exclusivamente nos primeiros metros ou dezenas de metros do fundo marinho. Aplicações Primárias: - Processos de sedimentação e erosão recente. - Mapeamento de dutos e cabos submarinos. - Estudos de variação do nível do mar (estratigrafia de sequência rasa). Eles operam no limite do dilema Resolução/ - Prospecção de minerais pesados eareia Penetração, utilizando altas frequências e para dragagem. pulsos rigorosamente controlados. (E (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p15",
@@ -2821,9 +2821,9 @@
       "numero_pdf": 15,
       "numero_referencia": 15,
       "rotulo_citacao": "Slide 15 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "A Revolução CHIRP (Full Spectrum FM)",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "A Revolução CHIRP (Full Spectrum FM) Historicamente, para ter alta resolução, usava-se um pulso de altíssima frequência, mas ele morria rápido (baixa penetração). A tecnologia CHIRP resolve isso manipulando a matemática do sinal. Pulso Impulsivo Tradicional Varredura Modulada em Frequência (CHIRP) = . Em vez de um estalo curto, o CHIRP emite um pulso longo (ex: 20 ms a 50 ms). 2. Durante esse tempo, o pulso faz uma varredura modulada em frequência (ex: começa em 0.5 kHz e termina em 12 kHz sem parar). 3. No processamento (cross-correlation), o eco longo é ‘esmagado’ matematicamente em um pulso virtual ultra-curto. Resultado: Alta energia (penetração profunda) + Espectro Largo (resolução na casa dos centímetros). 19 Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p16",
@@ -2835,9 +2835,9 @@
       "numero_pdf": 16,
       "numero_referencia": 16,
       "rotulo_citacao": "Slide 16 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Raio-X Tecnológico: SBP EdgeTech 3200-XS",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Raio-X Tecnológico: SBP EdgeTech 3200-XS Um sistema CHIRP rebocado, projetado para flexibilidade entre média penetração e altíssima resolução. Ficha Técnica do Tow-Fish 512i: Sinal: Full Spectrum Chirp FM. Varredura de Frequências: Modulações entre 0.5 a 12.0 kHz (ex: pulsos de 0.5-8.0 kHz ao mesmo tempo que 2.0-12.0 kHz). Potência de Transmissão: 212 dB re 1uPa @ 1m. Profundidade: Pode ser rebocado a até 300m (para fugir do ruído de superficie) com operação máxima de 800m de profundidade local. Resolução Excepcional: Capaz de resolver camadas verticais de 8 centímetros (na varredura de 2-12 kHz). Arquivos gravados em JSF e SEG-Y. (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p17",
@@ -2849,9 +2849,9 @@
       "numero_pdf": 17,
       "numero_referencia": 17,
       "rotulo_citacao": "Slide 17 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Raio-X Tecnológico: SyQuest Bathy 2010PC",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Raio-X Tecnológico: SyQuest Bathy 2010PC Um sistema otimizado para levantamentos rasos (costeiros, portuários e rios), onde a extrema portabilidade e facilidade de instalação são essenciais. Ficha Técnica do Sistema (Fonte TR109): Sinal: Full spectrum Chirp FM focado. Frequência de Transmissão: 3,5 kHz (Frequência central padrão para excelente penetração em lamas costeiras). Profundidade Máxima: Operação em até 120 metros de lâmina d'água. Velocidade de Aquisição: Até 20 Hz (20 tiros por segundo), garantindo altíssima densidade de dados com o barco em movimento. Resolução Vertical: Mantém o padrão de excelência de 8 cm. Formatos ODC e SEG-Y. (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p18",
@@ -2863,9 +2863,9 @@
       "numero_pdf": 18,
       "numero_referencia": 18,
       "rotulo_citacao": "Slide 18 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Sismoestratigrafia: Lendo o Código do Subfundo",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Sismoestratigrafia: Lendo o Código do Subfundo A sísmica não revela idades absolutas ou o nome da rocha; ela revela a geometria da deposição. A Sismoestratigrafia traduz refletores acústicos em histórias geológicas. Lama Areia Cinza Vulcânica Terminações de Refletores: Onde as linhas acústicas se encontram (onlap, downlap, truncaturas) indicam antigas erosões ou mudanças abruptas no nível do mar. Discordâncias: Linhas fortes contínuas marcam grandes hiatos temporais na deposição (Superfícies delimitadoras de Sequências Deposicionais). Correlação Poço-Sísmica: Para transformar o ‘tempo’ acústico em “profundidade” real (metros) e litologia, os dados do SBP devem ser calibrados com testemunhos cilíndricos reais colhidos do fundo. (Gemini Notebook"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p19",
@@ -2877,9 +2877,9 @@
       "numero_pdf": 19,
       "numero_referencia": 19,
       "rotulo_citacao": "Slide 19 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Diagnosticando Alvos: Paleocanais e Gás Raso",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Diagnosticando Alvos: Paleocanais e Gás Raso Como as leis da Impedância revelam o invisível: = a Bright Spot Acoustic Blanking = 1. Paleocanais (Geomorfologia Soterrada): 2. Bolsões de Gás (0 Perigo Acústico): Rios antigos cortaram o sedimento durante períodos de A presença de gás biogênico ou termogênico derruba mar baixo. Quando o mar subiu, areia e cascalho (alta drasticamente a velocidade da onda (v) no poro. velocidade) preencheram os cortes de argila (baixa - Bright Spot: O coeficiente de reflexão salta para o negativo velocidade). A sísmica revela perfeitamente essas (R =-1), gerando um refletor super-forte com inversão de fase. cicatrizes em 'U' devido ao forte contraste lateral de - Acoustic Blanking: O gás absorve e espalha o resto da impedância. energia. Tudo abaixo fica cego (sombra acústica). 6"
     },
     {
       "id": "Geofísica_Acústica_Marinha.pdf::p20",
@@ -2891,9 +2891,9 @@
       "numero_pdf": 20,
       "numero_referencia": 20,
       "rotulo_citacao": "Slide 20 de Geofísica Acústica Marinha e Perfilagem de Subfundo (Geofísica_Acústica_Marinha.pdf)",
-      "titulo_secao": "",
+      "titulo_secao": "Síntese: A Matriz de Decisão Geofísica",
       "relevancia_curadoria": 1.0,
-      "texto": ""
+      "texto": "Síntese: A Matriz de Decisão Geofísica O sucesso na Oceanografia Geológica exige o alinhamento perfeito de três domínios. Nenhuma ferramenta faz tudo. e o do Alvo —»| | 3. A Escolha Tática (A Geologia) (O Equipamento) Como iluminamos o alvo? O que buscamos? Como o alvo reage? Qual será SBPs (EdgeTech, SyQuest) para Estratigrafia rasa de 10m? o contraste de Impedância? alta resolução rasa, ou sistemas Paleocanais? Gás profundo? Qual o compromisso exato impulsivos multicanais O alvo dita a física. necessário entre a Zona de (Airguns/Boomers com FresneleoCritériode |. 'Streamers) para energia bruta e Rayleigh? 4 remoção complexa de ruído. | “O fundo do mar é opaco para os olhos, mas transparente para a física.”"
     },
     {
       "id": "Intro_Geofisica_Mar.pdf::p1",
@@ -5300,7 +5300,7 @@
       "numero_referencia": 8,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 8)",
       "titulo_secao": "Preface",
-      "relevancia_curadoria": 0.8211,
+      "relevancia_curadoria": 0.8216,
       "texto": "Preface Preface to Computer Materials xix xxii 1 Approaching the Subsurface 1 1.1 What Are the Options? 1.2 Some Fundamental Considerations 1.3 Defining Objectives 1.4 Limitations 1.5 The Advantage of Multiple Methods 2 Seismic Exploration: Fundamental Considerations 7 Seismic Waves and Wave Propagation Wave Terminology Elastic Coefficients Seismic Waves Seismic Wave Velocities Ray Paths in Layered Materials Huygens' Principle Fermat's Principle Reflection Refraction Snell's Law Critical Refraction Diffraction Wave Arrivals at the Surface"
     },
     {
@@ -5314,7 +5314,7 @@
       "numero_referencia": 48,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 48)",
       "titulo_secao": "written as sin @,/sin 8, = Vl/V, where i represents incidence and r represents",
-      "relevancia_curadoria": 0.8118,
+      "relevancia_curadoria": 0.8121,
       "texto": "written as sin @,/sin 8, = Vl/V, where i represents incidence and r represents refraction. Because ray paths are confined to V, in reflection, Snell's Law reduces to sin 8, = sin 1 3 , ~ ~ ~ ,,. Up to this point we did not identify the incident and reflected or refracted waves as P- or S-waves; rather, we assumed that the incident and refracted/ reflected waves were of the same type. The actual situation is somewhat more corn- plex. A P-wave incident on a surface separating materials with different veloci- ties (and thus different elastic coefficients and densities) creates a disturbance that gives rise to a reflected P-wave and S-wave (Figure 2.15(b)) and a refracted P-wave and S-wave (Figure 2,15(d)). Snell's Law still applies to the angles of refraction and reflection of the S-waves. The only adjustment required is to sub- stitute the appropriate S-wave velocity. For example, the angle of refraction for the S-wave in Figure 2.15(d) is determined by the relationship sine V, IP -2 - \"Q., Vzs Similarly, an incident S-wave gives rise to reflected and refracted P-waves as well as reflected and refracted S-waves (Figure 2.15(c] and (el). Specific examples with values are illustrated i"
     },
     {
@@ -5328,7 +5328,7 @@
       "numero_referencia": 56,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 56)",
       "titulo_secao": "Because compressional waves have the greatest velocities, they arrive first",
-      "relevancia_curadoria": 0.8129,
+      "relevancia_curadoria": 0.8131,
       "texto": "Because compressional waves have the greatest velocities, they arrive first at a destination-whether it is a seismograph station on the other side of the world or a geophone located a few meters from a hammer blow. For a variety of reasons, shear wave arrivals are extremely difficult to detect at short distances from an energy source. Primarily because of this difficulty, seismic exploration methods concentrate almost exclusively on P-waves. S-waves provide additional important information (such as enabling the determination of elastic coefficient values for engineering purposes), and much research currently is taking place on S-wave applications. But due to their relatively minor role in common and routine seismic methods, S-waves will be mentioned only occasionally in the remainder of this text. Depending on field conditions, geometries, and equip- ment, however, S-waves will contribute their signature on seismic records, so we cannot ignore them entirely. What general major arrivals might we expect to see in a configuration such as that illustrated in Figure 2.20? If energy is imparted at or near the surface, a P-wave (the ground-coupled air wave) will activate sensors (geophone"
     },
     {
@@ -5342,7 +5342,7 @@
       "numero_referencia": 72,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 72)",
       "titulo_secao": "to the vertical so that horizontal ground motion cannot be measured. Geophones",
-      "relevancia_curadoria": 0.8092,
+      "relevancia_curadoria": 0.8091,
       "texto": "to the vertical so that horizontal ground motion cannot be measured. Geophones designed to measure shear waves are readily available, however, and function essentially the same as already described except that motion is constrained paral- lel to the horizontal. In marine surveying, unless geophones are placed on the lake bed or seafloor, conventional geophones obviously cannot be used. In this situa- tion hydrophones are the detector of choice. These contain piezoelectric materials that produce a potential difference when subjected to pressure. Pressure differ- ences occur in the water due to arriving reflected and refracted waves. One of the most important aspects of a given geophone is its natural frequency. This is the frequency for which the output of the geophone has the greatest value, as illustrated in Figure 2.30. Once such an oscillatory system is activated, it will continue to oscillate even when ground motion has ceased. If such a freely oscil- lating system were exposed to an arriving seismic pulse composed of many fre- quency components, the high response at the geophone's natural frequency and its continuing oscillations would make it impossible to faithfully record t"
     },
     {
@@ -5356,7 +5356,7 @@
       "numero_referencia": 95,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 95)",
       "titulo_secao": "You rnay havc noticed that the path of'the first critically refracted ray to arrive",
-      "relevancia_curadoria": 0.8045,
+      "relevancia_curadoria": 0.8046,
       "texto": "You rnay havc noticed that the path of'the first critically refracted ray to arrive at the surface is the same as a reflection that strikes the interface at the critical angle. Thus the reflected and refracted waves arrive at the same time at x,,,,. However, as we will later demonstrate, all other reflections arrive later than the critical refraction and so will not interfere with our analysis, which depends on the first wave arriving at each receiver. 3.2.6 Constructing a Travel-Time Curve from a Field Seismogram Now that you have a good grasp of the relationships that enable us to determine velocities and thickness for a single horizontal interface separating two differing materials, let's examine a field seismogram from a site with this subsurface geol- ogy. Figure 3.6 illustrates a straightforward example. Pertinent information is contained in the caption for this figure. Recall that we are interested in the time at which the first energy arrives at each geophone. In Figure 3.6 this is indicated by the first sharp downturn in each geophone's output and is marked by arrows to help you recognize this first break. CHAPTER 3 SEISMIC EXPLORATION: THE REFRACTION METHOD"
     },
     {
@@ -5370,7 +5370,7 @@
       "numero_referencia": 137,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 137)",
       "titulo_secao": "classic pattern, producing a two-segment travel-time curve. The last ray path to",
-      "relevancia_curadoria": 0.8168,
+      "relevancia_curadoria": 0.8169,
       "texto": "classic pattern, producing a two-segment travel-time curve. The last ray path to follow the normal state of affairs is QA. The position of A on the surface is con- trolled by hl and the critical angle, but it is extremely unlikely that a geophone will be located at this exact spot. In Figure 3.29 the last geophone to record head wave energy from the shallower portion of the interface is immediately to the left of A. Some wave energy follows the path PR, encounters the bottom of the step, produces diffractions, and travels along RS. That energy traveling along the deeper portion of the interface generates waves following such paths as RB and SG, which also will return at the critical angle. Once again the position of B on the surface is controlled by the critical angle and hl + z. At some point t o the right of B this energy arrives first. These arrival times plot along a straight line with slope 1/V2. Note that this line must be displaced later because ray paths such as SG are longer than ones such as QA. This later line has an intercept time of t,,, whereas the earlier line has an intercept time oft,,. If we compare QA and RB, we see that the difference in intercept times, t,, - t"
     },
     {
@@ -5384,7 +5384,7 @@
       "numero_referencia": 175,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 175)",
       "titulo_secao": "or if V , > V2. Actually, the factor controlling the partitioning of energy at an inter-",
-      "relevancia_curadoria": 0.806,
+      "relevancia_curadoria": 0.8061,
       "texto": "or if V , > V2. Actually, the factor controlling the partitioning of energy at an inter- face is known as acouslical impedance, which is the product of velocity and den- sity. Table 2.7 lists reflection coefficients for values of density and compressional wave velocity at normal incidence. If you reverse the density and velocity values assigned to the two layers, the only change in the value of the reflection coefficient is one of sign. Thus equivalent energy is reflected in either case, but waveforins exhibit a 180\" phase change. 4.1.3 Analysis of Arrival Times Because we intimated at the beginning of this chapter that a problem with the reflection method was identifying reflections on seismograms, it seems impor- tant to ask about the relation of reflection arrivals to those of other waves. If you remember some analytic geometry, you might recall that hyperbolas have asymptotes. The equation for the asymptote of a hyperbola of the form given in Equation 4.2 is If you substitute the values for a and b you determined placing Equation 4.1 in the form of Equation 4.2, you find that Equation 4.3 becomes which is the equation of a straight line passing through the origin with a slope o"
     },
     {
@@ -5398,7 +5398,7 @@
       "numero_referencia": 439,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 439)",
       "titulo_secao": "6.3",
-      "relevancia_curadoria": 0.8082,
+      "relevancia_curadoria": 0.8074,
       "texto": "6.3 Prepare a drift curve for the following data and make drift corrections. Convert your corrected data to milliGals. The data were collected by a gravimeter with a dial constant of 0.0869 mGal/dial division. Station Time Reading in Dial Divisions Base 11:20 GN1 11:42 GN2 12:14 GN3 12:37 GN4 12:59 Base 13:lO 6.4 You are measuring values of g in a drill hole. Refer to the diagram below and calculate the free-air and Bouguer corrections in measured g at posi- tions 1, 2, 3, and 4. Sea level is the reduction datum. The mass loss due to the drill hole is negligible. 6.5 What is the radius of the smallest equidimensional void (such as a cave) that can be detected by a gravity survey for which Bouguer gravity values have an accuracy of 0.05 mGal? Assume the voids are in limestone (den- sity = 2.7 g/cm3) and that void centers never are closer to the surface than 100 m. 6.6 In a region of gentle, nonplunging folds ore deposits are localized in anti- clinal crests of limestone beds. The center of the limestone bed in the crests is 1.5 krn beneath the surface. The form of the deposit can be approx- imated by a horizontal cylinder with a radius of 0.25 km. Because of time constraints, a grav"
     },
     {
@@ -5412,7 +5412,7 @@
       "numero_referencia": 444,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 444)",
       "titulo_secao": "R E F E R E N C E S C I T E D",
-      "relevancia_curadoria": 0.8605,
+      "relevancia_curadoria": 0.8602,
       "texto": "R E F E R E N C E S C I T E D Butler, Dwain K. 1984. Microgravimetric and gravity gradient techniques for detection of sub- surface cavities. Geophysics, v. 49,1084-96. Chandler, William E. Jr. 1978. Graben mechanics a t the junction of the Hartford and Deerfield Basins of the Connecticut Valley, Massachusetts. University of Massachusetts, Department of Geology and Geography Contribution no. 33. Grant, F.S., and G.F. West. 1965. Interpretation theory in applied geophysics. New York: McGraw-Hill. Hammer, Sigmund. 1939. Terrain corrections for gravimeter stations. Geophysics, v. 4, 184-94. Hubbert, M. King. 1948. Line-integral method of computing the gravimetric effects of two- dimensional masses. Geophysics, v. 13, 215-25. Kick, John F. 1985. Depth to bedrock using gravimetry. Geophysics: The Leading Edge of Exploration, Society of Exploration Geophysicists, v. 4, 38-42. Maslyn, R. Mark. 1984. Case histories of computers in oil exploration-polynomial trend sur- face analysis. Computer Oriented Geological Society Computer Contributions, v. 1, 12-19. Nettleton, L.L. 1942. Gravity and magnetics calculations. Geophysics, v. 7, 293-310. Nettleton, L.L. 1976. Gravity and magnetics in oil "
     },
     {
@@ -5426,7 +5426,7 @@
       "numero_referencia": 469,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 469)",
       "titulo_secao": "40,000 nT in a field of only 70,000 nT. In addition, the susceptibility of a sedimen-",
-      "relevancia_curadoria": 0.8048,
+      "relevancia_curadoria": 0.8039,
       "texto": "40,000 nT in a field of only 70,000 nT. In addition, the susceptibility of a sedimen- tary rock rarely would be greater than 0.0003 emu, but an average susceptibility for a basalt dike is likely to be 0.003 emu. The relative contributions of these two rock types to an induced magnetic field are vastly different. Typical densities for these same two rocks, however, are quite similar (2.65 g/cm3 versus 2.8 g/crn3). In essence, the elevation effect in magnetic exploration is \"lost in the noise,\" and, quite simply, it is not worth the effort to make the correction. We previously noted that substantial magnetic gradients can negatively affect magnetometer readings. Such gradients must be on the order of hundreds of nano- tesla per meter to pose a serious problem. These conditions normally arise only in areas of quite irregular topography when rocks of very high susceptibilities are at or near the surface or in areas of subdued topography when rocks of extremely high susceptibilities are present. In these situations a proton-precession magne- tometer would produce erratic readings for only very minor changes in position, which should alert any operator to the possible presence of gradien"
     },
     {
@@ -5440,7 +5440,7 @@
       "numero_referencia": 483,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 483)",
       "titulo_secao": "+x axis",
-      "relevancia_curadoria": 0.8178,
+      "relevancia_curadoria": 0.8174,
       "texto": "+x axis Magnetic north xis Some contours omitted for clarity Plane of dipole Inclination of dipole Contour interval = 0.2 nT FlGU RE 7.22 Contours of total-field anomaly intensities above a dipole polarized along its axis. Input parameters are similar to those in Table 7.2. proportional to the derivative of the gravity potential U in the direction of mag- netization or where w is the direction of magnetic polarization, assuming the body has uni- form susceptibility and density. Remembering that the direction of magnetiza- tion for our derivation is vertical or z, we define vertical- and horizontal-field anomalies, ZA and HA, as CHAPTER 7 EXPLORATION USING THE MAGNETIC METHOD"
     },
     {
@@ -5454,7 +5454,7 @@
       "numero_referencia": 543,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 543)",
       "titulo_secao": "performed at much higher frequencies, and usually much smaller spatial scales,",
-      "relevancia_curadoria": 0.8422,
+      "relevancia_curadoria": 0.8421,
       "texto": "performed at much higher frequencies, and usually much smaller spatial scales, than reflection seismology. The frequencies used for GPR range from approxi- mately 25 MHz to 1 GHz, with the higher frequencies offering higher resolution but less depth of penetration. We collect GPR data by moving a transmitter and receiver antenna over the area of interest, continuously broadcasting and receiv- ing the radar waves. The transmitter and receiver antenna are usually separated by a fixed distance and moved together in a constant-offset profile. Because GPR surveys are noninvasive, the ground is not disturbed by impact or insertion of electrodes. The noninvasive aspect of GPR surveys makes them popular for archae- ological and structural engineering applications. The most common mode of GPR data acquisition is reflection profiling (also called zero-offset profiling) (Figure 8.15 (a)). In GPR reflection profiling, many zero or near-zero offset traces are plotted sequentially. GPR reflection profiles can be gathered rapidly-at the speed of a slow walk-and can provide an imme- diate view of subsurface layering. This mode works well with horizontal or near- horizontal interfaces. In the prese"
     },
     {
@@ -5468,7 +5468,7 @@
       "numero_referencia": 600,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 600)",
       "titulo_secao": "Absolute gravity stations, establishing, in",
-      "relevancia_curadoria": 0.8128,
+      "relevancia_curadoria": 0.8125,
       "texto": "Absolute gravity stations, establishing, in exploration area, 374 Absorption, 40-42, 499, 507 energy losses due to, 42 Acoustical impedance, 156 Adachi, R., 100 Adachi equations, 100-102, 201 Aeromagnetic maps, value of, 450 Air guns, 48,49 Air wave, 20, 36, 36 Alternating current (AC), 504 Amargosa Desert Research Site (ADRS), GPR study at, 548 Ammeter, 315, 316 Amperes, 268 Ampere's Law, 502,509, 511 Amplitude, 9, 11, 502 Amplitude adjustments, 244 Analog to digital converter (AID converter), 5 7 Angle of incidence, 23, 30 Anomalous field, 444,448 Antiferromagnetic materials, magnetic domains in, 434, 435 Apparent conductivity, 516-1 7 Apparent resistivity: for constant-spread traverse, oriented perpendicular to vertical contact, 308 curves for, drawn by RESIST, 300 electrical resistivity and, 287, 302 electrode spacing and, 289, 290 plotting of, against electrode spacing, 299 quantitative interpretation of apparent resistivity curves: automated curve matching, 329-31 curve matching, 326-29 electrical resistivities of geologic materials, 324-25 empirical methods, 32 5-26 variation of, with electrode spacing for single horizontal interface, 298t Apparent resistivity curve: compari"
     },
     {
@@ -5482,7 +5482,7 @@
       "numero_referencia": 601,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 601)",
       "titulo_secao": "Belcourt, G., 543",
-      "relevancia_curadoria": 0.8924,
+      "relevancia_curadoria": 0.8923,
       "texto": "Belcourt, G., 543 Benchmarks, 374 Body waves, 17 Borehole radar velocity tomogram, karstic features in limestone shown in, 532 Bouguer, P., 360 Bouguer anomaly, 363,378,380, 383,390, 393, 399-409, 413-15 Bouguer anomaly curves, for horizontal cylinders with various radii, 385 Bouguer anomaly maps, for Easthampton and Mt. Holyoke Quadrangles (west- central Massachusetts), 405, 406 Bouguer correction, 360-64 relationships and notation used in derivation of, 361 terrain correction and, 365 Bouguer gravity anomalies, over sphere and horizontal cylinder, 382 Branham, K. L., 252 Brigham, Utah gravel pit, schematic diagram of stratigraphic layering of, 544 Brooks, M., 217 Bulk modulus, 12, 13, 18 Burial of known object, GPR velocity analysis and, 533 Buried stream channel, mapping, with use of resistivity, 334 Butler, D. K., 416 Cavendish. Lord. 350 Cavity detection, using reflective seismology, 249-52 CDP gathers, stacking, 238-39, 241,241 Chandler, W. E., Jr., 41 2 Chargeability, 339 Circuit, 510 Coal seams, faults cutting, 252, 252 Common-depth-point (CDP) data acquisition, for GPR, 529 Common-depth-point (CDP) method, 219, 225-29 - - -. Common-depth-point (CDP) profiling, 22 7-28 Comm"
     },
     {
@@ -5496,7 +5496,7 @@
       "numero_referencia": 602,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 602)",
       "titulo_secao": "Delay-time depths, refractor surface",
-      "relevancia_curadoria": 0.8065,
+      "relevancia_curadoria": 0.8066,
       "texto": "Delay-time depths, refractor surface constructed from, 126 Delay-time method, 120, 122-25 Delay-time relationships, syrnbols used in derivation of, 121 Delay times, refractor depths computed with, 125t Demagnetization effect, 455 Density contrast, 379 Depth/current electrode separation, 276 Depth of penetration, 508 Depth profiling, 306 Depth sections, 245-48,246, 247 Diamagnetic minerals, 434 Dielectric constant, 506 Dielectric pro erties, 505 -7 DIFFRACT, ~ 3 4 , 4 3 0 Diffraction, 29, 34, 34-35,35, 209-1 7,212, 214,215 Diffraction hyperbola, 537, 539 Diffraction travel times, 216t Digital recording, 56-59 Dip-angle method, 519 Dip move-out (DMO), 197,198, 199 Dipole-dipole array, 317, 318, 319, 339 Dipole equations, 444-46 parameters used in derivation of, 445 Dipole magnetized along its axis, 468 Dipole(s), 430 contours of total-field anomaly intensities above, 466 magnetic effect of, 457-65 magnetic field of, 462t magnet represented as assemblage of, 431 relationships and notation used to derive magnetic effect of, 465 relationships and notation used to derive magnetic field of, 461 total and vertical magnetic anomalies over, 464 Dipping dipole, intensities of vertical, horizo"
     },
     {
@@ -5510,7 +5510,7 @@
       "numero_referencia": 604,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 604)",
       "titulo_secao": "Faulted horizontal sheet",
-      "relevancia_curadoria": 0.8151,
+      "relevancia_curadoria": 0.8148,
       "texto": "Faulted horizontal sheet gravity effects of, 396 gravity over, 395t Fermat's principle, 22-23, 24, 26,27 Ferrimagnetic materials hysteresis curve for, in presence of magnetizing field, 436 magnetic domains in, 435, 435 Ferromagnetic minerals, magnetic domains in, 434, 435 Field procedures: electrical resistivity, 314 electrode configurations, 31 7-20 equipment, 315-16 surveying strategies, 321-22 electronic surveying: interpretation, 523 -24 profiling, 523 sounding, 52 1-22 gravity exploration: determining elevations, 3 73 -75 determining horizontal position, 3 75 drift and tidal effects, 370-73 establishing base stations, 373 selecting a reduction density, 376 survey procedure, 376,378 magnetic surveying: corrections for horizontal position, 452-54 diurnal corrections, 450-51 elevation corrections, 45 1-5 2 magnetic cleanliness, 450 reflective seismology: equipment, 217-19 geophone spreads, 219-29 refractive seismology: corrections to data, 134-36 equipment considerations, 130-31 geophone spread geometries and placements, 131-34 site selection and planning considerations, 129-30 Field seismograms from Connecticut Valley, Massachusetts, 76,88, 103,104, 166, 205 constructing travel-"
     },
     {
@@ -5524,7 +5524,7 @@
       "numero_referencia": 606,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 606)",
       "titulo_secao": "Half-maximum techniques:",
-      "relevancia_curadoria": 0.8679,
+      "relevancia_curadoria": 0.8677,
       "texto": "Half-maximum techniques: interpretation of gravity data, 41 0-1 1 interpretation of magnetic data, 484-85 Hammer, S., 365, 366 Head wave, 29,33, 36 arrival times for irregular refraction, 124t Hemispherical sink, with diameter greater than electrode spacing, 314 Hemispherical structures, 31 2-1 3 Henry (H), 507 Hertz (Hz), 10 Hinze, W. J., 417, 419 Homogeneous, isotropic earth, percentage of current's penetration of, 275t Hookean behavior, 11 Horizontal cylinder: Bouguer anomaly curves for, with various radii, 385 Bouguer gravity anomalies over, 382 gravity effect of, 383-86 gravity over, 384t Horizontal interface, single (electrical resistivity method), 280 apparent resistivity, 287 current distribution, 280-84 current flow lines and current density, 284-87 percentage of current penetrating below, 283t qualitative development of the resistivity pattern over a horizontal interface, 288-90 quantitative development of the resistivity pattern over a horizontal interface, 290-97 using RESIST, 297-301, A1 3-A16 Horizontal interface, single (reflective seismology): analysis of arrival times, 156-59 applying x2 - t2 method to field seismogram, 165-67 derivation of travel-time equation, 15"
     },
     {
@@ -5538,7 +5538,7 @@
       "numero_referencia": 607,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 607)",
       "titulo_secao": "Isolated polo, magnetic effect of, 456-57",
-      "relevancia_curadoria": 0.8108,
+      "relevancia_curadoria": 0.8103,
       "texto": "Isolated polo, magnetic effect of, 456-57 Isopach map, of Thomas Farm landfill, Indiana, 419 Isostasy, 369 Isostatic anomaly, 369 Jol, H. M., 543 Joya de Ceren site, El Salvador: electromagnetic survey of, 541, 543 GPR radargram from, 542 Karst, mapping using electricity-resistivity surveying, 335 Karst topography (Hardin County, Illinois), apparent resistivity curve for constant-spread traverse over, 337 Kearey, P., 21 7 Keller, G. V., 297 Kick, J. F., 415 Kimberlite exploration, Canada, GPR radargrams from, 545 Knapp, R. W., 249 Koehler, E, 194 LaCoste-Romberg gravimeter, 417 Landfill geometry: defining using gravity methods, 417-20 defining using magnetic methods, 493 Landfills, electromagnetic studies of, 546-48 Landsman, M., 397 Lankston, R. W., 138 Laterally varying velocity, 114-1 6 Laterologs, 519 Latitude, normal gravity, and position requirements, 358t Latitude effect, correcting for, 357 Law of Cosines, 183 Leachate plumes, generalized diagram of, in association with landfills, 336 Leap, D. I., 417, 419 Least time principle, 22 Lee modification, 320 Leonardon, E. G., 266 Levin, F. K., 181 Linear instrument drift, variation of gravity values and, 372 Lithology log, 140, 1"
     },
     {
@@ -5552,7 +5552,7 @@
       "numero_referencia": 608,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 608)",
       "titulo_secao": "Magnetic susceptibility, 434-37",
-      "relevancia_curadoria": 0.8586,
+      "relevancia_curadoria": 0.8581,
       "texto": "Magnetic susceptibility, 434-37 Magnetotelluric method, 266, 340 Main magnetic field, 442, 448 Mapping: electrical, 306 karst and geologic structures, 335 of snow and ice, 546 Master curves, 328-29 Maximum depth, travel-time curve used in calculation of, to second interface, 1 13 Maximum depth sensitivity, 508 Maxwell's equations, 500 McElwee, C. D., 249 Medford Caves, Florida, gravity study at, 416-17,418 Meers fault, Oklahoma, 249, 250 Menke, W., 523 Mesozoic sedimentary rocks, 413, 414 Meter drift, 355 Migration, 241-44, 243 Miller, R. D., 252 Modeling forward, 4 inverse, 4 Mohorovicic, A,, 65, 7 9 Mohorovicic discontinuity, 79-81, 80 Monopole: intensities of vertical, horizontal, and total magnetic field anomalies for, 459 magnetic effect of, 456-57, 458t relationship and notation used to derive magnetic effect of, 457 Mooney, H. M., 120, 288 Moore Cumulative Resistivity Method, 325, 3 26 Moving transmitter-plus-receiver system (Slingram), 512, 513, 514 Multiple reflections, 206-9,207, 210, 21 1 relative energy comparisons among, 209t Nanotesla, 432 Natural currents, 266 Near-field continuous-wave methods of frequency domain electronics: moving transmitter-plus-receiver system "
     },
     {
@@ -5580,7 +5580,7 @@
       "numero_referencia": 610,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 610)",
       "titulo_secao": "critical, 28-29, 29",
-      "relevancia_curadoria": 0.8318,
+      "relevancia_curadoria": 0.8316,
       "texto": "critical, 28-29, 29 of current flow lines, 285 Refraction seismology: applications: related to contamination, 136-37, 137 related to Superconducting Super Collider, 139-41 related to waste disposal site, 138 related to water-table elevations, 137-38 delay-time method, 120, 121, 122-25 determining thickness, 99-100 dipping interfaces: analyzing the problem, 91-96 derivation of travel-time equation, 97-99 field procedures: corrections to data, 134-36 equipment considerations, 130-31 geophone spread geometries and placements, 131-34 site selection and planning considerations, 129-30 generalized reciprocal method, 129 homogeneous subsurface, 65-67 multiple dipping interfaces: analyzing field seismograms, 102, 105 travel-time equation, 100-1 02 multiple horizontal interfaces: analyzing field seismogram, 87, 89-90 critical distance, 85, 86t, 87 derivation of travel-time equation, 81-83 determining thickness, 83-8 5 multiple interfaces, 90-91 nonideal subsurface: hidden zones: low-velocity layer, 107-10 hidden zones: thin layer, 11 1-14 interface discontinuities, 116-20 laterally varying velocity, 11 4-1 6 ray tracing method, 129 single horizontal interface: analysis of arrival times, 70-"
     },
     {
@@ -5594,7 +5594,7 @@
       "numero_referencia": 611,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 611)",
       "titulo_secao": "Seismic waves. 7-9, 14-18",
-      "relevancia_curadoria": 0.8642,
+      "relevancia_curadoria": 0.8641,
       "texto": "Seismic waves. 7-9, 14-18 attenuation and amplitude: absorption, 40-42 energy partitioning, 42-46 spherical spreading, 40 elastic coefficients, 11-14 energy sources: considerations related to, 49-50 types of, 47-49 equipment: signal conditioning, 53, 55 -56 signal detection, 50, 51-52 hammer blow and, 8, 8 ray paths in layered materials: critical refraction, 28 -29 diffraction, 29, 34-35 Fermat's principle, 22-23, 24, 26,27 I-Iuygen's principle, 21-22, 22, 23, 2 6 reflection, 23-25 refraction, 25-27 Snell's law, 27-28 wave arrivals a t the surface, 35-39 relative amplitude of, 54 signal recording, 56-59 terminology related to, 9-11 time-distance values for, 37 velocities of, 18-21 Seismograms, 59, 60 second, refraction method analysis, 87, 89-90 Seismographs, 55, 55, 59 Seismometers, 50 Self-induction, 51 1 Self-potential (SP) method, 266 Semi-infinite sheet equation, relationships and notation for derivation of, 475 Semi-infinite sheet relationships, relationships and notation for derivation of, 391 Semi-infinite sheets: gravity effect of, 390-96 gravity over, 392t half-maximum relationship for, 485 magnetic effect of, 470-75,476t. 477-78 using, to simulate a faulted horizontal be"
     },
     {
@@ -5608,7 +5608,7 @@
       "numero_referencia": 612,
       "rotulo_citacao": "Material Complementar (LIVROS/Introduction-to-Applied-Geophysics-Burger.pdf, p. 612)",
       "titulo_secao": "Static correctiorl, 230, 231",
-      "relevancia_curadoria": 0.8338,
+      "relevancia_curadoria": 0.8337,
       "texto": "Static correctiorl, 230, 231 Steeples, D. W., 249, 252 Steffen, K., 539 Straight-line ray paths, actual reflection ray paths in multilayered sequence us., 169 Strain, 11 Stress, 11 Strip-chart recorder, 57 Subsurface: approaching, 1-6 fundamental considerations in study of, 2-3 limitations with geophysical methods in study of, 4-5 multiple geophysical methods in study of, 5-6 options in approaching, 1-2 Subsurface conductivities: of buried river valley, 528 for three-layer structure, 519 Subsurface radar velocity, determining, 533-39 Subsurface voids, 416-17 Superconducting Super Collider, 139-41 seismic investigation of proposed site for, 140 Suppression, 329, 330 Surface waves, 17, 18 S-waves (secondary or shear waves), 15, 16, 16, 18, 19, 28, 36, 41, 4 3 angles of reflection and refraction for, 32t Mohorovicic discontinuity and, 80, 81 Talwani, M., 397, 398 Taner, M. T., 194 Telford, W. M., 43, 55, 305, 393,454 Telluric currents, 266 Telluric methods, 340 Teotihuacan, Mexico: magnetic prospecting for tunnels and caves in, 491 magnetic survey at, 490 Terrain correction, 364-69, 368t, 387 representing masses for, 366 Terrain correction template, placement of, on topographic map, 3"
     },
     {
@@ -5636,7 +5636,7 @@
       "numero_referencia": 36,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 36)",
       "titulo_secao": "Seabed Imaging by Sonar and Lidar",
-      "relevancia_curadoria": 0.8556,
+      "relevancia_curadoria": 0.8553,
       "texto": "p b 3 Seabed Imaging by Sonar and Lidar 3.1 INTRODUCTION Measurement of water depth is one of the fundamental observations at sea. Bathymetry revealed by depth de- terminations is closely related to the geology and long- term behaviour of the solid Earth. It exercises an im- portant influence on a wide range of processes within the water column and on the sea floor. High-resolution mapping of seabed morphology is now essential for geophysical investigations, especially since the emphasis in recent years has shifted from broad reconnaissance exploration to intensive studies of local areas. Detailed bathymetry allows us to trace specific elements of the topography or to return to the positions of past obser- vations. Acoustic methods form our principal means of map- ping seabed topography. Satellite altimetry, which in- volves timing radar pulses travelling between a satellite and the sea surface, has become a powerful technique for bathymetric studies since the shape of the sea surface is affected by the gravitational attraction of seabed top- ography. Satellite measurements will be considered in Chapter 6 when we discuss the Earth's gravity field over the oceans. Pulsed electromagn"
     },
     {
@@ -5650,7 +5650,7 @@
       "numero_referencia": 42,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 42)",
       "titulo_secao": "(a)",
-      "relevancia_curadoria": 0.8728,
+      "relevancia_curadoria": 0.8727,
       "texto": "f s 1 1 I- LS :s 1, (a) A --~------SEA LEVEL -- 21 r1 SEA FLOOR (b) B --i_2(--r---- SEA LEVEL-- I \\ ECHO TRACE r2 r2 SEA FLOOR Figure 3.7 Echo-sounding above a sloping sea floor: (a) uni- form dip; (b) variable dip (from Krause, 1962). Reproduced by permission of the International Hydrographic Bureau. Bathymetry is commonly presented as a shaded-relief image. One example is shown in Figure 3.10. Images are built up by first mapping irregularly spaced soundings or digitized contours on to a regular grid before coding for display on a scale ranging from O (black) to 255 (white). A colour scale may be assigned to the coded values, with the colour of each determined by predefined ratios of primary red, green and blue. The ease with which scales, projections and viewing direc- tions can be changed to examine often subtle features or to make comparisons with other geophysical data has made image processing an integral part of the inter- pretation process. 3.3 SWATH MAPPING Much of our knowledge of sea-floor topography has come from the conventional echo-sounder. Even though half a century has elapsed since its introduction, m.my regions of the ocean are covered with sounding lines which "
     },
     {
@@ -5664,7 +5664,7 @@
       "numero_referencia": 44,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 44)",
       "titulo_secao": "Figure 3.10 Shaded-relief image of part of the central Medi-",
-      "relevancia_curadoria": 0.8573,
+      "relevancia_curadoria": 0.8572,
       "texto": "es m or th b Figure 3.10 Shaded-relief image of part of the central Medi- terranean from digitized bathymetric contours interpolated on to a 1 km grid (Mark and Pike, 1991). The altitude and azimuth of the source of illumination are 30° and 315°, respectively (courtesy of R.K. Mark, R.J. Pike, G. Bortoluzzi, P. Reichen- bach, W. Acevedo and M. Ligi). Reproduced by permission of the American Geophysical Union. Transmission direction Sea floor beneath ship \"' Mid-lines of echoes ~=···.=·::.=·:::=:::=:::\"\"::====\"\"\"- from side-lobes Seabed imaging by sonar and lidar 39 during World War II to detect submarines. These 'ac- tive sonars' emitted sound pulses from sideways-look- ing transducers to reveal underwater objects from their echo returns. During the 1950s, a group at the National Institute of Oceanography in Britain realized the poten- tial of the technique for studying continental shelves, finding that bottom irregularities at distances of several hundred metres produce clear echoes which could be used to determine their shape and position (Belderson et al, 1972): Subsequent work has led to far-reaching ad- vances in the use of sonar in marine geophysics and geology. Features of a"
     },
     {
@@ -5692,7 +5692,7 @@
       "numero_referencia": 47,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 47)",
       "titulo_secao": "42 Marine geophysics",
-      "relevancia_curadoria": 0.8644,
+      "relevancia_curadoria": 0.8645,
       "texto": "42 Marine geophysics (a) +- -1oom {b) -200m Seabed (c) Centre line ---L ··--( --- ~ . ·----- scour mark -100m som 10am Figure 3.13 (a) Sidescan sonar record off southern Britain showing variations in the acoustic backscatter due to differences in the nature of the seabed sediments. Scanned range is 50 m. Length of record is - 100 m. Lighter shades are areas of mud; dark patches are silt and sand (courtesy of Ultra Electronics Ocean Systems). (b) Sonogram showing outcrops of deformed limestones and shales of Jurassic age off the Dorset coast, southern England. Scanned range is 100m. Length ofrecord is - 200m (courtesy of Ultra Electronics Ocean Systems). (c) Sidescan sonar image of pock marks off northern Britain. These features are concentrated along scour lines caused by sporadic grounding of icebergs which drifted through the area, probably during the last glaciation. Scale indicates along-track and cross-track distances. Acquired by Gardline Surveys Ltd and reproduced by kind permission of Statoil."
     },
     {
@@ -5706,7 +5706,7 @@
       "numero_referencia": 48,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 48)",
       "titulo_secao": "main beam angle and height of the transducer above the",
-      "relevancia_curadoria": 0.842,
+      "relevancia_curadoria": 0.8419,
       "texto": "t I b main beam angle and height of the transducer above the bottom (Figure 3.11). Beam widths usually lie between 20° and 40°, giving ranges of - 0.35-0.75 km when the transducer is towed near the surface in water depths of 200m. Towing stability is essential to avoid signal dis- tortion and the amplitude fluctuations that arise when incoming returns do not fall within the main sonar beam. The transducer fish is towed close to the sea surface when long range is required or a few metres above the bottom when high acoustic resolution is needed for resolving short-wavelength bedforms. Typi- cally, the transducer height above the bottom is - 10% of the range required. The recorder that triggers the outgoing pulse also displays the backscattered signals in a manner similar to the echo-sounder. Signals are also recorded digitally for later corrections and image enhancement. Because arrivals are spread over a broad horizontal range, time- variable gain is incorporated to compensate for amplitude loss in the more distant parts of the scan. Examples of sonograms are shown in Figure 3.13. In interpreting records such as these care must be taken to recognize acoustic artifacts arising from s"
     },
     {
@@ -5720,7 +5720,7 @@
       "numero_referencia": 53,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 53)",
       "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.8373,
+      "relevancia_curadoria": 0.8372,
       "texto": "48 Marine geophysics Figure 3.16 Mosaic of GLORIA sonograms of the region north of Oahu and Molokai, Hawaii. Areas of strong backscatter are shown as light tones. Large-scale downslope movements have taken place on the Hawaiian Ridge. Some of the irregular slumped blocks producing high acoustic backscatter are over 10 km long (from Moore et al, 1989). Reproduced by permission of the American Geophysical Union. Exclusive Economic Zone (EEZ)- has been surveyed by GLQRIA (Cacchione et al, 1988). Long-range and deep- tow sidescan systems have also been employed to inves- tigate the stability of deep-water slopes, new routes for telecommunication cables and deep-water pipelines, and potential sites for the disposal of toxic wastes. Hy- drothermal deposits and fields of manganese nodules, which have clear acoustic signatures if topography is not too irregular, have also received close attention (Huggett and Somers, 1988; Davis et al, 1992; Weidecke and Weber, 1996). 3.5 MULTI-BEAM SWATH SOUNDING A method of producing contoured bathymetric plots using echoes from directly beneath a ship and from the off-track region was developed for the United States Navy during the 1960s. Known as a son"
     },
     {
@@ -5734,7 +5734,7 @@
       "numero_referencia": 57,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 57)",
       "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.85,
+      "relevancia_curadoria": 0.8497,
       "texto": "52 Marine geophysics 26/05/77 100 M/CM I Scale 3460 3570 3660 3620 3540 3520 3520 3460 3520 3610 3680 3570 3520 3530 3580 / Depth (m) Figure 3.22 Contoured plot of on-line Sea beam bathymetry. The centre line is the ship's track. The time, the ship's course and the contour interval are indicated for three positions, shown by the longer lines intersecting the track. Depths in metres are given at intersections of the track with selected isobaths (from Renard and Allenou, 1979). Reproduced by permission of the International Hydrographic Bureau. twice the water depth. In the former, 81 beams spaced every 1.125° provide the angular coverage of 90°, which can be increased to 150° with 162 beams to give a swath width of about seven times the water depth. In processing contoured bathymetry it is important to minimize errors due to imperfect determinations of bottom reflection points and to recognize recording artifacts (de Moustier and Kleinrock, 1986; Caress and Chayes, 1996; Hughes Clarke et al, 1996). The latter include side-lobe interference, which produces artificial changes in slope, and signals from other sound trans- missions such as a 3.5 kHz transducer used for shallow seismic pr"
     },
     {
@@ -5748,7 +5748,7 @@
       "numero_referencia": 58,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 58)",
       "titulo_secao": "(al",
-      "relevancia_curadoria": 0.8663,
+      "relevancia_curadoria": 0.8661,
       "texto": "(al Correction Calibration profile (centre beam) Seabed imaging by sonar and lidar 53 Bathymetric profile ~ (b} Direction of travel Transducer arrays / in ship's hull / Receiver ~ ~ansmitter (survey mode) ~s~~ey mode) Transmitter Receiver (calibration mode) (calibration mode) - ... Figure 3.23 The Hydrosweep system: (a) transducer beam pattern; (b) rays paths for surveying and for calibrating sounding velocities. Reproduced by permission of STN ATLAS Marine Electronics GmbH. because oflow signal strength below the main beam and slow changes in incident angle (Figure 3.14b). The zone is typically - 6 km wide in 4 km of water, varying with water depth and bottom reflectivity. R.C. Searle (1992) produced pseudo-sidescan images from multi-beam data by making the brightness of each pixel propor- tional to echo intensity from the corresponding element of the sea floor, assuming reflected power follows Lam- bert's Law which in areas of bare rock can be expressed as Sb = 10 log L + 10 log sin2 fJ (3.10) where Sb is the scattering coefficient, Lis a constant and /3 is the grazing angle. The illumination direction is taken to be equivalent to that of the GLORIA trans- ducer. Although the geo"
     },
     {
@@ -5762,7 +5762,7 @@
       "numero_referencia": 61,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 61)",
       "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.8595,
+      "relevancia_curadoria": 0.8592,
       "texto": "56 Marine geophysics (a) Infra-red beam (vertical) ffif!t(((((((((((f111~ ~ (((ff/11 ~ l/1111, '%/ 11 '\"1 11111,, //1'/'/ /90,.,,.,,~ .. I \\ \\ -rttf :t;:'Om .---~-~-t\"--..._.,,_...,.,...,,,._..,,.'\"_..,..._;-;/,--Sea surface 20m (b) Surface reflections Right flank Nadir Left flank 0 10 20 30 40 50 Depth (m) Figure 3.26 (a) WRELADS laser beam geometry. (b) Green signal returns from one scan of the WRELADS laser system (from Penny et al, 1986). Reproduced by permission of the Optical Society of America, from Applied Optics, 25, 2046-2058. Several towed systems provide both swath bathymetry and a sidescan sonar image, including the SeaMARC II/HMR-I and GLORIA-B systems (Table 3.2). SeaMARC II is towed approximately 100 m below the sea surface. Each side of the vehicle contains two linear transducer arrays (11 kHz, port; 12 kHz, star- board) which measure phase angles of returning echoes · (Figure 3.25). These give the angle of incidence to a given reflector, enabling the direction (8) of a reflecting target to be obtained in addition to the range (R) deter- mined from the reflection time. Lateral distances and depths provide a grid of soundings for contouring. After each transmission "
     },
     {
@@ -5776,7 +5776,7 @@
       "numero_referencia": 63,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 63)",
       "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.8747,
+      "relevancia_curadoria": 0.8745,
       "texto": "58 Marine geophysics an accuracy of about 0.3 m. In contrast to acoustic sounding, variations in temperature and salinity exert only a small influence on the calculation of water depth. For a depth of 50m an extreme temperature change from O to 30°C results in an error of only 0.1 m. A salinity change from 30 to 40%0 gives an error of 0.07 m. A WRELADS bathymetric profile recorded to a depth of - 50 m off southwestern Australia is shown in Fig- ure 3.27. Laser airborne depth sounders have been em- ployed for many detailed coastal surveys, including re- gions off Australia, Canada, Sweden and the USA (Koppari et al, 1994; Lillycrop and Barrie, 1994; Sinclair, 1998). Comparison with echo-soundings off Australia shows agreement to ± 0.3 m in water depths up to - 50 m. The speed of ground coverage makes lidar an effective tool for short-term monitoring of shallow water depth changes due to meteorological and human activity. For example, the SHOALS (Scanning Hydro- graphic Operational Airborne Laser Survey) system when flown in a helicopter at an altitude of 200 m and a speed of 30 m s- 1 surveys an area of up to 8 km2 per hour collecting soundings on a 4 x 4 m horizontal grid. REFERENC"
     },
     {
@@ -5790,7 +5790,7 @@
       "numero_referencia": 64,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 64)",
       "titulo_secao": "I(eeton, I.A. and Searle, R.C. (1996) Analysis of Simrad EM12",
-      "relevancia_curadoria": 0.903,
+      "relevancia_curadoria": 0.9028,
       "texto": "r I(eeton, I.A. and Searle, R.C. (1996) Analysis of Simrad EM12 multibeam bathymetry and acoustic backscatter data for seafloor mapping, exemplified at the Mid-Atlantic Ridge at 45° N. Marine Geophysical Researches, 18, 663-688. I(enyon, N.H. (1983) Tidal bedforms investigated by SEASA T. In Satellite Microwave Remote Sensing (Editor T.D. Allan). Ellis Horwood, Chichester, 261-270. I(leinrock, M.C. (1992) Capabilities of some systems used to survey the deep-sea floor. In CRC Handbook of Geophysical Exploration at Sea: Hard Minerals (Editor R.A. Geyer). CRC Press, Boca.Raton, 36-90. I(oppari, K., Karlsson, U. and Steinvall, 0. (1994) Airborne laser depth sounding in Sweden. International Hydrographic Review, LXXI, 69-90. I(rause, D.C. (1962) Interpretation of echo-sounding profiles. International Hydrographic Review, 39, 65-123. Laughton, A.S. (1981) The first decade of GLORIA. Journal of Geophysical Research, 86, 11 511-11 534. Laughton, A.S. and Rushy, J.S.M. (1975) Long-range sonar and photographic studies of the median valley in the FAMOUS area of the Mid-Atlantic Ridge near 37°N. Deep- Sea Research, 22, 279-298. Lillycrop, W.J. and Banic, J.R. (1994) Advancements in the US Army"
     },
     {
@@ -5804,8 +5804,22 @@
       "numero_referencia": 115,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 115)",
       "titulo_secao": "Its:,",
-      "relevancia_curadoria": 0.8474,
+      "relevancia_curadoria": 0.8471,
       "texto": "p Its:, Seismic data acquisition at sea lli Buoy Buoy Hydrophones Recording / ~ package 12 100m 11 2 100m ···--= Figure 5.13 Seabed hydrophone array (from Powell et al, 1986). Reproduced with kind permission from Kluwer Academic Publishers. the fractures travel faster than those vibrating in the perpendicular direction, leading to S-wave splitting. Furthermore, where it can be demonstrated that P- and S-waves are reflected from the same interface VP/V. ratios may help to constrain subsurface lithology, al- though such techniques iire limited by the effects of changes in porosity and pore shape on velocity and by the overlap of shale velocities with other lithologies. These applications have led to the use of four-com- ponent (4-C) arrays and close grids of airgun shots for detailed investigations of petroleum fields. In some areas ocean-bottorp cables (OBC) are fixed so that sur- veys can be repeated to monitor differences in subsur- face reflectivity with time (four-dimensional/4-C seismic surveys; see Section 5.9.4) 5.7 TOWED HYDROPHONE RECEIVERS 5.7.1 Single hydrophone A single hydrophone is omnidirectional and subject to acoustic interference from several sources, including the"
+    },
+    {
+      "id": "comp::LIVROS/Marine-Geophysics_Jones.pdf::p117",
+      "nivel_fonte": "secundaria_complementar",
+      "arquivo": "Marine-Geophysics_Jones.pdf",
+      "caminho_relativo": "LIVROS/Marine-Geophysics_Jones.pdf",
+      "titulo_fonte": "Marine-Geophysics Jones",
+      "tipo": "pagina",
+      "numero_pdf": 117,
+      "numero_referencia": 117,
+      "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 117)",
+      "titulo_secao": "Seismic data acquisition at sea",
+      "relevancia_curadoria": 0.8344,
+      "texto": "Seismic data acquisition at sea 113 (a) (b) V sooom I / ·,,'·d sooom ,,, ,,, j G r 2 , ~ -Sea floor-----~---' ~·-:'_-~3_oo_m~ streamer • • ,-....., ,_, \" -Sub-surface reflector 186m 126m 866m Figure 5.16 (a) Comparison of the areas of the first Fresnel zone at 20 Hz for surface source and receiver, surface source and deep-tow receiver and for deep-tow source and receiver above a plane horizontal reflector. The source and receiver are assumed to be vertically coincident. Sound speed in seawater is 1500 ms - 1. (b) Source-receiver geometry used for recording deep-tow profiles in the Verna Fracture Zone: d, direct wave; r 1, sea-floor reflection; r 2 , sub-bottom reflection (after Bowen and White, 1986). Reproduced by permission of the Geological Society. veys. For three-dimensional surveys 8 to 12 streamers are towed simultaneously. Pullavanes maintain the ar- rays at fixed separations. Because they are subject to the effects of variable water densities, currents and winds, means of maintaining streamers at a specified depth and of locating each hydrophone section are always incor- porated. Before shooting begins the oil volume is adjus- ted so the array is neutrally buoyant; this re"
     },
     {
       "id": "comp::LIVROS/Marine-Geophysics_Jones.pdf::p119",
@@ -5818,7 +5832,7 @@
       "numero_referencia": 119,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 119)",
       "titulo_secao": "Seismic data acguisition at sea",
-      "relevancia_curadoria": 0.8481,
+      "relevancia_curadoria": 0.848,
       "texto": "Seismic data acguisition at sea 115 (a) (b) 34 KM SINGLE-ENDED • .. SPLIT • ... 8 REVERSED • ... .. OVERLAPPING • ... ... • FAN • } 10 EC • Source -- Shooting track Figure 5.18 (a) Tracks for shooting seismic refraction profiles (after Shor, 1963). Copyright© 1963 John Wiley & Sons Inc. (b) Single-ended seismic profile recorded with a sonobuoy and an airgun source in a water depth of approximately 5800 m. Velocities of head waves are indicated in km s - 1. CR is the critical distance for reflections from the 8.1 km s - l interface (from Houtz, 1977). Reproduced by permission of the American Geophysical Union. parison takes 30 µs or less for each hydrophone channel and provides pulses giving the amplifier voltage amplitude and polarity in binary form. Pulses from the A-D converter pass to a formatter that governs the sequence in which the digital data are recorded on tape. The formatter also organizes tape header information such as profile number and sampling rate. Twenty-four-bit analogue- digital converters are in common use. (v) Digital tape recorder: the formatter output is stored on compact cartridge tapes or on conventional nine-track, half-inch (13 mm) magnetic tape. Data ar"
     },
     {
@@ -5832,7 +5846,7 @@
       "numero_referencia": 131,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 131)",
       "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.8699,
+      "relevancia_curadoria": 0.8696,
       "texto": "128 Marine geophysics Journal of the Acoustical Society of America, 38, 57-62. Chronis, G., Piper, D.J.W. and Anagnostou, C. (1991) Late Quaternary evolution of the Gulf of Patras, Greece: tec- tonism, deltaic sedimentation and sea-level change. Marine Geology,97, 191-209. Clay, C.S., Liang, W.L. and Wisotsky, S. (1964) Seismic pro- filing with a hydroacoustic transducer and correlation re- ceiver. Journal of Geophysical Research, 69, 3419-3428. Cole, R.H. (1965) Underwater Explosions. Dover Publications, New York. Court, I.N. (1993) Streamer compass validation and verifica- tion. Geophysics, 58, 589-592. Dragoset, W.H. (1988) Marine vibrators and the Doppler ef- fect. Geophysics, 53, 1388-1398. Duennebier, F.K. and Sutton, G.H. (1995) Fidelity of ocean bottom seismic observations. Marine Geophysical Resear- ches, 17, 535-555. Duschenes, J., Potts, C. and Rayner, M.P.W. (1985) Cambridge deep ocean geophone. Marine Geophysical Researches, 7, 455-466. Edgerton, H.E. and Hayward, G.G. (1964). The 'Boomer' sonar source for seismic profiling. Journal of Geophysical Research, 69, 3033-3042. Ewing, J.I. and Tirey, G.B. (1961) Seismic profiler. Journal of Geophysical Research, 66, 2917-292"
     },
     {
@@ -5846,7 +5860,7 @@
       "numero_referencia": 145,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 145)",
       "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.8586,
+      "relevancia_curadoria": 0.8579,
       "texto": "142 Marine geophysics and x from equations (6.28) and (6.29) into equation (6.27) and integrating over a wave period T, the average cross-coupling error ecc can be shown to be (Dehlinger, 1978) (6.30) The relation is valid for wv = wh; otherwise, ecc = 0. Cross-coupling errors occur when the beam is subject to horizontal and vertical accelerations of the same period, reaching a maximum when the phase difference between the beam motion and horizontal accelerations, av - f3v, is O or n. Errors can be several tens of milligals. In practice, the cross-coupling corrections are computed in real time using x measured by horizontal acceler- ometers mounted on the meter platform. 6.7.3 Elevation corrections Only a small correction is needed to reduce shipboard gravity values to the geoid since the instrument usually lies within a few metres of sea level. The correction that accounts for a difference in elevation, h, between the observation point and the geoid- thefi·ee-air correction (F AC)- is 0.3086h mGals. This is added to the observed gravity reading if the meter is above sea level, and subtracted if it lies below. For must surface vessels the correction is negligible. If the meter is b"
     },
     {
@@ -5860,7 +5874,7 @@
       "numero_referencia": 155,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 155)",
       "titulo_secao": "...",
-      "relevancia_curadoria": 0.8766,
+      "relevancia_curadoria": 0.8761,
       "texto": "... 152 Marine geophysics O>-----------------------, i.~t~ Altimeter signal -10 ~ Altimeter-derived Sea Surface ----------- 1° x 1° Gravimetric Geoid 00 0000 GEM 7 Geoid -20 -40 -50 -60 99;57 Degrees Longitude (East} 96.57 93.52 90.52 87.59 84.60 34.43 11.44 16.04 20.63 25.23 29.83 Degrees Latitude (South} Figure 6.17 Comparison of geoid heights derived from orbital perturbations and GEOS-3 radar altimeter measurements across the eastern Indian Ocean. Reprinted with permission from Khan, M.A. (1983) In CRC Handbook of Geophysical Exploration at Sea (Ed. R.A. Geyer). Copyright CRC Press, Boca Raton, Florida. from laboratory measurements, so the effect of increas- ing depth can be taken into account in estimating the density below the sea floor. Table 6.2 lists the density ranges of important offshore lithologies. There is a con- siderable spread within a single rock group and also overlaps with quite different rock types. Average densities of small and distinct seabed fea- tures have been estimated from free-air anomalies and bathymetry using a method devised by Nettleton (1940) for land investigations. The Bouguer anomaly is cal- culated with trial rock densities; that producing th"
     },
     {
@@ -5874,7 +5888,7 @@
       "numero_referencia": 163,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 163)",
       "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.86,
+      "relevancia_curadoria": 0.8595,
       "texto": "160 Marine geophysics Interscience, London, 794-815. Nettleton, L.L. (1940) Geophysical Prospecting for Oil. McGraw-Hill, New York. Neumann, G.A., Forsyth, D.W. and Sandwell, D. (1993) Com- parison of marine gravity from shipboard and high-density satellite altimetry along the Mid-Atlantic Ridge, 30.5° -35.5°S. Geophysical Research Letters, 20, 1639-1642. Parker, R.L. (1972) The rapid calculation of potential anomalies. Geophysical Journal of the Royal Astronomical Society, 31, 447-455. Parker,' R.L. (1995) Improved Fourier terrain correction, Part 1. Geophysics, 60, 1007-1017. Pratt, J.H. (1855) On the attraction of the Himalaya Moun- tains and of the elevated regions beyond them upon the plumb line in India. Transactions of the Royal Society of London, 145B, 53-100. Prince, R.A. and Forsyth, D.W. (1984) A simple objective method for minimizing crossover errors in marine gravity data. Geophysics, 49, 1070--1083. Roest, W. (1987) Seafloor spreading pattern of the North At- lantic between 10°N and 40°N. Geo/ogica Ultraiectina, 48. Sandwell,D.T. and McAdoo, D.C. (1988) Marine gravity of the Southern Ocean and Antarctic margin from Geosat. Journal of Geophysical Research, 93, 10 389-1"
     },
     {
@@ -5888,7 +5902,7 @@
       "numero_referencia": 300,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 300)",
       "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.8402,
+      "relevancia_curadoria": 0.8401,
       "texto": "296 Marine geophysics Ma ANOMALY Q PLEISTOCENE 0 -1 -2A PLIOCENE 5 -3 -3A -2 PALAEOCENE -4 1 -4A -5 MAESTRICHT- IAN 70 -SA MIOCENE -SB -::SC -SD -SE CAMPANIAN -6 80 -6A -6B -6C lsANTONIAN >- OLIGOCENE 3 0 jcoNIACIAN , TURONIAN 90 a::: <( CENOMANIAN - -13 t- -15 a::: -16 w 0 4 -17 (/) t- -18 :::, -19 0 EOCENE -20 w ALBIAN u 5 0 <( t- -21 w 60 l'TlAN 120 ANOMALY -26 -32 -33 -34 -MO I u - (/) (/) <( a::: :::> ., Ma ANOMALY 120 BARREMIAN HAUTERIVIA 1 N 30 VALANGINIA N 1 40 BERRIASIAN TITHONIAN 1 50 KIMMERIDG- IAN OXFORDIAN 1 60 CALLOVIAN 1 70 BATHONIAN 1 80 -Ml -M3 -MS -MS -MIO -M25 -PM26 -PM29 Figure 12.10 Geomagnetic polarity time-scale based on compilations of Berggren et al (1985), Kent and Gradstein (1985) and Cande and Kent (1992). heat flow. Topography is closely related to the spread- ing rate. Fast-spreading ridges, such as the East Pacific Rise, are much smoother than the Mid-Atlantic Ridge and other slower-spreading sections, which are usually characterized by a fractured, irregular topography and an axial rift valley (see Figure 1.6). GLORIA surveys and swath bathymetry reveal a striking ridge-parallel fabric on both fast- and slow-spreading ridges (Figure 12.17). Axial wat"
     },
     {
@@ -5902,22 +5916,8 @@
       "numero_referencia": 331,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 331)",
       "titulo_secao": "(a)",
-      "relevancia_curadoria": 0.853,
+      "relevancia_curadoria": 0.8532,
       "texto": "(a) \\ \\ I\\ I \\ I \\ \\ \\ I \\ \\ I I I sub-bottom retractor • (b) 1.2 1.0 0.8 E c Q) C) 0.6 C: ct! a: 0.4 0.2 0 I I • 4 Studies of the oceanic lithosphere: the sedimentary cover 327 1 O kHz pinger / recording unit / hydro~ones First reflection • 8 refracted arrivals \\ __ - _,_ - • Second reflection I 12. Time after explosion (s) reflected water I wave 1 I I I I \\ \\ explosive charge with timer I I I I I direct water wave - - - - - - - ~- - ,-------- \\ \\ \\ direct sediment wave - _.,..__ - . • • 16 20 \\ \\ • \\ \\ \\ \\ \\ \\ \\ explosion • Figure 13.13 (a) Deployment of seabed explosives and receivers for investigating the shallow structure of deep-ocean sediments in the Somali Basin, northwest Indian Ocean. (b) Surface waves recorded by seabed hydrophones at 2°1l'S, 57°23'E. Arrivals are obscured by the strong sea-surface reflections at the positions shown. Note the increase of frequency in the surface wave train in the direction of the arrows. Reprinted from Davies (1965) with permission.© 1965 Seismological Society of America. All rights reserved."
-    },
-    {
-      "id": "comp::LIVROS/Marine-Geophysics_Jones.pdf::p374",
-      "nivel_fonte": "secundaria_complementar",
-      "arquivo": "Marine-Geophysics_Jones.pdf",
-      "caminho_relativo": "LIVROS/Marine-Geophysics_Jones.pdf",
-      "titulo_fonte": "Marine-Geophysics Jones",
-      "tipo": "pagina",
-      "numero_pdf": 374,
-      "numero_referencia": 374,
-      "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 374)",
-      "titulo_secao": "Marine geophysics",
-      "relevancia_curadoria": 0.835,
-      "texto": "370 Marine geophysics (a) 0 Sclater-Francheteau 0 Constant o o temperature (b) 0 Parker-Oldenburg (c) 0 Schubert and others 0 0 50 Age (My) 0 I 175 km I f I I boundary 0 :100 km I o I t I I I 1100 km I I 100 Figure 14.26 Cooling plate models (from Bott, 1982). 0 150 Fast-spreading ridges are characterized by smaller crustal thickness changes along-axis as indicated by low gradients of mantle Bouguer anomalies. A study of along-axis gravity gradients in the Indian Ocean by X. Wang and J.R. Cochran (1995) reveals that slow- spreading segments of the ridge system have gradients in the mantle Bouguer anomaly of 0.4-0.7 mGal km -1; on the faster spreading Central and Southeast Indian Ridges they are 0.2-0.35 mGal km - 1. Such differences probably reflect variations in the manner in which melt is generated and emplaced along the ridge axis. Beneath slow-spreading ridges mantle upwelling appears to be plume-like; that under fast-spreading ridges is two- dimensional. Analyses of satellite altimeter data from the central Pacific by W.F. Haxby and J.K. Weisse! (1986) have revealed linear perturbations of the geoid with wavelengths of 100-300 km and amplitudes of - 1 m. The undulations trend "
     },
     {
       "id": "comp::LIVROS/Marine-Geophysics_Jones.pdf::p458",
@@ -5930,7 +5930,7 @@
       "numero_referencia": 458,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 458)",
       "titulo_secao": "Abyssal plains, 3",
-      "relevancia_curadoria": 0.9073,
+      "relevancia_curadoria": 0.9072,
       "texto": "Abyssal plains, 3 Accretionary prisms, 303, 310, 434-441,443-445,447 Accretive plate boundary, 291 Acoustic backscatter, 36, 39, 40, 43, 53 Acoustic footprint echo-sounder, 35 sidescan sonar, 40, 45 Acoustic shadow, 68 Acoustic impedance, 77 log, 271 Acoustic navigation, 19, 27-29 Acoustic propagation in seawater, 67-69 Acoustic transponders, 27 Acoustic velocimeter, 32-34 Acoustic fringes, 47 Admittance, 370-372, 380 Advanced piston corer, 278 Aegir Ridge, 318 Aeromagnetic surveys, 169, 173, 177,178,389 Africa, continental margin, 155, 156,391,394,413 Aggregates, 13, 14, 43 Agulhas Plateau, 358,413 Aircraft measurements bathymetry, 56-58 gravity, 145-147 magnetic, 165, 170 Airgun, seismic source, 102-104 Airy theory ofisostasy, 144 Aleutian arc,432,437,441,444 Basin, 206 Alpha particle, 242 Alpha-Mendeleyev Ridge, 9,319 Amazon cone, 317 Amplitude variations with offset (A VO), 77, 79, 80 Analogue to digital-converter, 114-115 Andean Basin, 305 Anisotropy, seismic: see also P-wave anisotropy Index from ground particle motions, 348 from P-wave arrivals, 347, 348, 350-355 from S-wave splitting, 110,329 from surface wave dispersion, 92, 348,350 oceanic basement, 347, 348 oceanic sedim"
     },
     {
@@ -5944,7 +5944,7 @@
       "numero_referencia": 459,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 459)",
       "titulo_secao": "evolution, 442, 446",
-      "relevancia_curadoria": 0.9157,
+      "relevancia_curadoria": 0.9155,
       "texto": "evolution, 442, 446 heat flow, 444 magnetic anomalies, 435,441, 442 seismic structure, 431,432,435 Bandpass filter, 84 Barbados accretionary prism, 333, 337,435,439,445,447,449 Barents Sea, margin, 318, 321, 413 Basaltic melt, conductivity, 219 Bathometer, 6 Bathymetry Arctic Ocean, 9 Atlantic Ocean, 2-8 Indian Ocean, 5, 10 Mediterranean Sea, 8, 39 Pacific Ocean, 5, 11 Bay of Bengal, 389 Bay of Biscay, 293 Beaufort Sea, permafrost, 221, 222, 232,234 Bell gravimeter, 138, 139 Benioffzone: see Wadati-Benioff zone Beta particle, 242 Bins (3-D seismic), 89, 90 Biot model, 324, 325 BIRPS, 117 Bismarck Basin, 441 Black shales, 270, 315, 331, 334, 391,414 Blake Outer Ridge, 319, 333, 337 Blake Spur Fracture Zone, 354, 360,363 Blanco Fracture Zone, 46, 168 Blocking temperature, 179 Body waves, 61 spherical spreading, 63, 64 Body wave tomography, 91, 92 Boomer, seismic, 102 Borehole annulus of invasion, 261 casing, 261 flushed zone, 260, 261 mudcake,260,261 transition zone, 260 Borehole measurements caliper, 262, 263 density (gamma-gamma), 270-272 dipmeter, 266 gravity, 280 . induction, 264, 265 Laterolog, 263, 264 magnetism, 280, 281 multisensor, 282-285 natural gamma radiation, 268-270 ne"
     },
     {
@@ -5958,7 +5958,7 @@
       "numero_referencia": 460,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 460)",
       "titulo_secao": "Index",
-      "relevancia_curadoria": 0.8714,
+      "relevancia_curadoria": 0.8712,
       "texto": "456 Index Continental margins (cont.) vertical movements, 413,414, 420-422 Continental rise, 3 Continental slope, 3 Contourites, 314,316 Blake Outer Ridge, 319 Gardar Drift, 319 Convergent plate margins, 291, 427,441: see also Subduction zones, Trenches, deep sea Core, Earth's, 162,287,288 CORKS, 435, 437 Cote d'Ivoire transform margin, 413,414, 416-418 Critical angle, 64 distance, 75, 79 refraction, 64 Cross-coupling error, 141, 142 Cross-over errors bathymetry, 18, 36 gravity surveys, 143 magnetic surveys, 173 satellite radar altimetry, 150 Cross-plots, 283 Crozet Basin, heat flow, 365, 367, 372,373 Curie temperature, 179 elements and minerals, 180 Mid-Atlantic Ridge basalts, 180 Cuss I, 259 Darcy, 281 Debris flow deposits, 316 Declination, geomagnetic, 6 Decollement zone, 333, 434 Barbados margin, 333, 337, 435, 439,445,447,449 Cascadia margin, 439 Nankai Trough, 434, 435, 437, 438 Deconvolution, 84-86 Deep-sea channels, 3 GLORIA image, 46 Deep-tow measurements controlled-source EM, 237-239 gravity, 136 induced polarization, .227 magnetic, 165, 168, 358, 361 radiometric, 249-257 seismic, 117, 118, 437 Deep scattering layer, acoustic, 35, 36 Deep Sea Drilling Project (DSDP) 15: s"
     },
     {
@@ -5972,7 +5972,7 @@
       "numero_referencia": 462,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 462)",
       "titulo_secao": "Index",
-      "relevancia_curadoria": 0.888,
+      "relevancia_curadoria": 0.8878,
       "texto": "458 Index Gravimeters (cont.) gimbals, 140 gyrostabilized platform, 133, 137,140 spring, 133-136 vibrating-string, 133, 136-138, 280 Gravitational acceleration, 131 variation with latitude, 142, 143 Gravitational potential, 145-148, 150 Gravity anomalies and lithospheric thickness, 370-375,378-382 direct methods for analysis, 152, 154, linear, 157; 158 non-linear, 158, 159 from field observations, 139-144, 148 indirect methods for analysis, 152,154-158 isostatic, 143, 144 over 2-D bodies, 154-157 over 3-D bodies, 155-158 over divergent margins, 395, 396 over spreading ridges, 367, 369-380 over subduction zones, 430-433, 435 over transform margins, 413, 418 Gravity edge effect, 395, 396 Gravity measurements aircraft, 145-147 borehole, 280 deep-towed vehicle, 136 satellite, 146-153 seabed, 132, 136 submarine, 6, 131, 132 submersible, 136 Gravity measurements, corrections Browne, 132, 140 cross-coupling, 141, 142 elevation, 142 free-air, 142 Bouguer, 142 Ei:itvi:is, 139, 140 gravimeter drift, 139 off-levelling, 140 platform accelerations, 140-142 tidal, 142 Gravity unit, 131 Great Meteor Seamount, 378 lithosphere flexure, 381 Greenland continental margin, 407, 411 Ground motions and f"
     },
     {
@@ -5986,7 +5986,7 @@
       "numero_referencia": 463,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 463)",
       "titulo_secao": "magnetic, 181-188",
-      "relevancia_curadoria": 0.883,
+      "relevancia_curadoria": 0.8826,
       "texto": "magnetic, 181-188 Indonesian Arc, gravity anomalies, 430,431 Induced magnetization, 177 Induced polarization, 217 measurements, 225-227 Induction log, 265 Indus cone, 319 Inertial navigation, 19, 26, 27 Instantaneous heating or cooling, 205,206,211-213,401,402 Instantaneous pole of relative motion,292 Intensity of induced magnetization, 177 InterRidge programme, 15 Intercept time, 66 Interface waves, 62 Interferometry, VLBI, 293 International Astronomical Union Ellipsoid, 173 International Decade of Ocean Research, 15 International Geomagnetic Reference Field (IGRF), 171, 173 International Geophysical Year (IGY), 15, 165 International Gravity Formula (1930), 142 International Indian Ocean Expedition, 15 International Lithosphere Project, 15 Internet, 15 Interval velocity, seismic, 73, 276 Inverse filters, 85, 86 Inverse methods, potential field analysis gravity, 152, 154, 157-159 magnetic, 188-194 Island arc, 303,305,310 Isochrons, world oceans, 298 Isopach maps, oceanic sediments Arctic basins, 322 Atlantic, 320 Indian Ocean, 323 Pacific, 324, 325 · Norwegian Sea, 321 Isostatic anomaly, 143, 144 Airy-Heiskanen, 144 Pratt-Hayford,144 Isostatic compensation, 143 Airy model, 144 dept"
     },
     {
@@ -6000,7 +6000,7 @@
       "numero_referencia": 464,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 464)",
       "titulo_secao": "460 Index",
-      "relevancia_curadoria": 0.8775,
+      "relevancia_curadoria": 0.8773,
       "texto": "460 Index Magnetostrictive transducers, 34, 39,101,102 Magnetotelluric measurements, 227-230,382,396,447,448, 450 MAGSAT, 162,164,165, 170-172 Makarov Basin, 9,319 Makran subduction zone, 329, 331, 435,437,439 Manihiki Plateau, 321 Manila forearc, 440 Mantle, 287, 288 Marginal basins: see Back-arc basins Marginal plateaus, 3 Mariana Basin, East, 345 Mariana subduction zone, 430, 432, 435 Mariana Trough, evolution, 442, 446 Marsili Basin, 318,406 MAST programme, 15 Matched filter, 86 Maxwell's equations, 227 Mechanical thickness, oceanic lithosphere, 378,431,434 Mediterranean bathymetry, 8, 39 evaporites, 315, 331, 335 heat flow, 206, 405-407 seismic profiles, 116,318,335 Melt detection by electromagnetic measurements, 347,353,382,448 gravity measurements, 367, 369, 370,376-378 seismic measurements, 345-347, 351-353,356-359 MELT experiment, 347, 350-352, 382 Mendocino Fracture Zone, 177, 348,353,367,375 Metal factor, 226, 227 Microcontinents, 357, 358, 367 Microplates, 303, 309 Micro-resistivity, borehole, 266, 267 Mid-Atlantic Ridge: see also Reykjanes Ridge basement anisotropy, 347,348, 352 bathymetry, 2-5 controlled-source EM measurements,238 earthquake focal mechanisms, 297,304 "
     },
     {
@@ -6014,7 +6014,7 @@
       "numero_referencia": 465,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 465)",
       "titulo_secao": "jiiiP",
-      "relevancia_curadoria": 0.8415,
+      "relevancia_curadoria": 0.8413,
       "texto": "jiiiP Ngendei seismic experiment, 348 Niger Delta, 389,391 Ninetyeast Ridge, 5, 319 Nodal regression, 146 Noise, seismic receivers coherent, 81, 82 geophones, 107,276 hydrophones, 111 random, 82 Non-uniqueness, potential field analysis gravity, 150 magnetic, 181 magnetotelluric, 230 Normal incidence seismic reflections, 77 Normal moveout (NMO), 72, 73 correction, 83 North Sea deep seismic traverse, 402, 403 radiometric surveys, 249-251 reflection profiles, 120, 284, 396, 398 subsidence, 402, 403 Norway, continental margin, 407, 408,411 Norwegian Sea, sediment distribution, 317, 318, 321 Notch filter, 114 Nuclear magnetic resonance (NMR) log, 281 Nyquist frequency, 114 Objective function, 190 Ocean basins, past geometries, 290, 300,301 Ocean bottom cable (OBC), 111 Ocean bottom seismograph (OBS), 109-111, 327-329 Ocean Drilling Program (ODP), 15,262: see also Joides Resolution Oceanic basement comparison with ophiolites, 342-344 electrical resistivity, 262, 269, 380-384 GLORIA images, 46, 302, 308, 309 magnetization, 181, 185,288, 358,361,368 reflection profiling, 351-354, 356, 359-361 seismic anisotropy, 347,348,352 seismic structure, 287, 289, 342-363 near continental margins, 391"
     },
     {
@@ -6028,7 +6028,7 @@
       "numero_referencia": 466,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 466)",
       "titulo_secao": "462 Index",
-      "relevancia_curadoria": 0.8539,
+      "relevancia_curadoria": 0.8537,
       "texto": "462 Index Pelagic sediments, 314-317 Pendulum gravity measurements, 6,131,132 Penobscot Bay, 220 Percentage frequency effect (PFE), 226 Permafrost depth, 221, 222, 232, 234 Permeability, 281 borehole measurements, 276, 281,282 pore-pressure measurements, 329,330,332 Peru-Chile subduction zone, 303, 305,437,439,444 Petroleum, 12, 14, 15, 123, 337-339, 389,391-393,437,439 Phase velocity, 61, 62 Phosphorites, 14,242 detection, 248, 253 Photoelectric absorption index, 271,283 Photoelectric effect, 243, 245 Piezoelectric transducers, 34, 35, 101, 102, 105, 107 directivity, 35 Pioneer Fracture Zone, 375 Piston corer, 199 Placer deposits, 13, 14, 43 Plate boundaries, constructive, 291, 294-296 convergent, 291, 303, 305, 306, 426,427 transform, 291,297,299, 302 Plate motions Mesozoic-Cenozoic, 292,300, 301 present, 293, 294 Plate tectonics, 9, 290-292 Pockmarks, 42, 43 Poisson's ratio from V/V., 61 relation to density, 154 Poisson relation, 194 Pole of relative motion, 292, 299 Pore-fluid pressure measurements, 329,330,332,435 Porosity, 63,218,219, 263, 270, 271,276,329,331,380 Position-fixing: see Navigation Post-rift sediments, 389, 391, 392 Potassium-40 radioactive decay, 243 concentrat"
     },
     {
@@ -6042,7 +6042,7 @@
       "numero_referencia": 468,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 468)",
       "titulo_secao": "Index",
-      "relevancia_curadoria": 0.9301,
+      "relevancia_curadoria": 0.93,
       "texto": "464 Index Seismic reflectors basaltic sills, 336 decollements, 333, 337, 434, 435, 438,43 evaporites, 120, 331, 333, 335 gas-filled sediments, 77 gas hydrates, 333, 334, 337-339, 437-439 melt zones, 77, 351-353, 356, 359 Moho,343,352,354,355,360 intrabasement continental, 396-400 oceanic,352, 354,356,360,361 time-transgressive, 331, 333 Seismic refraction method, 64-69 time-term technique, 66 reversed profiles, 65 shot patterns, 115 Seismic resolution, 77-79, 92, 113 Seismic sequence, 391 Seismic source airgun, 102-104 arrays,98, 103,122 boomer, 102 chemical explosives, 100 chirp, 102 deep-towed (DETES), 101 deep-towed, 3.5 kHz, 113 free-falling weight, 104 impulsive, 98 magnetostrictive, 101, 102 Multipulse, 106 Parasound, 102 piezoelectric, 101, 102 shear-wave, 103 sleeve gun, 102 sparker, 102 spectra, 100, 104, 106 swept-frequency, 98 Vibroseis, 105 water gun, 104, 105 Seismic stratigraphy, 391-395 Seismic streamers, 107, 111-113, 121-124 Seismic tomography body wave, 91, 92 East Pacific Rise, 345, 347, 351, 352 surface wave, 93, 95 Tonga-Kermadec subduction zone,428,430 · Seismograms earthquake, 61-63, 429 synthetic, 69, 70, 79, 80, 283, 284, 346,347 Self-potential measurements"
     },
     {
@@ -6056,7 +6056,7 @@
       "numero_referencia": 469,
       "rotulo_citacao": "Material Complementar (LIVROS/Marine-Geophysics_Jones.pdf, p. 469)",
       "titulo_secao": "magnetic anomalies, 288-295,",
-      "relevancia_curadoria": 0.8651,
+      "relevancia_curadoria": 0.8647,
       "texto": "pa -- magnetic anomalies, 288-295, 358,368 melt bodies, 345, 347, 351-353, 356-359,367,369,382 resistivity structure, 380, 382 seismic structure, 342-363 segmentation, 296,297,299 topography and spreading rate, 296 - Stacking, seismic, 83-85 Stoneley waves, 62, 275-277, 282, 329 Streamers, hydrophone, 111-113 Stretching factor, 212, 401 and heat flow, 212,213, 405-407 and subsidence, 401-403 Stripping correction, 248 Sub-bottom seismic profiling: see Seismic reflection profiling Subduction erosion, 440, 442 Subduction zones, 426-450 accretionary prisms, 303, 310, 434-441,443-445 dip, 426 earthquakes, 303,310, 426-430 forearc basins, 303, 311 gravity anomalies, 430-433, 435 heat flow, 443-445, 447-449 hydrocarbons,437,439 length, 445 lithospheric flexure, 431,433,434 magnetic anomalies, 432,441, 442,444,445 non-accretionary, 439-442 resistivity structure, 447,448,450 seismic structure, 69, 70,431, 432,434-443 slope instability, 47, 49 thermal structure, 444, 445, 448 Submarine gravity measurements, 6,131,132 Submarines Pargo, 14 Submersibles Alvin,200,225,238,249,253 Cyana, 224,225 Subsidence: see also Flexure of lithosphere continental margins, 394, 395, 400-403, 411,412 oceanic li"
     }
   ]
