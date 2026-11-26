@@ -1,9 +1,9 @@
 # Estado Atual do Projeto 42 — Tutor Socrático "Marvin"
 
-**Última atualização:** 2026-11-25 (UC `Geof_Geral` v1.0 Concluída na branch `geof-geral` — Seleção Explícita de Slides, Visualizador PDF Generalizado e Caso Conceitual Multi-Método)  
+**Última atualização:** 2026-11-25 (UC `Geof_Geral` v1.1 Concluída na branch `geof-geral` — Perguntas Nível Bem Fácil, Nova Ordem das 5 Etapas e Novo `enunciado.pdf`)  
 **Referência Arquitetural:** `PLANO_MESTRE.md` (v2.1) e `AGENTS.md`  
-**Branch / Último Commit:** `geof-geral` (ramificada de `main` `751b145` — `main` intocada para produção de `Perfilagem`)  
-**Fase Operacional Atual:** UC `Geof_Geral` v1.0 Validada na branch isolada `geof-geral` → Aguardando revisão docente e merge/publicação oportuna após a aula de `Perfilagem`
+**Branch / Último Commit:** `geof-geral` (`e283010` + v1.1 na árvore de trabalho — `main` intocada em `751b145`)  
+**Fase Operacional Atual:** UC `Geof_Geral` v1.1 Validada na branch isolada `geof-geral` → Pronta para revisão docente das 10 perguntas e commit na `geof-geral`
 
 ---
 
@@ -15,7 +15,7 @@
 | `.gitignore`, `.streamlit/secrets.toml.example`, `requirements.txt` | ✅ Concluído | Proteção LGPD e de segredos blindada para `uc/*/` (`turma_autorizada.csv/.xlsx/.xls`, `listadeestudante*.csv/.xlsx/.xls`, `listadeestudante*.csv/.xlsx` na raiz, `fontes_pdf`, `logs_processo/*.json/*.csv`, `checkpoints/*.json`, `relatorios/*.csv/*.xlsx`). |
 | `app/uc_paths.py` e `app/turma_loader.py` | ✅ Concluído | Resolvedor central por UC (`CaminhosUC`, `listar_ucs`, `resolver_nome_uc`, `resolver_caminhos_uc`) e módulo central de lista de estudantes (`app/turma_loader.py`) com detecção automática de cabeçalho nas 30 primeiras linhas (CSV `,`/`;` em `utf-8-sig`/`utf-8`/`cp1252`/`latin-1` e `.xlsx` via `openpyxl`), limpeza de matrícula float `.0`, `localizar_arquivo_turma_local()` e CLI (`--entrada`, `--gerar-secrets`, `--salvar-csv`). |
 | `uc/Perfilagem/` | ✅ Concluído | UC operacional completa (casos, rubrica, turma e logs preservados intactos; `fontes_pdf` migrado com validação SHA-256 para symlink compartilhado `SLIDES` e `config_fontes.yaml` em `modo_selecao: explicito` com os 7 PDFs de Perfilagem ativos / 248 slides indexados). |
-| `uc/Geof_Geral/` | ✅ Concluído (v1.0) | UC operacional na branch `geof-geral`: symlink `fontes_pdf -> SLIDES`, `config_fontes.yaml` em `modo_selecao: explicito` com 7 PDFs de Geofísica Geral ativos (**295 slides/páginas** em `indice_fontes.json`), configurações revisadas sem resíduos de Perfilagem, caso conceitual multi-método `casos/exploracao_multimetodo_01/` (`caso_config.yaml` + `enunciado.pdf` A4) e `caso_exercicio_01` desativado (`ativo: false`). |
+| `uc/Geof_Geral/` | ✅ Concluído (v1.1) | UC operacional na branch `geof-geral`: symlink `fontes_pdf -> SLIDES`, `config_fontes.yaml` em `modo_selecao: explicito` com 7 PDFs ativos (**295 slides/páginas**), rubrica sincronizada na nova ordem (1. Refração Sísmica → 2. Reflexão Sísmica → 3. Gravimetria e Magnetometria → 4. Eletrorresistividade → 5. Interpretação Integrada: Sísmica e Gravimetria), caso `exploracao_multimetodo_01` reescrito em nível **bem fácil** (10 questões principais + `gabarito_interno_tutor` calibrado) e novo `enunciado.pdf` A4 de fundo branco. |
 | `uc/Geof_Mar/` | ✅ Molde Pronto | Estrutura-molde pronta (`perfis_avaliacao.yaml`, `guardrails_socraticos.yaml`, `turma_exemplo.csv`, `rubricas/rubrica.yaml`, `casos/caso_exercicio_01/`), aguardando PDFs didáticos. |
 | `uc/*/config/turma_exemplo.csv` e `uc/Perfilagem/config/turma_autorizada.csv` | ✅ Concluído | Formato padronizado em 2 colunas (`ra,nome_completo`, sem e-mail). Alunos reais protegidos em `uc/Perfilagem/config/turma_autorizada.csv` (ignorado pelo Git) e `turma_exemplo.csv` mantido apenas com 2 RAs fictícios (`202600001`, `202600002`). |
 | `app/well_context.py` e `app/indexar_fontes.py` | ✅ Concluído | `well_context.py` suporta `pdf_path`, `imagem_path: null`, `rotulo_anexo_pdf`, `rotulos_etapas`, flag `ativo` por caso e tolerância a `pdf_path` ausente sem crash; `indexar_fontes.py` implementa `modo_selecao: explicito`/`todos`, resolução por caminho relativo/subpasta única, trava anti-esvaziamento (`--forcar-vazio`) e CLI `--listar-disponiveis` (com detecção de `.pptx` e geração de YAML). |
@@ -104,6 +104,16 @@
    - Teste isolado com `pdf_path` ausente carregou sem crash (`pdf_ausente=True`).
    - Regressão `Perfilagem` (`teste_docente`): preservou `"📈 Perfil do Poço"` e visualização intacta sem exceções.
 7. **LGPD e Git (`git status --short --ignored`):** Ambos os symlinks `fontes_pdf` e arquivos de turma/segredos permanecem ignorados; `uc/Geof_Geral/casos/exploracao_multimetodo_01/enunciado.pdf` está rastreável na branch `geof-geral`.
+
+### Registro de Validação — UC `Geof_Geral` v1.1 na branch `geof-geral` (2026-11-25)
+1. **Isolamento:** Branch `geof-geral` confirmada; `main` intocada em `751b145`; zero alterações em `uc/Perfilagem/` e zero `git push`.
+2. **Compilação (`py_compile`):** `app/main.py`, `app/socratic_engine.py` e `app/rubric_evaluator.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+3. **Caso, Rubrica e `enunciado.pdf`:**
+   - `uc/Geof_Geral/casos/exploracao_multimetodo_01/caso_config.yaml` reescrito em nível **bem fácil** na ordem 1) Refração Sísmica, 2) Reflexão Sísmica, 3) Gravimetria e Magnetometria (Conceitos Básicos), 4) Eletrorresistividade e 5) Interpretação Integrada (Sísmica e Gravimetria), com `gabarito_interno_tutor` calibrado e referências validadas contra `uc/Geof_Geral/biblioteca_consulta/indice_fontes.json`.
+   - `uc/Geof_Geral/rubricas/rubrica.yaml` sincronizado com as 5 etapas e pesos intactos (`8,00` processo + `2,00` síntese final + `0,00` Etapa 6).
+   - `uc/Geof_Geral/casos/exploracao_multimetodo_01/enunciado.pdf` regerado via `pymupdf` (1 página A4, fundo branco, `142,0 KB`, renderização 170 DPI `1405x1989 px` conferida visualmente).
+4. **Dry-run (`socratic_engine.py --dry-run`):** `PROJETO42_UC=Geof_Geral PROJETO42_MODO=teste_docente --caso exploracao_multimetodo_01` fechou **`8.75/10.00`** (`teste_docente`, 10 questões) e **`10.00/10.00`** (`producao_real`, 18 questões) com Checkpoint + Etapa 6 OK.
+5. **Smoke test `AppTest` (`app/main.py`):** Em `PROJETO42_UC=Geof_Geral PROJETO42_MODO=teste_docente` (com RA isolado de teste `TESTE_V11_GEOF`), confirmou exibição do novo `enunciado.pdf` e abertura na **Etapa 1 de 5: Refração Sísmica** sem exceções.
 
 ---
 

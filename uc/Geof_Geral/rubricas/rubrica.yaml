@@ -2,6 +2,7 @@ curso: "Geofísica Geral"
 metodo: "socratico_processo"
 configuracao_perfis: "config/perfis_avaliacao.yaml"
 
+# Chaves canônicas obrigatórias para o RubricEvaluator (soma exata = 10,00 pts: 80% processo + 20% síntese final)
 pesos_avaliacao:
   leitura_e_diagnostico_curvas: 2.0
   justificativa_fisica_e_modelo: 2.0
@@ -11,6 +12,38 @@ pesos_avaliacao:
 
 total_pontos: 10.0
 
+etapas:
+  1:
+    chave_criterio: "leitura_e_diagnostico_curvas"
+    nome: "Refração Sísmica"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Conceito básico de velocidade das ondas sísmicas nas camadas, requisito simples V2 > V1 e uso na caracterização rasa / profundidade de camadas."
+  2:
+    chave_criterio: "justificativa_fisica_e_modelo"
+    nome: "Reflexão Sísmica"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Contraste de velocidade e densidade (impedância acústica) nas interfaces e papel principal da sísmica de reflexão no imageamento de camadas e trapas de petróleo."
+  3:
+    chave_criterio: "selecao_parametros_e_aplicacao"
+    nome: "Gravimetria e Magnetometria (Conceitos Básicos)"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Propriedades físicas básicas: contraste de densidade na gravimetria (sedimentos/sal vs. embasamento) e susceptibilidade magnética na magnetometria (embasamento cristalino vs. sedimentos)."
+  4:
+    chave_criterio: "autocritica_e_consistencia"
+    nome: "Eletrorresistividade"
+    categoria: "processo"
+    peso: 2.0
+    descricao: "Conceito de resistividade elétrica, papel da água/fluidos nos poros e limitação prática de alcance mais raso / uso complementar em petróleo."
+  5:
+    chave_criterio: "resultado_final"
+    nome: "Interpretação Integrada (Sísmica e Gravimetria)"
+    categoria: "sintese_final"
+    peso: 2.0
+    descricao: "Complementaridade entre gravimetria (visão regional/densidade) e sísmica (detalhe geométrico das camadas) e redução de ambiguidade antes da perfuração exploratória."
+
 etapa_6_avaliacao_app:
   peso: 0.0
   impacto_na_nota: false
@@ -18,6 +51,6 @@ etapa_6_avaliacao_app:
 
 regras_tutor:
   - "Não entregar resposta final pronta nem diagnóstico direto sem raciocínio prévio do estudante."
-  - "Exigir identificação rigorosa das propriedades físicas contrastantes (densidade, susceptibilidade magnética, impedância acústica/velocidades sísmicas e resistividade elétrica), suas aplicações e limitações."
-  - "Cobrar discussão crítica sobre profundidade de investigação, resolução, não-unicidade/ambiguidade geofísica e integração multi-método."
-  - "A quantidade de questões e o peso individual seguem config/perfis_avaliacao.yaml (total 10,00 pontos nas Etapas 1–5 + Etapa 6 sem nota)."
+  - "Adotar postura introdutória e acessível (nível bem fácil): aceitar respostas diretas com as palavras do aluno quando expressarem corretamente a ideia física central, sem exigir contas ou jargão avançado."
+  - "Manter rigor para corrigir trocas de propriedades físicas entre métodos (velocidade/impedância, densidade, susceptibilidade magnética e resistividade elétrica) e indicar o slide exato para revisão."
+  - "A quantidade de questões e o peso individual seguem config/perfis_avaliacao.yaml (8,00 pts nas Etapas 1–4 de processo + 2,00 pts na Etapa 5 de síntese final = 10,00 pts + Etapa 6 sem nota)."
