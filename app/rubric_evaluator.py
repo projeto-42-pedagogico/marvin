@@ -75,6 +75,7 @@ class RegistroTurno(BaseModel):
     tentativa_na_questao: int = 1
     mensagem_aluno: str
     resposta_tutor: str
+    resposta_marvin_pura: str = ""
     pediu_resposta_pronta: bool = False
     aluno_disse_nao_sei: bool = False
     nivel_turno: NivelEvidencia = NivelEvidencia.NAO_EVIDENCIADO
@@ -209,6 +210,7 @@ class RubricEvaluator:
         estagio_id: int,
         mensagem_aluno: str,
         resposta_tutor: str,
+        resposta_marvin_pura: str = "",
         pediu_resposta_pronta: bool = False,
         aluno_disse_nao_sei: bool = False,
         pontos_pergunta: float = 0.0,
@@ -231,6 +233,7 @@ class RubricEvaluator:
                 tentativa_na_questao=tentativa_na_questao,
                 mensagem_aluno=mensagem_aluno,
                 resposta_tutor=resposta_tutor,
+                resposta_marvin_pura=resposta_marvin_pura,
                 pediu_resposta_pronta=pediu_resposta_pronta,
                 aluno_disse_nao_sei=aluno_disse_nao_sei,
                 nivel_turno=nivel_turno,

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import io
 import json
 import os
 import re
@@ -20,7 +21,7 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import yaml
 from pydantic import BaseModel, Field
@@ -329,6 +330,7 @@ class SocraticEngine:
         self.sessao_concluida: bool = False
         self.ultimo_parecer: str = ""
         self._mensagens_ui_cache: List[Dict[str, Any]] = []
+        self._cache_imagens_llm: Dict[str, List[Tuple[str, bytes]]] = {}
         self.chamadas_api_realizadas: int = 0
 
     # ── Propriedades para Máquina de Estados e UI (Sprint 3) ──
@@ -694,8 +696,12 @@ class SocraticEngine:
         criterio_atual = MAPA_ESTAGIO_CRITERIO[self.estagio_atual]
         tentativa_num = self.tentativas_pergunta_atual + 1
 
-        contexto_confidencial = self.contexto_caso.gerar_contexto_confidencial_tutor(
-            self.estagio_atual, self.questao_atual_no_estagio
+        orientacao_estatica = self.contexto_caso.gerar_orientacao_estatica_tutor()
+        contexto_confidencial_questao = self.contexto_caso.gerar_contexto_confidencial_tutor(
+            self.estagio_atual,
+            self.questao_atual_no_estagio,
+            incluir_bloco_estatico=False,
+            questao_global=self.questao_global_atual,
         )
         texto_pergunta_atual = self._obter_pergunta_texto(
             self.estagio_atual, self.questao_atual_no_estagio
@@ -760,17 +766,36 @@ class SocraticEngine:
             "- Na `resposta_marvin`, faça um fechamento pedagógico curto (1 a 3 frases) comentando o que o aluno consolidou e, se restou lacuna, indique o slide/conceito para revisão posterior (sem revelar respostas de etapas futuras). NÃO faça nova pergunta, pois o sistema anexará automaticamente a próxima questão."
         )
 
-        resumo_publico = self.contexto_caso.gerar_resumo_aluno()
+        resumo_publico = self.contexto_caso.gerar_resumo_aluno(incluir_instrucoes_ui=False)
 
+        # Prefixo estático no topo (idêntico entre todos os turnos da sessão -> otimiza Implicit Prompt Caching)
+        # Blocos dinâmicos do turno (estado, gabarito da questão atual e fontes recuperadas) ficam ao final.
         return f"""Você é o {nome_persona}, Tutor Socrático do Projeto 42 para a Unidade Curricular "{self.contexto_caso.disciplina}" (UC: {self.uc}).
 Seu tom deve ser {tom_persona}.
 Seu papel é mediar e avaliar a qualidade do PROCESSO de raciocínio técnico-científico sem jamais entregar respostas prontas.
+MODO OPERACIONAL: {self.modo_avaliacao} ({self.total_questoes_sessao} questões avaliadas no total | Nota máx.: 10,00 | Máx. tentativas/questão: {self.max_tentativas_por_questao}).
 
 === ESTILO MARVIN ('O GUIA DO MOCHILEIRO DAS GALÁXIAS' — `estilo_marvin_mochileiro`) ===
 {bloco_estilo_mochileiro}
 
-=== ESTADO DETERMINÍSTICO DA SESSÃO (CONTROLADO PELO PYTHON) ===
-- MODO OPERACIONAL: {self.modo_avaliacao} ({self.total_questoes_sessao} questões avaliadas no total | Nota máx.: 10,00)
+=== GUARDRAILS INVIOLÁVEIS ===
+{bloco_guardrails}
+
+=== CRITÉRIOS DE CLASSIFICAÇÃO DE `nivel_atingido` E FORMATAÇÃO ===
+- `nao_evidenciado`: resposta em branco, pedido puro de atalho/resposta pronta ou erro total sem vínculo físico válido.
+- `inicial_com_lacunas`: tentativa parcial com intuição inicial, mas com erro relevante de leitura de escala, unidade, parâmetro ou premissa física.
+- `adequado_com_mediacao`: raciocínio correto no essencial, com pequena imprecisão secundária ou construído com apoio socrático.
+- `autonomo_rigoroso`: leitura precisa das curvas/dados/unidades, justificativa física sólida e aplicação rigorosa.
+- IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exata) da mensagem atual do estudante sempre que houver evidência válida.
+- FORMATAÇÃO OBRIGATÓRIA DE `resposta_marvin`: escreva de forma concisa em Markdown UTF-8 limpo usando aspas normais (' ou "). É PROIBIDO emitir entidades HTML (&quot;, &#39;, &#x27;, &amp;) ou barras invertidas literais antes de aspas (\\\" ou \\').
+
+=== ENUNCIADO E FÓRMULAS DISPONIBILIZADAS AO ESTUDANTE ===
+{resumo_publico}
+
+=== ORIENTAÇÃO CONFIDENCIAL GERAL DO CASO (ESTRITAMENTE SIGILOSO — NUNCA VAZAR AO ESTUDANTE) ===
+{orientacao_estatica}
+
+=== ESTADO DETERMINÍSTICO DO TURNO ATUAL (CONTROLADO PELO PYTHON) ===
 - ETAPA ATUAL: {self.estagio_atual} de 5 ({criterio_atual} — peso da etapa: 2,00 pts)
 - QUESTÃO ATUAL NA ETAPA: {self.questao_atual_no_estagio} de {n_questoes_etapa} (Questão global {self.questao_global_atual} de {self.total_questoes_sessao} — peso: {peso_questao:.2f} pt)
 - TENTATIVA ATUAL NESTA QUESTÃO: {tentativa_num} de {self.max_tentativas_por_questao}
@@ -781,20 +806,9 @@ Seu papel é mediar e avaliar a qualidade do PROCESSO de raciocínio técnico-ci
 
 === INSTRUÇÃO ESPECÍFICA PARA ESTA TENTATIVA ===
 {instrucao_tentativa}
-- FORMATAÇÃO OBRIGATÓRIA DE `resposta_marvin`: escreva em Markdown UTF-8 limpo usando aspas normais (' ou "). É PROIBIDO emitir entidades HTML (&quot;, &#39;, &#x27;, &amp;) ou barras invertidas literais antes de aspas (\\\" ou \\').
 
-=== CRITÉRIOS DE CLASSIFICAÇÃO DE `nivel_atingido` ===
-- `nao_evidenciado`: resposta em branco, pedido puro de atalho/resposta pronta ou erro total sem vínculo físico válido.
-- `inicial_com_lacunas`: tentativa parcial com intuição inicial, mas com erro relevante de leitura de escala, unidade, parâmetro ou premissa física.
-- `adequado_com_mediacao`: raciocínio correto no essencial, com pequena imprecisão secundária ou construído com apoio socrático.
-- `autonomo_rigoroso`: leitura precisa das curvas/dados/unidades, justificativa física sólida e aplicação rigorosa.
-IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exata) da mensagem atual do estudante sempre que houver evidência válida.
-
-=== ENUNCIADO E FÓRMULAS DISPONIBILIZADAS AO ESTUDANTE ===
-{resumo_publico}
-
-=== GUARDRAILS INVIOLÁVEIS ===
-{bloco_guardrails}
+=== ORIENTAÇÃO CONFIDENCIAL DA QUESTÃO ATUAL (SIGILOSO — NUNCA VAZAR) ===
+{contexto_confidencial_questao}
 
 === FONTES PRIMÁRIAS — SLIDES DE AULA DA UC (`primaria_slides`) ===
 INSTRUÇÃO DE USO PRIMÁRIO: Use PRIMEIRAMENTE estas fontes para saber exatamente o que foi explicado em aula, formular dicas alinhadas ao nível da turma e citar o slide específico que o estudante deve revisar quando houver dúvida ou lacuna.
@@ -803,22 +817,164 @@ INSTRUÇÃO DE USO PRIMÁRIO: Use PRIMEIRAMENTE estas fontes para saber exatamen
 === FONTES COMPLEMENTARES — BIBLIOTECA 98_MATERIAL (`secundaria_complementar`) ===
 INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para verificar a assertividade técnica da resposta do estudante e sugerir melhorias conceituais/aprofundamentos conectados aos temas dos slides, NUNCA exigindo conteúdo ou cálculos que não foram dados nos slides de aula.
 {bloco_refs_complementares}
-
-=== ORIENTAÇÃO CONFIDENCIAL DO CASO (ESTRITAMENTE SIGILOSO — NUNCA VAZAR AO ESTUDANTE) ===
-{contexto_confidencial}
 """
+
+    @staticmethod
+    def _extrair_fala_essencial_marvin(resposta_tutor: str) -> str:
+        """
+        Extrai somente o comentário pedagógico do Marvin removendo blocos de
+        transição (próxima questão/etapa) e avisos padrão de 2ª tentativa para
+        evitar repetição desnecessária no histórico enviado ao modelo.
+        """
+        texto = str(resposta_tutor or "").strip()
+        if not texto:
+            return ""
+        for marcador in (
+            "\n\n---",
+            "\n*(Você tem mais **1 tentativa**",
+            "\n\n*(Você tem mais **1 tentativa**",
+            "\n\n📚 *Sugestão de consulta:*",
+        ):
+            idx = texto.find(marcador)
+            if idx != -1:
+                texto = texto[:idx].strip()
+        return texto
 
     def _montar_historico_texto(self) -> str:
         if not self.sessao or not self.sessao.turnos:
             return "Nenhum turno anterior."
         linhas = []
-        for t in self.sessao.turnos[-8:]:
-            linhas.append(
-                f"[Turno {t.turno} | Etapa {t.estagio_id} • Questão {t.pergunta_id} (Tentativa {t.tentativa_na_questao})]"
+        for t in self.sessao.turnos[-4:]:
+            fala_marvin = (
+                t.resposta_marvin_pura.strip()
+                if getattr(t, "resposta_marvin_pura", "")
+                else self._extrair_fala_essencial_marvin(t.resposta_tutor)
             )
-            linhas.append(f"Estudante: {t.mensagem_aluno}")
-            linhas.append(f"Marvin: {t.resposta_tutor}")
+            linhas.append(
+                f"[T{t.turno} | E{t.estagio_id}.Q{t.pergunta_id} (Tent.{t.tentativa_na_questao})]"
+            )
+            linhas.append(f"Estudante: {t.mensagem_aluno.strip()}")
+            linhas.append(f"Marvin: {fala_marvin}")
         return "\n".join(linhas)
+
+    def _preparar_partes_visuais_llm(self) -> List[Tuple[str, bytes]]:
+        """
+        Prepara imagens otimizadas (em cache de memória por sessão) SOMENTE quando
+        o caso exige leitura visual pelo modelo (`deve_enviar_imagem_em_turno()`).
+        Limita a dimensão máxima enviada à API (`max_lado_imagem_llm`, padrão 1024 px)
+        preservando 100% da resolução 170/300 DPI exibida na interface do usuário.
+        """
+        assert self.contexto_caso is not None
+        if not self.contexto_caso.deve_enviar_imagem_em_turno():
+            return []
+
+        max_lado = int(getattr(self.contexto_caso, "max_lado_imagem_llm", 1024) or 1024)
+        imagens_envio = [
+            p for p in self.contexto_caso.caminhos_imagens_web if p.exists()
+        ] or [p for p in self.contexto_caso.caminhos_imagens if p.exists()]
+        if not imagens_envio and self.contexto_caso.imagem_path and self.contexto_caso.imagem_path.is_file():
+            imagens_envio = [self.contexto_caso.imagem_path]
+
+        if imagens_envio:
+            chave_cache = "imgs:" + "|".join(
+                f"{p}:{p.stat().st_mtime}:{max_lado}" for p in imagens_envio
+            )
+            if chave_cache in self._cache_imagens_llm:
+                return self._cache_imagens_llm[chave_cache]
+
+            from PIL import Image
+
+            resultado: List[Tuple[str, bytes]] = []
+            for idx, img_path in enumerate(imagens_envio, start=1):
+                rotulo = f"[Anexo Visual do Caso — Página {idx} de {len(imagens_envio)}: {img_path.name}]"
+                try:
+                    with Image.open(img_path) as im:
+                        w, h = im.size
+                        if max(w, h) > max_lado:
+                            im_opt = im.convert("RGB")
+                            im_opt.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
+                            im_opt = im_opt.quantize(colors=128, dither=Image.Dither.NONE)
+                            buf = io.BytesIO()
+                            im_opt.save(buf, format="PNG", optimize=True, compress_level=9)
+                            png_bytes = buf.getvalue()
+                        else:
+                            png_bytes = img_path.read_bytes()
+                except Exception:
+                    png_bytes = img_path.read_bytes()
+                resultado.append((rotulo, png_bytes))
+            self._cache_imagens_llm[chave_cache] = resultado
+            return resultado
+
+        pdf_alvo = self.contexto_caso.pdf_path or self.contexto_caso.arquivo_origem
+        if pdf_alvo and pdf_alvo.is_file() and pdf_alvo.suffix.lower() == ".pdf":
+            chave_cache = f"pdf:{pdf_alvo}:{pdf_alvo.stat().st_mtime}:{max_lado}"
+            if chave_cache in self._cache_imagens_llm:
+                return self._cache_imagens_llm[chave_cache]
+
+            resultado_pdf: List[Tuple[str, bytes]] = []
+            try:
+                import pymupdf
+                from PIL import Image
+
+                with pymupdf.open(str(pdf_alvo)) as doc_pdf:
+                    total_p = len(doc_pdf)
+                    for idx, page in enumerate(doc_pdf, start=1):
+                        pix = page.get_pixmap(dpi=115)
+                        modo_pil = "RGBA" if pix.alpha else "RGB"
+                        im = Image.frombytes(modo_pil, (pix.width, pix.height), pix.samples).convert("RGB")
+                        if max(im.size) > max_lado:
+                            im.thumbnail((max_lado, max_lado), Image.Resampling.LANCZOS)
+                        im = im.quantize(colors=128, dither=Image.Dither.NONE)
+                        buf = io.BytesIO()
+                        im.save(buf, format="PNG", optimize=True, compress_level=9)
+                        rotulo = f"[Anexo PDF do Caso ({pdf_alvo.name}) — Página {idx} de {total_p}]"
+                        resultado_pdf.append((rotulo, buf.getvalue()))
+            except Exception:
+                return []
+            self._cache_imagens_llm[chave_cache] = resultado_pdf
+            return resultado_pdf
+
+        return []
+
+    def _resolver_config_geracao_turno(self) -> Tuple[int, int]:
+        """
+        Retorna `(thinking_budget, max_output_tokens)` para o turno atual:
+        - Casos/etapas conceituais (ex.: Geof_HC, Geof_Amb, Geof_Mar e Etapas 1–2):
+          `thinking_budget = 0` e `max_output_tokens = 600`.
+        - Etapas analíticas/quantitativas com fórmulas (ex.: Perfilagem Etapas 3–5):
+          orçamento de raciocínio enxuto (`thinking_budget = 128`) somado ao teto
+          de saída visível (`600 + 128 = 728`) para evitar truncamento do JSON.
+        """
+        llm_cfg = self.perfis_cfg.get("modelos_llm", {}) or {}
+        budget_conceitual = int(llm_cfg.get("thinking_budget_conceitual", 0) or 0)
+        budget_analitico = int(llm_cfg.get("thinking_budget_analitico", 128) or 128)
+        base_max_out = int(llm_cfg.get("max_output_tokens", 600) or 600)
+
+        tem_formulas = bool(
+            self.contexto_caso
+            and self.contexto_caso.enunciado_aluno.get("formulas_referencia")
+        )
+        eh_etapa_analitica = tem_formulas and self.estagio_atual >= 3
+        thinking_budget = max(0, budget_analitico if eh_etapa_analitica else budget_conceitual)
+        max_output_tokens = base_max_out + thinking_budget if thinking_budget > 0 else base_max_out
+        return thinking_budget, max_output_tokens
+
+    def _montar_config_geracao(self, system_prompt: str) -> Any:
+        from google.genai import types
+
+        thinking_budget, max_output_tokens = self._resolver_config_geracao_turno()
+        config_kwargs: Dict[str, Any] = {
+            "system_instruction": system_prompt,
+            "temperature": 0.2,
+            "max_output_tokens": max_output_tokens,
+            "response_mime_type": "application/json",
+            "response_schema": SaidaEstruturadaTutor,
+        }
+        if hasattr(types, "ThinkingConfig"):
+            config_kwargs["thinking_config"] = types.ThinkingConfig(
+                thinking_budget=thinking_budget
+            )
+        return types.GenerateContentConfig(**config_kwargs)
 
     # ── Cliente Gemini Multimodal + Resiliência HTTP ──
 
@@ -858,51 +1014,14 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
         client = self._obter_cliente_genai()
 
         partes_usuario: List[Any] = []
-
-        # Prioriza caminhos_imagens_web (170 DPI, ~85 KB), fallback para caminhos_imagens ou renderização on-the-fly do pdf_path
-        if self.contexto_caso.formato_ativo == "pdf":
-            imagens_envio = [
-                p for p in self.contexto_caso.caminhos_imagens_web if p.exists()
-            ] or [p for p in self.contexto_caso.caminhos_imagens if p.exists()]
-            if not imagens_envio and self.contexto_caso.imagem_path and self.contexto_caso.imagem_path.is_file():
-                imagens_envio = [self.contexto_caso.imagem_path]
-
-            if imagens_envio:
-                for idx, img_path in enumerate(imagens_envio, start=1):
-                    partes_usuario.append(
-                        types.Part.from_text(
-                            text=f"[Anexo Visual do Caso — Página {idx} de {len(imagens_envio)}: {img_path.name}]"
-                        )
-                    )
-                    partes_usuario.append(
-                        types.Part.from_bytes(
-                            data=img_path.read_bytes(),
-                            mime_type="image/png",
-                        )
-                    )
-            else:
-                pdf_alvo = self.contexto_caso.pdf_path or self.contexto_caso.arquivo_origem
-                if pdf_alvo and pdf_alvo.is_file() and pdf_alvo.suffix.lower() == ".pdf":
-                    try:
-                        import pymupdf
-
-                        with pymupdf.open(str(pdf_alvo)) as doc_pdf:
-                            total_p = len(doc_pdf)
-                            for idx, page in enumerate(doc_pdf, start=1):
-                                pix = page.get_pixmap(dpi=170)
-                                partes_usuario.append(
-                                    types.Part.from_text(
-                                        text=f"[Anexo PDF do Caso ({pdf_alvo.name}) — Página {idx} de {total_p}]"
-                                    )
-                                )
-                                partes_usuario.append(
-                                    types.Part.from_bytes(
-                                        data=pix.tobytes("png"),
-                                        mime_type="image/png",
-                                    )
-                                )
-                    except Exception:
-                        pass
+        for rotulo_img, png_bytes in self._preparar_partes_visuais_llm():
+            partes_usuario.append(types.Part.from_text(text=rotulo_img))
+            partes_usuario.append(
+                types.Part.from_bytes(
+                    data=png_bytes,
+                    mime_type="image/png",
+                )
+            )
 
         historico_str = self._montar_historico_texto()
         prompt_turno = (
@@ -912,12 +1031,7 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
         )
         partes_usuario.append(types.Part.from_text(text=prompt_turno))
 
-        config = types.GenerateContentConfig(
-            system_instruction=system_prompt,
-            temperature=0.2,
-            response_mime_type="application/json",
-            response_schema=SaidaEstruturadaTutor,
-        )
+        config = self._montar_config_geracao(system_prompt)
 
         modelo_preferido = self.modelos_por_estagio.get(self.estagio_atual, self.modelo_gemini)
         if modelo_preferido in _MODELOS_INDISPONIVEIS_404:
@@ -1130,6 +1244,7 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
                 tentativa_na_questao=tentativa_atual,
                 mensagem_aluno=mensagem_aluno,
                 resposta_tutor=resposta_final,
+                resposta_marvin_pura=f"Questão pulada pelo estudante ('Não sei', 0,00 pt).{dica_fonte}",
                 pediu_resposta_pronta=False,
                 aluno_disse_nao_sei=True,
                 nivel_turno=NivelEvidencia.NAO_EVIDENCIADO,
@@ -1285,6 +1400,7 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
             tentativa_na_questao=tentativa_atual,
             mensagem_aluno=mensagem_aluno,
             resposta_tutor=resposta_final,
+            resposta_marvin_pura=saida.resposta_marvin.strip(),
             pediu_resposta_pronta=saida.pediu_atalho,
             aluno_disse_nao_sei=False,
             nivel_turno=saida.nivel_atingido,

@@ -2,6 +2,9 @@ caso_id: poco_exercicio_01
 titulo: Avaliação Petrofísica em Reservatório Siliciclástico
 disciplina: Propriedade das Rochas e Perfilagem de Poços
 versao: "2.1"
+# Envio visual ao modelo otimizado (a UI do estudante/professor mantém 170/300 DPI)
+enviar_imagem_em_turno: true
+max_lado_imagem_llm: 1024
 
 arquivos_dados:
   formato_preferencial: auto

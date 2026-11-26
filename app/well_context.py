@@ -43,6 +43,9 @@ class ContextoCasoCarregado(BaseModel):
     caminho_imagem: Optional[Path] = None
     caminhos_imagens: List[Path] = Field(default_factory=list)
     caminhos_imagens_web: List[Path] = Field(default_factory=list)
+    enviar_imagem_em_turno: Optional[bool] = None
+    max_lado_imagem_llm: int = 1024
+    tem_imagens_embutidas_pdf: bool = False
 
     # Dados seguros para exibição e contexto público do estudante
     enunciado_aluno: Dict[str, Any] = Field(default_factory=dict)
@@ -56,7 +59,26 @@ class ContextoCasoCarregado(BaseModel):
     # DataFrame opcional (preenchido quando formato_ativo in {"las", "dlis"})
     dataframe: Optional[pd.DataFrame] = Field(default=None, exclude=True)
 
-    def gerar_resumo_aluno(self) -> str:
+    def deve_enviar_imagem_em_turno(self) -> bool:
+        """
+        Indica se o anexo visual do caso deve ser enviado ao modelo Gemini nos turnos.
+        - Respeita explicitamente `enviar_imagem_em_turno` definido no caso_config.yaml.
+        - Quando omitido, envia apenas quando há imagem fixa/pré-renderizada do perfil
+          ou PDF com imagens embutidas (evitando rasterizar PDFs puramente textuais).
+        """
+        if self.formato_ativo != "pdf":
+            return False
+        if self.enviar_imagem_em_turno is not None:
+            return bool(self.enviar_imagem_em_turno)
+        if any(p.exists() for p in self.caminhos_imagens_web) or any(
+            p.exists() for p in self.caminhos_imagens
+        ):
+            return True
+        if self.imagem_path and self.imagem_path.is_file():
+            return True
+        return bool(self.tem_imagens_embutidas_pdf)
+
+    def gerar_resumo_aluno(self, incluir_instrucoes_ui: bool = True) -> str:
         """Formata o contexto permitido ao aluno (sem vazar gabarito ou zonas internas)."""
         linhas = [
             f"### Caso: {self.titulo} (`{self.caso_id}`)",
@@ -89,14 +111,15 @@ class ContextoCasoCarregado(BaseModel):
             for item_et in etapas_resumo:
                 linhas.append(f"- {str(item_et).strip()}")
 
-        linhas.append(
-            f"\n> 💡 **Instruções da Avaliação Socrática (Marvin — {self.disciplina or 'Projeto 42'}):**\n"
-            "> - Esta atividade possui **5 etapas avaliativas** (cada etapa vale **2,00 pontos**, totalizando **10,00 pontos**: 80% processo + 20% síntese final) e uma **Etapa 6** de avaliação do aplicativo (**0,00 ponto**).\n"
-            "> - A quantidade de questões por etapa segue o perfil operacional ativo da Unidade Curricular.\n"
-            "> - **Não sabe responder?** Digite expressamente **'Não sei'** (ou 'Pular') para zerar apenas essa questão específica (**0,00 pt**) e avançar imediatamente para a próxima.\n"
-            "> - **Resposta incompleta/incorreta:** o Marvin indicará onde consultar o material (slides/apostilas) para você refinar seu raciocínio.\n"
-            "> - **Envio a qualquer momento:** você pode clicar em **'Encerrar Avaliação'** para submeter seu trabalho mesmo que incompleto."
-        )
+        if incluir_instrucoes_ui:
+            linhas.append(
+                f"\n> 💡 **Instruções da Avaliação Socrática (Marvin — {self.disciplina or 'Projeto 42'}):**\n"
+                "> - Esta atividade possui **5 etapas avaliativas** (cada etapa vale **2,00 pontos**, totalizando **10,00 pontos**: 80% processo + 20% síntese final) e uma **Etapa 6** de avaliação do aplicativo (**0,00 ponto**).\n"
+                "> - A quantidade de questões por etapa segue o perfil operacional ativo da Unidade Curricular.\n"
+                "> - **Não sabe responder?** Digite expressamente **'Não sei'** (ou 'Pular') para zerar apenas essa questão específica (**0,00 pt**) e avançar imediatamente para a próxima.\n"
+                "> - **Resposta incompleta/incorreta:** o Marvin indicará onde consultar o material (slides/apostilas) para você refinar seu raciocínio.\n"
+                "> - **Envio a qualquer momento:** você pode clicar em **'Encerrar Avaliação'** para submeter seu trabalho mesmo que incompleto."
+            )
 
         formulas = self.enunciado_aluno.get("formulas_referencia", [])
         if formulas:
@@ -119,9 +142,76 @@ class ContextoCasoCarregado(BaseModel):
 
         return "\n".join(linhas)
 
-    def gerar_contexto_confidencial_tutor(self, estagio_id: int, pergunta_id: int = 1) -> str:
+    def gerar_orientacao_estatica_tutor(self) -> str:
         """
-        Monta o bloco interno de orientação do estágio para o socratic_engine.py.
+        Retorna bloco JSON compacto com a orientação confidencial fixa do caso
+        (invariante entre turnos) para compor o prefixo estático do `system_prompt`
+        e maximizar o reaproveitamento de cache implícito no Gemini.
+        """
+        bloco: Dict[str, Any] = {}
+        regra_sigilo = str(self.gabarito_interno_tutor.get("regra_sigilo", "") or "").strip()
+        if regra_sigilo:
+            bloco["regra_sigilo"] = " ".join(regra_sigilo.split())
+        bloco["formato_ativo"] = self.formato_ativo
+
+        verif_fmt = self.gabarito_interno_tutor.get("verificacao_por_formato", {}).get(
+            "pdf" if self.formato_ativo == "pdf" else "las_dlis", {}
+        )
+        if verif_fmt:
+            bloco["verificacao_formato"] = verif_fmt
+
+        zonas = self.gabarito_interno_tutor.get("zonas_referencia", {})
+        if zonas:
+            bloco["zonas_referencia"] = zonas
+
+        faixas = self.gabarito_interno_tutor.get("faixas_tolerancia_parametros", {})
+        if faixas:
+            bloco["faixas_tolerancia_parametros"] = faixas
+
+        if self.estatisticas_zonas_referencia:
+            bloco["estatisticas_calculadas_por_zona"] = self.estatisticas_zonas_referencia
+
+        return json.dumps(bloco, ensure_ascii=False, separators=(",", ":"))
+
+    @staticmethod
+    def _filtrar_criterios_questao(
+        criterios: Dict[str, Any],
+        estagio_id: int,
+        pergunta_id: int,
+        questao_global: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Mantém apenas critérios pertinentes à questão atual e chaves gerais."""
+        if not isinstance(criterios, dict) or not criterios:
+            return {}
+        alvos_q = {str(pergunta_id)}
+        if questao_global is not None:
+            alvos_q.add(str(questao_global))
+        else:
+            # Mapeamento padrão do modo 10 questões (2 por etapa)
+            alvos_q.add(str((estagio_id - 1) * 2 + pergunta_id))
+
+        filtrados: Dict[str, Any] = {}
+        casou_especifica = False
+        for chave, val in criterios.items():
+            m = re.search(r"(?:^|_)q(\d+)(?:_|$)", str(chave).lower())
+            if m:
+                if m.group(1) in alvos_q:
+                    filtrados[chave] = val
+                    casou_especifica = True
+            else:
+                filtrados[chave] = val
+        return filtrados if casou_especifica else criterios
+
+    def gerar_contexto_confidencial_tutor(
+        self,
+        estagio_id: int,
+        pergunta_id: int = 1,
+        incluir_bloco_estatico: bool = True,
+        questao_global: Optional[int] = None,
+    ) -> str:
+        """
+        Monta o bloco interno compacto de orientação da etapa/questão para o
+        `socratic_engine.py`, sem duplicar perguntas nem incluir metadados de busca.
         Nunca deve ser exibido diretamente ao estudante.
         """
         mapa_estagios = {
@@ -134,29 +224,54 @@ class ContextoCasoCarregado(BaseModel):
         chave_estagio = mapa_estagios.get(estagio_id, "1_leitura_e_diagnostico_curvas")
         roteiro = self.gabarito_interno_tutor.get("roteiro_por_estagio", {}).get(chave_estagio, {})
         perguntas = roteiro.get("perguntas_guia", [])
-        texto_pergunta_atual = (
-            perguntas[pergunta_id - 1] if 1 <= pergunta_id <= len(perguntas) else ""
-        )
 
-        bloco: Dict[str, Any] = {
-            "regra_sigilo": self.gabarito_interno_tutor.get("regra_sigilo", ""),
-            "formato_ativo": self.formato_ativo,
-            "verificacao_formato": self.gabarito_interno_tutor.get("verificacao_por_formato", {}).get(
+        bloco: Dict[str, Any] = {}
+        if incluir_bloco_estatico:
+            regra_sigilo = str(self.gabarito_interno_tutor.get("regra_sigilo", "") or "").strip()
+            if regra_sigilo:
+                bloco["regra_sigilo"] = " ".join(regra_sigilo.split())
+            bloco["formato_ativo"] = self.formato_ativo
+            verif_fmt = self.gabarito_interno_tutor.get("verificacao_por_formato", {}).get(
                 "pdf" if self.formato_ativo == "pdf" else "las_dlis", {}
-            ),
-            "estagio_atual": chave_estagio,
-            "pergunta_atual_numero": pergunta_id,
-            "pergunta_atual_total": len(perguntas) or 4,
-            "pergunta_atual_texto": texto_pergunta_atual,
-            "todas_perguntas_estagio": perguntas,
-            "roteiro_estagio": roteiro,
-            "zonas_referencia": self.gabarito_interno_tutor.get("zonas_referencia", {}),
-            "faixas_tolerancia_parametros": self.gabarito_interno_tutor.get("faixas_tolerancia_parametros", {}),
-        }
-        if self.estatisticas_zonas_referencia:
-            bloco["estatisticas_calculadas_por_zona"] = self.estatisticas_zonas_referencia
+            )
+            if verif_fmt:
+                bloco["verificacao_formato"] = verif_fmt
 
-        return json.dumps(bloco, ensure_ascii=False, indent=2)
+        bloco["estagio_atual"] = chave_estagio
+        bloco["questao_num"] = pergunta_id
+        if incluir_bloco_estatico and 1 <= pergunta_id <= len(perguntas):
+            bloco["pergunta_atual_texto"] = perguntas[pergunta_id - 1]
+
+        # Filtra o roteiro da etapa removendo duplicação de perguntas e termos de busca
+        roteiro_enxuto: Dict[str, Any] = {}
+        for k, v in roteiro.items():
+            if k in {"perguntas_guia", "termos_busca_bibliografia"} or not v:
+                continue
+            if k == "verificacoes_obrigatorias" and isinstance(v, list):
+                if 1 <= pergunta_id <= len(v):
+                    roteiro_enxuto[k] = [v[pergunta_id - 1]]
+                else:
+                    roteiro_enxuto[k] = v
+            elif k == "criterios_acerto_conceitual" and isinstance(v, dict):
+                roteiro_enxuto[k] = self._filtrar_criterios_questao(
+                    v, estagio_id, pergunta_id, questao_global=questao_global
+                )
+            else:
+                roteiro_enxuto[k] = v
+        if roteiro_enxuto:
+            bloco["roteiro_questao"] = roteiro_enxuto
+
+        if incluir_bloco_estatico:
+            zonas = self.gabarito_interno_tutor.get("zonas_referencia", {})
+            if zonas:
+                bloco["zonas_referencia"] = zonas
+            faixas = self.gabarito_interno_tutor.get("faixas_tolerancia_parametros", {})
+            if faixas and estagio_id in {1, 3, 4, 5}:
+                bloco["faixas_tolerancia_parametros"] = faixas
+            if self.estatisticas_zonas_referencia:
+                bloco["estatisticas_calculadas_por_zona"] = self.estatisticas_zonas_referencia
+
+        return json.dumps(bloco, ensure_ascii=False, separators=(",", ":"))
 
 
 class WellContextLoader:
@@ -211,6 +326,18 @@ class WellContextLoader:
 
         pdf_path_cfg = cfg.get("pdf_path")
         imagem_path_cfg = cfg.get("imagem_path")
+        enviar_img_raw = cfg.get("enviar_imagem_em_turno", arq_cfg.get("enviar_imagem_em_turno"))
+        enviar_img_cfg: Optional[bool] = (
+            None if enviar_img_raw is None else bool(enviar_img_raw)
+        )
+        max_lado_llm_raw = cfg.get(
+            "max_lado_imagem_llm", arq_cfg.get("max_lado_imagem_llm", 1024)
+        )
+        try:
+            max_lado_llm = max(384, int(max_lado_llm_raw or 1024))
+        except (TypeError, ValueError):
+            max_lado_llm = 1024
+        tem_imagens_embutidas_pdf = False
 
         enunciado = cfg.get("enunciado_aluno", {}) or {}
         gabarito = cfg.get("gabarito_interno_tutor", {}) or {}
@@ -245,6 +372,9 @@ class WellContextLoader:
 
                     with pymupdf.open(str(pdf_path_resolvido)) as doc_pdf:
                         total_pags = len(doc_pdf)
+                        tem_imagens_embutidas_pdf = any(
+                            len(page.get_images()) > 0 for page in doc_pdf
+                        )
                 except Exception:
                     total_pags = 0
                 meta_arquivo = {
@@ -252,6 +382,7 @@ class WellContextLoader:
                     "total_paginas": total_pags,
                     "renderizacao_dinamica_dpi": 170,
                     "pdf_ausente": False,
+                    "tem_imagens_embutidas_pdf": tem_imagens_embutidas_pdf,
                 }
             else:
                 meta_arquivo = {
@@ -259,6 +390,7 @@ class WellContextLoader:
                     "total_paginas": 0,
                     "renderizacao_dinamica_dpi": 170,
                     "pdf_ausente": True,
+                    "tem_imagens_embutidas_pdf": False,
                 }
         else:
             formato_ativo, caminho_origem = self._resolver_formato_ativo(pasta_caso, arq_cfg)
@@ -268,6 +400,7 @@ class WellContextLoader:
                 caminhos_imagens, caminhos_imagens_web, meta_arquivo = self._preparar_pdf(
                     pasta_caso, fontes_cfg.get("pdf", {})
                 )
+                tem_imagens_embutidas_pdf = True
             elif formato_ativo == "las":
                 df, curvas_info, meta_arquivo = self._carregar_las(
                     caminho_origem,
@@ -297,6 +430,9 @@ class WellContextLoader:
             caminho_imagem=caminhos_imagens[0] if caminhos_imagens else None,
             caminhos_imagens=caminhos_imagens,
             caminhos_imagens_web=caminhos_imagens_web,
+            enviar_imagem_em_turno=enviar_img_cfg,
+            max_lado_imagem_llm=max_lado_llm,
+            tem_imagens_embutidas_pdf=tem_imagens_embutidas_pdf,
             enunciado_aluno=enunciado,
             curvas_disponiveis=curvas_info,
             metadados_arquivo=meta_arquivo,

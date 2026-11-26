@@ -8,6 +8,9 @@ versao: "3.0"
 # Para incluir figuras/mapas futuramente, basta substituir enunciado.pdf nesta pasta.
 pdf_path: "enunciado.pdf"
 imagem_path: null
+# Caso puramente textual: mantém renderização 170 DPI na UI sem reenviar PNG redundante ao Gemini.
+# Altere para true caso substitua enunciado.pdf por versão com figuras/mapas que o Marvin precise inspecionar.
+enviar_imagem_em_turno: false
 rotulo_anexo_pdf: "📄 Ver Enunciado do Caso (PDF)"
 
 rotulos_etapas:

@@ -1,21 +1,21 @@
-# Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0.3)
+# Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0.4)
 
-**Última atualização:** 2026-11-26 (Ajuste v3.0.3 Concluído — Padronização dos Estudantes-Teste `202601`/`202602` e Registro das 4 URLs Oficiais de Produção no Streamlit Cloud)  
+**Última atualização:** 2026-11-26 (Ajuste v3.0.4 Concluído — 3 Alavancas de Redução de Tokens: Envio Visual Condicional/Otimizado, Deduplicação + Prefixo Estático p/ Cache e `ThinkingConfig` + `max_output_tokens` + Histórico `[-4:]`)  
 **Referência Arquitetural:** `MANUAL_DOCENTE.md` (v3.0.3), `PLANO_MESTRE.md` e `AGENTS.md`  
-**Branch / Último Commit:** `main` (`a6f3acc` + Ajustes v3.0.2 e v3.0.3 na árvore de trabalho — sem `git push`)  
-**Fase Operacional Atual:** Arquitetura v3.0.3 Validada nas 4 UCs → Pronta para commit local na `main`, `git push` e operação dos 4 apps oficiais em produção
+**Branch / Último Commit:** `main` (`a6f3acc` + Ajustes v3.0.2, v3.0.3 e v3.0.4 na árvore de trabalho — sem `git push`)  
+**Fase Operacional Atual:** Arquitetura v3.0.4 Validada nas 4 UCs → Pronta para commit local na `main`, `git push` e operação otimizada dos 4 apps oficiais em produção
 
 ---
 
-## 1. Status Geral dos Módulos (v3.0.3 — 4 UCs + 4 Entrypoints Dedicados + 2 Camadas em `98_MATERIAL`)
+## 1. Status Geral dos Módulos (v3.0.4 — 4 UCs + 4 Entrypoints Dedicados + Otimização de Tokens)
 
-| Módulo / Diretório | Status Atual | Estado Real no Repositório (v3.0.3) |
+| Módulo / Diretório | Status Atual | Estado Real no Repositório (v3.0.4) |
 | :--- | :---: | :--- |
-| `AGENTS.md`, `MANUAL_DOCENTE.md`, `README.md`, `ESTADO_PROJETO.md` | ✅ Concluído | Documentação integralmente atualizada para v3.0.3, incluindo as **4 URLs oficiais de produção** (estudantes e `/?docente=1`), a tabela definitiva de `Main file path` (`app/main_*.py`) e os RAs-teste padronizados de 6 dígitos (`202601` / `202602`). |
+| `AGENTS.md`, `MANUAL_DOCENTE.md`, `README.md`, `ESTADO_PROJETO.md` | ✅ Concluído | Documentação atualizada com as **4 URLs oficiais de produção** (estudantes e `/?docente=1`), a tabela definitiva de `Main file path` (`app/main_*.py`), RAs-teste (`202601`/`202602`) e registro das otimizações de tokens da v3.0.4. |
 | `.gitignore`, `.streamlit/secrets.toml.example`, `uc/*/config/turma_exemplo.csv` | ✅ Concluído | Blindagem LGPD, credenciais e direitos autorais intacta; `.streamlit/secrets.toml.example` e os 4 arquivos `uc/*/config/turma_exemplo.csv` padronizados com os RAs fictícios de 6 dígitos (`202601`, `202602`). |
 | `app/uc_paths.py` e `app/turma_loader.py` | ✅ Concluído | `uc_paths.py` resolve `PROJETO42_UC` via argumento, `os.environ` e `st.secrets` (protegido contra `None`) e mapeia `fontes_slides` e `material_central` nas 4 UCs; `turma_loader.py` lê listas UNIFESP `.csv`/`.xlsx` (com metadado `"Turno"`), reconhece `# <TURNO>` e coluna `turno`/`turma`/`bloco`, fornece `chave_ordenacao_ptbr()` e suporta CLI `--bloco ROTULO:CAMINHO --gerar-secrets`. |
 | `app/indexar_fontes.py` | ✅ Concluído | Curadoria determinística em 2 fases: **Fase 1 (`primaria_slides`)** indexa slides de `SLIDES/<UC>` e extrai vocabulário técnico real; **Fase 2 (`secundaria_complementar`)** vasculha `98_MATERIAL` (excluindo `SLIDES/` de outras UCs e `PROGRAMAS/`) com BM25 leve em Python puro + expansão bilíngue PT/EN, respeitando `max_arquivos`, `max_trechos`, `min_relevancia` e trava anti-esvaziamento (`--forcar-vazio`, `--listar-disponiveis`, `--metodos`, `--buscar`). |
-| `app/socratic_engine.py` e `app/rubric_evaluator.py` | ✅ Concluído | `_buscar_referencias_bibliograficas()` e `_montar_system_prompt()` separam explicitamente **`FONTES PRIMÁRIAS — SLIDES DE AULA DA UC`** (base de cobrança e dicas) de **`FONTES COMPLEMENTARES — BIBLIOTECA 98_MATERIAL`** (verificação técnica sem exigir conteúdo fora dos slides), mantendo humor Marvin Mochileiro, máquina de estados determinística (`0,00–10,00`), encerramento antecipado → Etapa 6 e trava de melhoria obrigatória (`v2.1.6`). |
+| `app/socratic_engine.py`, `app/well_context.py` e `app/rubric_evaluator.py` | ✅ Concluído | **3 alavancas de redução de tokens (v3.0.4):** (1) envio visual condicional (`enviar_imagem_em_turno: false` em `Geof_HC`/`Geof_Amb`/`Geof_Mar` e `1024×768` em cache de memória para `Perfilagem`, preservando 170/300 DPI na UI); (2) deduplicação e JSON compacto no contexto confidencial + prefixo estático no topo de `_montar_system_prompt()` (`>2.050–2.879` tokens elegíveis a *Implicit Prompt Caching*); (3) `ThinkingConfig(thinking_budget=0)` em etapas conceituais / `128` nas etapas quantitativas 3–5 de `Perfilagem`, `max_output_tokens=600` (`728` com thinking) e histórico `turnos[-4:]` contendo apenas `resposta_marvin_pura` (sem blocos de transição). Mantidos rigor da rubrica, 2 tentativas, 2 camadas de fontes, humor Marvin e Etapa 6 obrigatória. |
 | `app/well_context.py`, `app/main.py`, `app/main_*.py`, `app/pages/painel_professor.py`, `app/consolidar_turma.py` | ✅ Concluído | Fluxo principal de `app/main.py` encapsulado em `run_app(uc_padrao=None)` (evitando tela em branco em reruns) e exposto via 4 entrypoints dedicados (`app/main_perfilagem.py`, `app/main_geof_hc.py`, `app/main_geof_amb.py`, `app/main_geof_mar.py`) no mesmo diretório de `app/pages/`; Painel do Professor com ordem alfabética PT-BR e blocos `# <TURNO>`, e consolidador Moodle 4 colunas + Excel 3 abas com `Turno`. |
 | `uc/Perfilagem/` | ✅ Concluído | Avaliação `poco_exercicio_01`, rubrica e configs preservadas **100% intactas**; biblioteca atualizada em 2 camadas (`9` PDFs / `329` slides primários + `50` trechos complementares de `Ellis`/`SLB`/`Jones`, `476,4 KB`). |
 | `uc/Geof_HC/` *(migrada de `Geof_Geral`)* | ✅ Concluído | Geofísica de Hidrocarbonetos com `exploracao_multimetodo_01` (10 questões básicas: 1. Refração, 2. Reflexão, 3. Gravimetria/Magnetometria, 4. Eletrorresistividade, 5. Sísmica + Gravimetria), `enunciado.pdf` v3.0, logs locais preservados e índice em 2 camadas (`7` PDFs / `295` slides + `50` trechos complementares de `Burger`/`Jones`/`Ellis`, `301,3 KB`). `uc/Geof_Geral/` removido. |
@@ -100,10 +100,21 @@
 3. **Turmas Exemplo e `AppTest` (`202601`/`202602`):** Todos os 4 arquivos `uc/*/config/turma_exemplo.csv` carregados sem erros por `carregar_turma_arquivo()` (`202601` / `202602`); `AppTest` em `app/main_perfilagem.py` e `app/main_geof_mar.py` (`PROJETO42_MODO=teste_docente`) validaram abertura e login com `202601` sem erros.
 4. **Varredura e Git:** `git grep -n "2026000"` zerado em todo o repositório rastreado; nenhum arquivo gitignored tocado (`git status --short`).
 
+### Registro de Validação — Ajuste v3.0.4 (2026-11-26)
+1. **Compilação (`py_compile`):** `app/main.py`, `app/socratic_engine.py`, `app/well_context.py` e `app/rubric_evaluator.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+2. **Dry-runs nas 4 UCs (`teste_docente`, `piloto_turma` e `producao_real`):** `Perfilagem`, `Geof_HC`, `Geof_Amb` e `Geof_Mar` validados sem erros (`8.75/10.00` em `teste_docente`, `10.00/10.00` em `piloto_turma` com trava de melhoria obrigatória na Etapa 6 e `10.00/10.00` em `producao_real`), com `0` chamadas API em `"Não sei"` e hierarquia `FONTES PRIMÁRIAS` → `FONTES COMPLEMENTARES` preservada.
+3. **Medição Comparativa em Memória (15 turnos — `piloto_turma`, ~3,7 chars/token + visão 258 t/tile `768×768`):**
+   - `Perfilagem`: `system_prompt` `19.126 → 15.086 ch` | prefixo estático `1.407 → 10.653 ch (~2.879 t)` | histórico médio/pico `3.420/5.013 → 983/1.199 ch` | imagem `1.548 → 516 t (1024×768)` | input/turno `8.232 → 5.450 t` (**-33,8% direto**; 15t: `123.480 → 81.750 t`).
+   - `Geof_HC`: `system_prompt` `16.359 → 13.001 ch` | prefixo estático `1.480 → 7.886 ch (~2.131 t)` | histórico `3.345/4.940 → 983/1.199 ch` | imagem `1.548 → 0 t` | input/turno `7.464 → 4.370 t` (**-41,5% direto**; 15t: `111.960 → 65.550 t`).
+   - `Geof_Amb`: `system_prompt` `15.544 → 12.368 ch` | prefixo estático `1.452 → 7.605 ch (~2.055 t)` | histórico `3.381/4.875 → 983/1.199 ch` | imagem `1.548 → 0 t` | input/turno `7.253 → 4.199 t` (**-42,1% direto**; 15t: `108.795 → 62.985 t`).
+   - `Geof_Mar`: `system_prompt` `15.988 → 12.746 ch` | prefixo estático `1.459 → 7.912 ch (~2.138 t)` | histórico `3.440/5.007 → 983/1.199 ch` | imagem `1.548 → 0 t` | input/turno `7.389 → 4.301 t` (**-41,8% direto**; 15t: `110.835 → 64.515 t`).
+   - Output controlado via `ThinkingConfig(thinking_budget=0)` e `max_output_tokens=600` em etapas conceituais (`thinking_budget=128` e `max_output_tokens=728` nas Etapas 3–5 quantitativas de `Perfilagem`).
+4. **`AppTest` UI + Etapa 6:** `app/main_perfilagem.py` e `app/main_geof_mar.py` validados (abertura, login `202601`, renderização intacta do PDF/imagem na UI, encerramento antecipado → Etapa 6, bloqueio com `st.error` para melhoria vazia e conclusão sem tocar em `uc/*/logs_processo/`).
+
 ---
 
 ## 6. Próximos Passos Planejados
 
-- **Revisar alterações locais** (`git status` / `git diff`), fazer `git commit` na branch `main` e executar `git push` para publicar as atualizações v3.0.2/v3.0.3 no GitHub e atualizar automaticamente os 4 apps oficiais no Streamlit Community Cloud.
+- **Revisar alterações locais** (`git status` / `git diff`), fazer `git commit` na branch `main` e executar `git push` para publicar os ajustes v3.0.2–v3.0.4 no GitHub e atualizar automaticamente os 4 apps oficiais no Streamlit Community Cloud.
 - **Conferir os Secrets** de cada um dos 4 apps no Streamlit Cloud (`TURMA_AUTORIZADA_CSV` com blocos `# VESPERTINO` e `# NOTURNO` em `Geof_Mar`).
 - *(Opcional)* Passar OCR nos 4 PDFs ilustrados de `SLIDES/Geof_Mar` (`Intro_Geofisica_Mar.pdf`, `Batimetria.pdf`, `sonografia.pdf`, `Geofísica_Acústica_Marinha.pdf`) caso deseje busca textual linha a linha também nessas lâminas visuais.
