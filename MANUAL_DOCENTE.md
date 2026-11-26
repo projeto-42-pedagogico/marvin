@@ -1,6 +1,6 @@
-# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.1 Multi-UC)
+# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.2 Multi-UC)
 
-Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.1)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, suporte a blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
+Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.2)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, **4 entrypoints dedicados** para deploy multi-app na branch `main` do Streamlit Cloud, suporte a blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
 
 ---
 
@@ -31,7 +31,11 @@ projeto_42/
 │   ├── rubric_evaluator.py             # Modelos Pydantic e cálculo determinístico 0,00–10,00
 │   ├── socratic_engine.py              # Máquina de estados (Etapas 1..6), Marvin Mochileiro e checkpoints
 │   ├── consolidar_turma.py             # Consolidador CLI (pasta ou ZIP Moodle -> CSV 4 col + Excel 3 abas)
-│   ├── main.py                         # Interface Streamlit híbrida (PC/Celular), visualizador PDF e Etapa 6
+│   ├── main.py                         # Interface Streamlit híbrida (run_app), visualizador PDF e Etapa 6
+│   ├── main_perfilagem.py              # Entrypoint dedicado Streamlit Cloud — UC Perfilagem
+│   ├── main_geof_hc.py                 # Entrypoint dedicado Streamlit Cloud — UC Geof_HC
+│   ├── main_geof_amb.py                # Entrypoint dedicado Streamlit Cloud — UC Geof_Amb
+│   ├── main_geof_mar.py                # Entrypoint dedicado Streamlit Cloud — UC Geof_Mar
 │   └── pages/
 │       └── painel_professor.py         # Painel docente protegido por ?docente=1 + DOCENTE_SENHA
 └── uc/
@@ -134,25 +138,26 @@ Gera em `uc/<UC>/relatorios/`:
 
 ## 5. Como Criar/Recriar os 4 Apps no Streamlit Community Cloud
 
-Com o repositório único na branch `main` do GitHub (privado), você pode publicar **4 aplicativos independentes** no [share.streamlit.io](https://share.streamlit.io/) — um URL dedicado por disciplina — apontando todos para:
-- **Repository:** seu repositório privado `projeto_42`
+O Streamlit Community Cloud exige uma tripla única `(Repository, Branch, Main file path)` por aplicativo publicado. Por isso, o Projeto 42 disponibiliza **4 entrypoints dedicados dentro de `app/`** (mesmo diretório de `app/pages/`, garantindo descoberta automática de `app/pages/painel_professor.py` em todos os apps), todos na branch `main`:
+
+- **Repository:** seu repositório privado `Projeto_42`
 - **Branch:** `main`
-- **Main file path:** `app/main.py`
+- **Main file path:** selecione o arquivo correspondente à UC na tabela abaixo
 
-A única diferença entre os 4 apps está em **Advanced settings → Secrets** (`PROJETO42_UC` + `TURMA_AUTORIZADA_CSV` da respectiva turma):
+| App no Streamlit Cloud | Main file path (obrigatório p/ app dedicado) | UC Ativa (`PROJETO42_UC`) | Caso Carregado |
+| :--- | :--- | :--- | :--- |
+| App 1 — Perfilagem de Poços | `app/main_perfilagem.py` | `"Perfilagem"` | `poco_exercicio_01` |
+| App 2 — Geofísica de Hidrocarbonetos | `app/main_geof_hc.py` | `"Geof_HC"` | `exploracao_multimetodo_01` |
+| App 3 — Geofísica Ambiental | `app/main_geof_amb.py` | `"Geof_Amb"` | `investigacao_ambiental_01` |
+| App 4 — Geofísica Marinha | `app/main_geof_mar.py` | `"Geof_Mar"` | `levantamento_marinho_01` |
 
-| App no Streamlit Cloud | Valor de `PROJETO42_UC` nos Secrets | Caso Carregado |
-| :--- | :--- | :--- |
-| App 1 — Perfilagem de Poços | `"Perfilagem"` | `poco_exercicio_01` |
-| App 2 — Geofísica de Hidrocarbonetos | `"Geof_HC"` | `exploracao_multimetodo_01` |
-| App 3 — Geofísica Ambiental | `"Geof_Amb"` | `investigacao_ambiental_01` |
-| App 4 — Geofísica Marinha | `"Geof_Mar"` | `levantamento_marinho_01` |
+> **Nota:** Cada entrypoint dedicado (`app/main_*.py`) fixa automaticamente `PROJETO42_UC` antes de chamar `run_app(<UC>)`. O arquivo genérico `app/main.py` permanece mantido para execução local flexível (`PROJETO42_UC=<UC> streamlit run app/main.py`) e retrocompatibilidade.
 
-Modelo de **Secrets** para cada app publicado:
+Modelo de **Secrets** (**Advanced settings → Secrets**) para cada app publicado:
 ```toml
 GEMINI_API_KEY = "AIzaSy_SUA_CHAVE_REAL_AQUI"
 DOCENTE_SENHA = "sua_senha_docente_forte"
-PROJETO42_UC = "Geof_HC"          # Troque por "Perfilagem", "Geof_HC", "Geof_Amb" ou "Geof_Mar"
+PROJETO42_UC = "Geof_HC"          # Opcional nos entrypoints dedicados (já pré-fixada em app/main_*.py)
 PROJETO42_MODO = "piloto_turma"   # "piloto_turma" (10 questões) ou "producao_real" (18 questões)
 
 TURMA_AUTORIZADA_CSV = """

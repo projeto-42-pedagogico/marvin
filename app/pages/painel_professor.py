@@ -32,7 +32,7 @@ from app.turma_loader import (
     chave_ordenacao_ptbr,
     obter_blocos_ordenados,
 )
-from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc
+from app.uc_paths import CaminhosUC, listar_ucs, resolver_caminhos_uc, resolver_nome_uc
 
 if not hasattr(socratic_engine_mod, "higienizar_texto_marvin"):
     try:
@@ -75,7 +75,7 @@ def _ler_secret_seguro(chave: str) -> str:
     if val:
         return val
     try:
-        return str(st.secrets.get(chave, "")).strip()
+        return str(st.secrets.get(chave) or "").strip()
     except Exception:
         return ""
 
@@ -414,7 +414,12 @@ def renderizar_painel_professor(
         or "teste_docente"
     )
 
-    caminhos_init = resolver_caminhos_uc(BASE_DIR, uc)
+    if modo_efetivo == "teste_docente":
+        uc_inicial = uc or st.session_state.get("uc_ativa") or resolver_nome_uc()
+    else:
+        uc_inicial = uc or resolver_nome_uc()
+
+    caminhos_init = resolver_caminhos_uc(BASE_DIR, uc_inicial)
     _autenticar_professor(modo_efetivo, caminhos_init.nome)
 
     uc_selecionada = caminhos_init.nome

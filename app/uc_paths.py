@@ -90,7 +90,7 @@ def resolver_nome_uc(uc: Optional[str] = None) -> str:
     try:
         import streamlit as st
 
-        secret_val = str(st.secrets.get("PROJETO42_UC", "")).strip()
+        secret_val = str(st.secrets.get("PROJETO42_UC") or "").strip()
         if secret_val:
             return secret_val
     except Exception:

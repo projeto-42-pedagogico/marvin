@@ -1126,24 +1126,46 @@ def renderizar_pagina_tutor() -> None:
 
 
 def _renderizar_pagina_painel_docente() -> None:
-    uc_atual = st.session_state.get("uc_ativa") or resolver_nome_uc()
-    caminhos = resolver_caminhos_uc(BASE_DIR, uc_atual)
-    modo_atual = resolver_modo_avaliacao(caminhos=caminhos)
+    uc_resolvida = resolver_nome_uc()
+    caminhos_base = resolver_caminhos_uc(BASE_DIR, uc_resolvida)
+    modo_atual = resolver_modo_avaliacao(caminhos=caminhos_base)
+    uc_atual = (
+        (st.session_state.get("uc_ativa") or uc_resolvida)
+        if modo_atual == "teste_docente"
+        else uc_resolvida
+    )
     painel_professor_mod.renderizar_painel_professor(modo_atual=modo_atual, uc=uc_atual)
 
 
-def main() -> None:
+def run_app(uc_padrao: Optional[str] = None) -> None:
+    """
+    Ponto de entrada reutilizável da interface Streamlit do Projeto 42.
+    Aceita `uc_padrao` (usado pelos 4 entrypoints dedicados em `app/main_*.py`)
+    garantindo execução completa em todo rerun do Streamlit sem tela em branco.
+    """
+    uc_forcada = str(uc_padrao).strip() if uc_padrao and str(uc_padrao).strip() else None
+    if uc_forcada:
+        os.environ["PROJETO42_UC"] = uc_forcada
+
     disp_inicial = _detectar_dispositivo_user_agent()
     st.set_page_config(
-        page_title="Projeto 42 — Tutor Socrático Marvin",
+        page_title=(
+            f"Projeto 42 ({uc_forcada}) — Tutor Socrático Marvin"
+            if uc_forcada
+            else "Projeto 42 — Tutor Socrático Marvin"
+        ),
         page_icon="🤖",
         layout="wide",
         initial_sidebar_state="collapsed" if disp_inicial == "Celular" else "expanded",
     )
 
-    caminhos_init = resolver_caminhos_uc(BASE_DIR)
+    uc_resolvida = resolver_nome_uc(uc_forcada)
+    caminhos_init = resolver_caminhos_uc(BASE_DIR, uc_resolvida)
     perfis_cfg = _carregar_perfis_yaml(caminhos_init)
     modo_atual = resolver_modo_avaliacao(perfis_cfg, caminhos_init)
+
+    if modo_atual != "teste_docente" or "uc_ativa" not in st.session_state:
+        st.session_state["uc_ativa"] = caminhos_init.nome
 
     try:
         docente_param = str(st.query_params.get("docente", "")).strip()
@@ -1188,5 +1210,9 @@ def main() -> None:
     pg.run()
 
 
+def main() -> None:
+    run_app()
+
+
 if __name__ == "__main__":
-    main()
+    run_app()

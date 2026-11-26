@@ -1,23 +1,27 @@
-# Projeto 42 — Tutor Socrático "Marvin" (v3.0 — 4 UCs + Curadoria em 2 Camadas)
+# Projeto 42 — Tutor Socrático "Marvin" (v3.0.2 — 4 UCs + Curadoria em 2 Camadas)
 
 Tutor socrático multimodal voltado à avaliação formativa por processo com arquitetura **Multi-UC** compartilhando um único motor em `app/` para **4 Unidades Curriculares da UNIFESP / Instituto do Mar**:
-- **`Perfilagem`** — Propriedade das Rochas e Perfilagem de Poços (`poco_exercicio_01`)
-- **`Geof_HC`** — Geofísica de Hidrocarbonetos (`exploracao_multimetodo_01`)
-- **`Geof_Amb`** — Geofísica Ambiental (`investigacao_ambiental_01`)
-- **`Geof_Mar`** — Geofísica Marinha (`levantamento_marinho_01`)
 
-Prioriza o **processo de raciocínio (80% / 8,00 pts)** sobre a **síntese final (20% / 2,00 pts)**, com curadoria bibliográfica hierárquica em **2 camadas** (**Camada 1:** slides oficiais da UC em `SLIDES/<UC>`; **Camada 2:** livros e materiais curados de `98_MATERIAL`), visualizador dinâmico de PDF/perfil em 170 DPI, leitor universal de turmas UNIFESP (`.csv`/`.xlsx`), **Etapa 6** com sugestão de melhoria obrigatória (`0,00 pt`) e exportação em 4 colunas para o **Moodle PT-BR**.
+| UC (`PROJETO42_UC`) | Disciplina | Caso Principal | Main file path (Streamlit Cloud — branch `main`) |
+| :--- | :--- | :--- | :--- |
+| `Perfilagem` | Propriedade das Rochas e Perfilagem de Poços | `poco_exercicio_01` | `app/main_perfilagem.py` |
+| `Geof_HC` | Geofísica de Hidrocarbonetos | `exploracao_multimetodo_01` | `app/main_geof_hc.py` |
+| `Geof_Amb` | Geofísica Ambiental | `investigacao_ambiental_01` | `app/main_geof_amb.py` |
+| `Geof_Mar` | Geofísica Marinha | `levantamento_marinho_01` | `app/main_geof_mar.py` |
+
+Prioriza o **processo de raciocínio (80% / 8,00 pts)** sobre a **síntese final (20% / 2,00 pts)**, com curadoria bibliográfica hierárquica em **2 camadas** (**Camada 1:** slides oficiais da UC em `SLIDES/<UC>`; **Camada 2:** livros e materiais curados de `98_MATERIAL`), visualizador dinâmico de PDF/perfil em 170 DPI, leitor universal de turmas UNIFESP (`.csv`/`.xlsx`) com blocos `# <TURNO>` e ordenação alfabética PT-BR no Painel do Professor, **Etapa 6** com sugestão de melhoria obrigatória (`0,00 pt`) e exportação em 4 colunas para o **Moodle PT-BR**.
 
 ## Documentação Principal
 - **Operação das 4 UCs, Curadoria `98_MATERIAL`, Moodle e Deploy:** [MANUAL_DOCENTE.md](MANUAL_DOCENTE.md)
 - **Especificação Arquitetural Base:** [PLANO_MESTRE.md](PLANO_MESTRE.md)
-- **Estado Atual e Validações (v3.0):** [ESTADO_PROJETO.md](ESTADO_PROJETO.md)
+- **Estado Atual e Validações (v3.0.2):** [ESTADO_PROJETO.md](ESTADO_PROJETO.md)
 - **Protocolo Operacional e LGPD:** [AGENTS.md](AGENTS.md)
 
 ## Comandos Rápidos (Ambiente `/home/fabio/venvs/projeto42`)
 
 ```bash
-# 1. Executar localmente (UCs: Perfilagem | Geof_HC | Geof_Amb | Geof_Mar; Modos: teste_docente | piloto_turma | producao_real)
+# 1. Executar localmente (via entrypoint dedicado ou via app/main.py + PROJETO42_UC)
+PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bin/streamlit run app/main_geof_hc.py
 PROJETO42_UC=Geof_HC PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bin/streamlit run app/main.py
 
 # 2. Indexar slides primários da UC + curar acervo complementar em 98_MATERIAL
@@ -26,7 +30,8 @@ PROJETO42_UC=Geof_HC PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bi
 # 3. Testar a máquina de estados determinística sem chamar a API Gemini
 PROJETO42_UC=Geof_HC PROJETO42_MODO=teste_docente /home/fabio/venvs/projeto42/bin/python app/socratic_engine.py --caso exploracao_multimetodo_01 --aluno 202600001 --dry-run
 
-# 4. Gerar bloco limpo TURMA_AUTORIZADA_CSV a partir da lista UNIFESP (.csv/.xlsx) e consolidar notas Moodle
+# 4. Gerar bloco limpo TURMA_AUTORIZADA_CSV (turma única ou múltiplos turnos --bloco) e consolidar notas Moodle
 /home/fabio/venvs/projeto42/bin/python app/turma_loader.py --entrada uc/Geof_HC/config/listadeestudanteuc.xlsx --gerar-secrets
+/home/fabio/venvs/projeto42/bin/python app/turma_loader.py --bloco VESPERTINO:lista_vesp.csv --bloco NOTURNO:lista_not.csv --gerar-secrets
 /home/fabio/venvs/projeto42/bin/python app/consolidar_turma.py --uc Geof_HC --politica maior_nota
 ```
