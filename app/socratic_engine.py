@@ -1664,7 +1664,7 @@ def main() -> None:
         help="Unidade Curricular em uc/ (padrão: PROJETO42_UC ou Perfilagem).",
     )
     parser.add_argument("--caso", type=str, default="poco_exercicio_01")
-    parser.add_argument("--aluno", type=str, default="202600001")
+    parser.add_argument("--aluno", type=str, default="202601")
     parser.add_argument(
         "--dry-run",
         action="store_true",

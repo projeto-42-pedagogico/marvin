@@ -1,6 +1,6 @@
-# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.2 Multi-UC)
+# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.3 Multi-UC)
 
-Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.2)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, **4 entrypoints dedicados** para deploy multi-app na branch `main` do Streamlit Cloud, suporte a blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
+Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.3)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, **4 entrypoints dedicados** para deploy multi-app na branch `main` do Streamlit Cloud, suporte a blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
 
 ---
 
@@ -136,24 +136,24 @@ Gera em `uc/<UC>/relatorios/`:
 
 ---
 
-## 5. Como Criar/Recriar os 4 Apps no Streamlit Community Cloud
+## 5. Apps Oficiais no Streamlit Community Cloud (Deploy Multi-App na Branch `main`)
 
-O Streamlit Community Cloud exige uma tripla única `(Repository, Branch, Main file path)` por aplicativo publicado. Por isso, o Projeto 42 disponibiliza **4 entrypoints dedicados dentro de `app/`** (mesmo diretório de `app/pages/`, garantindo descoberta automática de `app/pages/painel_professor.py` em todos os apps), todos na branch `main`:
+O Streamlit Community Cloud exige uma tripla única `(Repository, Branch, Main file path)` por aplicativo publicado. Por isso, o Projeto 42 disponibiliza **4 entrypoints dedicados dentro de `app/`** (mesmo diretório de `app/pages/`, garantindo descoberta automática de `app/pages/painel_professor.py` em todos os apps), todos apontando para:
 
-- **Repository:** seu repositório privado `Projeto_42`
+- **Repository:** `faperosi/Projeto_42`
 - **Branch:** `main`
-- **Main file path:** selecione o arquivo correspondente à UC na tabela abaixo
+- **Main file path / URLs oficiais de produção:**
 
-| App no Streamlit Cloud | Main file path (obrigatório p/ app dedicado) | UC Ativa (`PROJETO42_UC`) | Caso Carregado |
-| :--- | :--- | :--- | :--- |
-| App 1 — Perfilagem de Poços | `app/main_perfilagem.py` | `"Perfilagem"` | `poco_exercicio_01` |
-| App 2 — Geofísica de Hidrocarbonetos | `app/main_geof_hc.py` | `"Geof_HC"` | `exploracao_multimetodo_01` |
-| App 3 — Geofísica Ambiental | `app/main_geof_amb.py` | `"Geof_Amb"` | `investigacao_ambiental_01` |
-| App 4 — Geofísica Marinha | `app/main_geof_mar.py` | `"Geof_Mar"` | `levantamento_marinho_01` |
+| UC (`PROJETO42_UC`) | Main file path | Caso Principal | URL Estudantes | URL Painel do Professor |
+| :--- | :--- | :--- | :--- | :--- |
+| `Perfilagem` | `app/main_perfilagem.py` | `poco_exercicio_01` | https://projeto42-perfilagem-pocos.streamlit.app/ | https://projeto42-perfilagem-pocos.streamlit.app/?docente=1 |
+| `Geof_HC` | `app/main_geof_hc.py` | `exploracao_multimetodo_01` | https://projeto42-geofisica-hidrocarbonetos.streamlit.app/ | https://projeto42-geofisica-hidrocarbonetos.streamlit.app/?docente=1 |
+| `Geof_Amb` | `app/main_geof_amb.py` | `investigacao_ambiental_01` | https://projeto42-geofisica-ambiental.streamlit.app/ | https://projeto42-geofisica-ambiental.streamlit.app/?docente=1 |
+| `Geof_Mar` | `app/main_geof_mar.py` | `levantamento_marinho_01` | https://projeto42-geofisica-marinha.streamlit.app/ | https://projeto42-geofisica-marinha.streamlit.app/?docente=1 |
 
 > **Nota:** Cada entrypoint dedicado (`app/main_*.py`) fixa automaticamente `PROJETO42_UC` antes de chamar `run_app(<UC>)`. O arquivo genérico `app/main.py` permanece mantido para execução local flexível (`PROJETO42_UC=<UC> streamlit run app/main.py`) e retrocompatibilidade.
 
-Modelo de **Secrets** (**Advanced settings → Secrets**) para cada app publicado:
+Modelo de **Secrets** (**Advanced settings → Secrets**) para cada app publicado (RAs-teste padronizados em 6 dígitos: `202601` / `202602`):
 ```toml
 GEMINI_API_KEY = "AIzaSy_SUA_CHAVE_REAL_AQUI"
 DOCENTE_SENHA = "sua_senha_docente_forte"
@@ -162,8 +162,8 @@ PROJETO42_MODO = "piloto_turma"   # "piloto_turma" (10 questões) ou "producao_r
 
 TURMA_AUTORIZADA_CSV = """
 ra,nome_completo
-202600001,Estudante Exemplo 1
-202600002,Estudante Exemplo 2
+202601,Estudante Exemplo 1
+202602,Estudante Exemplo 2
 """
 ```
 Para UCs com mais de um turno (como `Geof_Mar`), separe os blocos com marcadores `# <TURNO>` (gerados automaticamente por `--bloco ... --gerar-secrets`):
@@ -171,11 +171,11 @@ Para UCs com mais de um turno (como `Geof_Mar`), separe os blocos com marcadores
 TURMA_AUTORIZADA_CSV = """
 ra,nome_completo
 # VESPERTINO
-202600001,Ágata Exemplo
-202600002,Zélia Exemplo
+202601,Ágata Exemplo
+202602,Zélia Exemplo
 # NOTURNO
-202600003,Érico Exemplo
-202600004,Fábio Exemplo
+202603,Érico Exemplo
+202604,Fábio Exemplo
 """
 ```
 - **Painel do Professor em cada app:** acesse `<URL_DO_APP>/?docente=1` e informe `DOCENTE_SENHA` na barra lateral. As tabelas de **Notas** e **Feedbacks da Etapa 6** são exibidas automaticamente em **ordem alfabética PT-BR (A–Z)** (insensível a acentos) em todas as UCs — e **separadas por bloco de turno** (`VESPERTINO`, `NOTURNO`, etc., cada bloco em ordem A–Z, além de `Outros / Sem turno` somente se houver RA sem bloco) quando houver marcadores `# <TURNO>` definidos.

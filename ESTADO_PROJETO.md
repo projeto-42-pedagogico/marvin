@@ -1,18 +1,18 @@
-# Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0.2)
+# Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0.3)
 
-**Última atualização:** 2026-11-26 (Ajuste v3.0.2 Concluído — 4 Entrypoints Dedicados `app/main_*.py` + `run_app(uc_padrao)` para Deploy Multi-App na Branch `main` do Streamlit Cloud)  
-**Referência Arquitetural:** `MANUAL_DOCENTE.md` (v3.0.2), `PLANO_MESTRE.md` e `AGENTS.md`  
-**Branch / Último Commit:** `main` (`a6f3acc` + Ajuste v3.0.2 na árvore de trabalho — sem `git push`)  
-**Fase Operacional Atual:** Arquitetura v3.0.2 Validada nas 4 UCs → Pronta para commit local na `main`, `git push` e criação dos 4 apps dedicados no Streamlit Community Cloud
+**Última atualização:** 2026-11-26 (Ajuste v3.0.3 Concluído — Padronização dos Estudantes-Teste `202601`/`202602` e Registro das 4 URLs Oficiais de Produção no Streamlit Cloud)  
+**Referência Arquitetural:** `MANUAL_DOCENTE.md` (v3.0.3), `PLANO_MESTRE.md` e `AGENTS.md`  
+**Branch / Último Commit:** `main` (`a6f3acc` + Ajustes v3.0.2 e v3.0.3 na árvore de trabalho — sem `git push`)  
+**Fase Operacional Atual:** Arquitetura v3.0.3 Validada nas 4 UCs → Pronta para commit local na `main`, `git push` e operação dos 4 apps oficiais em produção
 
 ---
 
-## 1. Status Geral dos Módulos (v3.0.2 — 4 UCs + 4 Entrypoints Dedicados + 2 Camadas em `98_MATERIAL`)
+## 1. Status Geral dos Módulos (v3.0.3 — 4 UCs + 4 Entrypoints Dedicados + 2 Camadas em `98_MATERIAL`)
 
-| Módulo / Diretório | Status Atual | Estado Real no Repositório (v3.0.2) |
+| Módulo / Diretório | Status Atual | Estado Real no Repositório (v3.0.3) |
 | :--- | :---: | :--- |
-| `AGENTS.md`, `MANUAL_DOCENTE.md`, `README.md`, `ESTADO_PROJETO.md` | ✅ Concluído | Documentação integralmente atualizada para v3.0.2, incluindo a tabela definitiva de `Main file path` dos 4 entrypoints dedicados no Streamlit Cloud (`app/main_perfilagem.py`, `app/main_geof_hc.py`, `app/main_geof_amb.py`, `app/main_geof_mar.py`). |
-| `.gitignore`, `.streamlit/secrets.toml.example`, `requirements.txt` | ✅ Concluído | Blindagem LGPD, de credenciais e de direitos autorais cobrindo `turma_autorizada.*`, `listadeestudante*.*`, `logs_processo/`, `relatorios/` e os symlinks `uc/*/biblioteca_consulta/fontes_slides`, `material_central`, `fontes_pdf` e `biblioteca_98_material`. |
+| `AGENTS.md`, `MANUAL_DOCENTE.md`, `README.md`, `ESTADO_PROJETO.md` | ✅ Concluído | Documentação integralmente atualizada para v3.0.3, incluindo as **4 URLs oficiais de produção** (estudantes e `/?docente=1`), a tabela definitiva de `Main file path` (`app/main_*.py`) e os RAs-teste padronizados de 6 dígitos (`202601` / `202602`). |
+| `.gitignore`, `.streamlit/secrets.toml.example`, `uc/*/config/turma_exemplo.csv` | ✅ Concluído | Blindagem LGPD, credenciais e direitos autorais intacta; `.streamlit/secrets.toml.example` e os 4 arquivos `uc/*/config/turma_exemplo.csv` padronizados com os RAs fictícios de 6 dígitos (`202601`, `202602`). |
 | `app/uc_paths.py` e `app/turma_loader.py` | ✅ Concluído | `uc_paths.py` resolve `PROJETO42_UC` via argumento, `os.environ` e `st.secrets` (protegido contra `None`) e mapeia `fontes_slides` e `material_central` nas 4 UCs; `turma_loader.py` lê listas UNIFESP `.csv`/`.xlsx` (com metadado `"Turno"`), reconhece `# <TURNO>` e coluna `turno`/`turma`/`bloco`, fornece `chave_ordenacao_ptbr()` e suporta CLI `--bloco ROTULO:CAMINHO --gerar-secrets`. |
 | `app/indexar_fontes.py` | ✅ Concluído | Curadoria determinística em 2 fases: **Fase 1 (`primaria_slides`)** indexa slides de `SLIDES/<UC>` e extrai vocabulário técnico real; **Fase 2 (`secundaria_complementar`)** vasculha `98_MATERIAL` (excluindo `SLIDES/` de outras UCs e `PROGRAMAS/`) com BM25 leve em Python puro + expansão bilíngue PT/EN, respeitando `max_arquivos`, `max_trechos`, `min_relevancia` e trava anti-esvaziamento (`--forcar-vazio`, `--listar-disponiveis`, `--metodos`, `--buscar`). |
 | `app/socratic_engine.py` e `app/rubric_evaluator.py` | ✅ Concluído | `_buscar_referencias_bibliograficas()` e `_montar_system_prompt()` separam explicitamente **`FONTES PRIMÁRIAS — SLIDES DE AULA DA UC`** (base de cobrança e dicas) de **`FONTES COMPLEMENTARES — BIBLIOTECA 98_MATERIAL`** (verificação técnica sem exigir conteúdo fora dos slides), mantendo humor Marvin Mochileiro, máquina de estados determinística (`0,00–10,00`), encerramento antecipado → Etapa 6 e trava de melhoria obrigatória (`v2.1.6`). |
@@ -72,14 +72,14 @@
 
 ---
 
-## 5. Mapeamento Definitivo de Deploy no Streamlit Community Cloud (v3.0.2)
+## 5. Apps Oficiais de Produção no Streamlit Community Cloud (v3.0.3)
 
-| App | Branch | Main file path | UC (`PROJETO42_UC`) | Caso Principal |
-| :--- | :---: | :--- | :---: | :--- |
-| Perfilagem de Poços | `main` | `app/main_perfilagem.py` | `Perfilagem` | `poco_exercicio_01` |
-| Geofísica de Hidrocarbonetos | `main` | `app/main_geof_hc.py` | `Geof_HC` | `exploracao_multimetodo_01` |
-| Geofísica Ambiental | `main` | `app/main_geof_amb.py` | `Geof_Amb` | `investigacao_ambiental_01` |
-| Geofísica Marinha | `main` | `app/main_geof_mar.py` | `Geof_Mar` | `levantamento_marinho_01` |
+| UC (`PROJETO42_UC`) | Branch | Main file path | Caso Principal | URL Estudantes | URL Painel Docente |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| `Perfilagem` | `main` | `app/main_perfilagem.py` | `poco_exercicio_01` | https://projeto42-perfilagem-pocos.streamlit.app/ | https://projeto42-perfilagem-pocos.streamlit.app/?docente=1 |
+| `Geof_HC` | `main` | `app/main_geof_hc.py` | `exploracao_multimetodo_01` | https://projeto42-geofisica-hidrocarbonetos.streamlit.app/ | https://projeto42-geofisica-hidrocarbonetos.streamlit.app/?docente=1 |
+| `Geof_Amb` | `main` | `app/main_geof_amb.py` | `investigacao_ambiental_01` | https://projeto42-geofisica-ambiental.streamlit.app/ | https://projeto42-geofisica-ambiental.streamlit.app/?docente=1 |
+| `Geof_Mar` | `main` | `app/main_geof_mar.py` | `levantamento_marinho_01` | https://projeto42-geofisica-marinha.streamlit.app/ | https://projeto42-geofisica-marinha.streamlit.app/?docente=1 |
 
 ### Registro de Validação — Ajuste v3.0.2 (2026-11-26)
 1. **Compilação (`py_compile`):** `app/main.py`, `app/main_perfilagem.py`, `app/main_geof_hc.py`, `app/main_geof_amb.py`, `app/main_geof_mar.py`, `app/uc_paths.py` e `app/pages/painel_professor.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
@@ -90,10 +90,20 @@
    - `app/main_geof_mar.py` → `Geof_Mar` / `levantamento_marinho_01` (Rerun 1 + Rerun 2 + Rerun 3 `?docente=1`).
 3. **Regressão Zero e Auditoria `st.secrets`:** `app/main.py` validado em 2 reruns (padrão `Perfilagem` e `PROJETO42_UC=Geof_Mar`); leitura de `os.environ["PROJETO42_UC"]` e `st.secrets["PROJETO42_UC"]` validada em `app/uc_paths.py` e `app/pages/painel_professor.py`.
 
+### Registro de Validação — Ajuste v3.0.3 (2026-11-26)
+1. **Compilação (`py_compile`):** `app/main.py` e `app/socratic_engine.py` compilados sem erros (`/home/fabio/venvs/projeto42/bin/python`).
+2. **Dry-runs `--aluno 202601` em `PROJETO42_MODO=teste_docente` nas 4 UCs:**
+   - `Perfilagem` (`poco_exercicio_01`): `8.75/10.00` (`teste_docente`) e `10.00/10.00` (`producao_real`).
+   - `Geof_HC` (`exploracao_multimetodo_01`): `8.75/10.00` (`teste_docente`) e `10.00/10.00` (`producao_real`).
+   - `Geof_Amb` (`investigacao_ambiental_01`): `8.75/10.00` (`teste_docente`) e `10.00/10.00` (`producao_real`).
+   - `Geof_Mar` (`levantamento_marinho_01`): `8.75/10.00` (`teste_docente`) e `10.00/10.00` (`producao_real`).
+3. **Turmas Exemplo e `AppTest` (`202601`/`202602`):** Todos os 4 arquivos `uc/*/config/turma_exemplo.csv` carregados sem erros por `carregar_turma_arquivo()` (`202601` / `202602`); `AppTest` em `app/main_perfilagem.py` e `app/main_geof_mar.py` (`PROJETO42_MODO=teste_docente`) validaram abertura e login com `202601` sem erros.
+4. **Varredura e Git:** `git grep -n "2026000"` zerado em todo o repositório rastreado; nenhum arquivo gitignored tocado (`git status --short`).
+
 ---
 
 ## 6. Próximos Passos Planejados
 
-- **Revisar alterações locais** (`git status` / `git diff`), fazer `git commit` na branch `main` e executar `git push` para disponibilizar os 4 entrypoints dedicados no GitHub.
-- **Publicar os 4 apps independentes no Streamlit Community Cloud** apontando cada app para seu `Main file path` dedicado (`app/main_perfilagem.py`, `app/main_geof_hc.py`, `app/main_geof_amb.py`, `app/main_geof_mar.py`) na branch `main`, configurando `TURMA_AUTORIZADA_CSV` (com `# VESPERTINO` e `# NOTURNO` em `Geof_Mar`) nos Secrets de cada app.
+- **Revisar alterações locais** (`git status` / `git diff`), fazer `git commit` na branch `main` e executar `git push` para publicar as atualizações v3.0.2/v3.0.3 no GitHub e atualizar automaticamente os 4 apps oficiais no Streamlit Community Cloud.
+- **Conferir os Secrets** de cada um dos 4 apps no Streamlit Cloud (`TURMA_AUTORIZADA_CSV` com blocos `# VESPERTINO` e `# NOTURNO` em `Geof_Mar`).
 - *(Opcional)* Passar OCR nos 4 PDFs ilustrados de `SLIDES/Geof_Mar` (`Intro_Geofisica_Mar.pdf`, `Batimetria.pdf`, `sonografia.pdf`, `Geofísica_Acústica_Marinha.pdf`) caso deseje busca textual linha a linha também nessas lâminas visuais.
