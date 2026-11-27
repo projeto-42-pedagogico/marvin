@@ -1,9 +1,9 @@
-# Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0.7)
+# Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0.7a)
 
-**Última atualização:** 2026-11-27 (Ajuste v3.0.7 Concluído — Backup Automático de JSONs Finalizados no Google Drive via Webhook Apps Script + Painel Docente Drive + Pasta `scripts/` para Operação Recorrente)  
+**Última atualização:** 2026-11-27 (Hotfix v3.0.7a Concluído — Correção do Cabeçalho `Host` no Redirect Cross-Host 302 do Google Apps Script e Sanitização/Resumo de Erros HTTP HTML em `app/drive_backup.py`)  
 **Referência Arquitetural:** `MANUAL_DOCENTE.md` (v3.0.7), `PLANO_MESTRE.md` e `AGENTS.md`  
-**Branch / Último Commit:** `main` (Ajuste v3.0.7 na árvore de trabalho — sem `git push`)  
-**Fase Operacional Atual:** Arquitetura v3.0.7 Validada nas 4 UCs → Pronta para publicação controlada via `./scripts/publicar_main.sh` e operação contínua com backup automático no Google Drive
+**Branch / Último Commit:** `main` (Hotfix v3.0.7a na árvore de trabalho — sem `git push`)  
+**Fase Operacional Atual:** Arquitetura v3.0.7a Validada nas 4 UCs → Pronta para publicação controlada via `./scripts/publicar_main.sh` e operação contínua com backup automático no Google Drive
 
 ---
 
@@ -141,10 +141,17 @@
    - **(c) Scripts em `scripts/`:** Validados `registrar_bloqueio_ra.py --help`, `--dry-run`, registro real com `--pat-file` + mock GitHub REST API criando `estado-conclusoes` (ignorando `202601`), `diario_operacoes.sh` em caminho temporário e travas de `publicar_main.sh` em repo Git temporário (aborta fora da `main`, aborta com arquivo `git_fine-grained_PAT` e cancela com segurança ao responder `n`).
    - **(d) Regressão Zero nos 4 Entrypoints:** `AppTest` aprovado em `app/main_perfilagem.py`, `app/main_geof_hc.py`, `app/main_geof_amb.py` e `app/main_geof_mar.py`.
 
+### Registro de Validação — Hotfix v3.0.7a (2026-11-27)
+1. **Compilação (`py_compile`):** `/home/fabio/venvs/projeto42/bin/python -m py_compile app/drive_backup.py` → OK.
+2. **Testes Automatizados (`CrossHostGASCluster` em 2 servidores HTTP reais + bateria completa v3.0.7):**
+   - **(a) Redirect cross-host `302` (`127.0.0.1:<p1>` → `localhost:<p2>`):** Confirmado que `_GASRedirectHandler.redirect_request()` copia apenas `req.headers.items()`, filtra `host`, `content-length`, `content-type` e `transfer-encoding`, resolve `urljoin(req.full_url, newurl)` e entrega `Host: localhost:<p2>` (não o host original) ao destino, retornando `HTTP 200` com JSON válido.
+   - **(b) Sanitização de `HTTPError` com corpo HTML:** `HTTPError 404` contendo `<!DOCTYPE html>...<title>Page Not Found</title><script>...</script>` convertido em mensagem curta e limpa (`Resposta HTML de erro (HTTP 404 — Page Not Found). Verifique a URL /exec e a implantação do Apps Script.`), sem nenhuma tag HTML nem segredo tanto no retorno de `diagnosticar_drive()` quanto em `logs_processo/estado/drive_status.json`, e textos não-JSON limitados a `<= 240` caracteres.
+   - **(c) Regressão Zero:** `diagnosticar_drive()`, `enviar_json_para_drive()`, `sincronizar_jsons_locais_para_drive()`, Painel Docente (`?docente=1`), scripts em `scripts/` e os 4 entrypoints (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`) validados sem erros.
+
 ---
 
 ## 6. Próximos Passos Planejados
 
-- **Publicar o Ajuste v3.0.7 na branch `main`** usando `./scripts/publicar_main.sh` (em janela sem turma respondendo e com JSONs salvos).
+- **Publicar o Hotfix v3.0.7a na branch `main`** usando `./scripts/publicar_main.sh` (em janela sem turma respondendo e com JSONs salvos).
 - **Configurar `PROJETO42_DRIVE_WEBHOOK_URL` e `PROJETO42_DRIVE_SECRET`** nos Secrets dos 4 apps do Streamlit Community Cloud e validar em cada app (`?docente=1` → **☁️ Backup Automático no Google Drive** → **🔍 Testar Conexão Google Drive** + **☁️ Enviar JSONs Locais → Google Drive**).
 - *(Opcional)* Passar OCR nos 4 PDFs ilustrados de `SLIDES/Geof_Mar` (`Intro_Geofisica_Mar.pdf`, `Batimetria.pdf`, `sonografia.pdf`, `Geofísica_Acústica_Marinha.pdf`) caso deseje busca textual linha a linha também nessas lâminas visuais.

@@ -17,6 +17,7 @@ Características:
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -243,7 +244,8 @@ class _GASRedirectHandler(urllib.request.HTTPRedirectHandler):
     """
     Trata corretamente os redirects 301/302/303 retornados pelo Web App do Google Apps Script:
     após executar `doPost(e)`, o Google redireciona para `script.googleusercontent.com/macros/echo?...`
-    esperando `GET` sem body nem `Content-Type`/`Content-Length`.
+    esperando `GET` sem body nem cabeçalhos de payload/Host antigos (permitindo que o `urllib`
+    calcule o novo `Host` a partir do destino redirecionado).
     """
 
     def redirect_request(
@@ -256,19 +258,50 @@ class _GASRedirectHandler(urllib.request.HTTPRedirectHandler):
         newurl: str,
     ) -> Optional[urllib.request.Request]:
         if code in (301, 302, 303):
+            destino = urllib.parse.urljoin(req.full_url, newurl)
             novos_headers = {
                 k: v
-                for k, v in req.header_items()
-                if k.lower() not in ("content-length", "content-type")
+                for k, v in req.headers.items()
+                if k.lower() not in ("host", "content-length", "content-type", "transfer-encoding")
             }
             return urllib.request.Request(
-                newurl,
+                destino,
                 headers=novos_headers,
                 method="GET",
                 origin_req_host=req.origin_req_host,
                 unverifiable=True,
             )
         return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _contem_html(texto: str) -> bool:
+    low = str(texto or "").lower()
+    return any(tok in low for tok in ("<!doctype html", "<html", "<head", "<body", "<title", "<script"))
+
+
+def _resumir_erro_http_nao_json(raw_err: str, status: int, fallback: str = "") -> str:
+    """
+    Resume respostas de erro não-JSON (especialmente páginas HTML de erro 404/403/500)
+    em uma mensagem curta e limpa (<= 240 chars), sem jamais preservar HTML bruto.
+    """
+    txt = str(raw_err or "").strip()
+    if _contem_html(txt):
+        m_title = re.search(r"<title[^>]*>(.*?)</title>", txt, flags=re.IGNORECASE | re.DOTALL)
+        titulo = ""
+        if m_title:
+            titulo_sem_tags = re.sub(r"<[^>]+>", " ", m_title.group(1))
+            titulo = " ".join(html.unescape(titulo_sem_tags).split()).strip()
+        detalhe = f"HTTP {status} — {titulo}" if titulo else f"HTTP {status}"
+        msg_html = (
+            f"Resposta HTML de erro ({detalhe}). "
+            "Verifique a URL /exec e a implantação do Apps Script."
+        )
+        return msg_html[:240]
+
+    limpo = " ".join((txt or fallback or f"HTTP {status}").split()).strip()
+    if len(limpo) > 240:
+        limpo = limpo[:237].rstrip() + "..."
+    return limpo
 
 
 def _post_json_apps_script(
@@ -308,17 +341,29 @@ def _post_json_apps_script(
             raw_err = exc.read().decode("utf-8", errors="replace").strip()
         except Exception:
             pass
+        eh_json_valido = False
         try:
             parsed_err = json.loads(raw_err) if raw_err else {}
-            if not isinstance(parsed_err, dict):
-                parsed_err = {"message": str(parsed_err)}
+            if isinstance(parsed_err, dict):
+                eh_json_valido = True
+            else:
+                parsed_err = {"message": _resumir_erro_http_nao_json(str(parsed_err), status, str(exc))}
         except Exception:
-            parsed_err = {"message": raw_err or str(exc)}
+            parsed_err = {"message": _resumir_erro_http_nao_json(raw_err, status, str(exc))}
+
+        bruto_msg = parsed_err.get("error") or parsed_err.get("message") or f"HTTP {status}"
+        if _contem_html(str(bruto_msg)):
+            bruto_msg = _resumir_erro_http_nao_json(str(bruto_msg), status, str(exc))
+            parsed_err = {"message": bruto_msg}
+            eh_json_valido = False
+
         msg_err = _sanitizar_texto_drive(
-            parsed_err.get("error") or parsed_err.get("message") or f"HTTP {status}",
+            bruto_msg,
             secret=secret,
             webhook_url=webhook_url,
         )
+        if not eh_json_valido and len(msg_err) > 240:
+            msg_err = msg_err[:237].rstrip() + "..."
         return status, parsed_err, msg_err
     except Exception as exc:
         msg_net = _sanitizar_texto_drive(
