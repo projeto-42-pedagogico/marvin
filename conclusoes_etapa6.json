@@ -1,0 +1,12 @@
+{
+  "desbloqueios": {},
+  "registros": {
+    "1f97e3434db4dcde68e24020ac0c43617aff303ad018d89fb2ca7e2244b53c58": {
+      "caso_id": "levantamento_marinho_01",
+      "concluido_em_iso": "2026-11-27T14:51:29.958660+00:00",
+      "sessao_id": "registro_manual_v306",
+      "uc": "Geof_Mar"
+    }
+  },
+  "versao": 2
+}
