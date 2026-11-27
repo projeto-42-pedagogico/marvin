@@ -6,6 +6,12 @@
       "concluido_em_iso": "2026-11-27T14:51:29.958660+00:00",
       "sessao_id": "registro_manual_v306",
       "uc": "Geof_Mar"
+    },
+    "ed3fafafa1d6bb4821823e236093ecffdd8ddd45f2768274d761c089d66eae3e": {
+      "caso_id": "levantamento_marinho_01",
+      "concluido_em_iso": "2026-11-27T14:51:34.483225+00:00",
+      "sessao_id": "registro_manual_v306",
+      "uc": "Geof_Mar"
     }
   },
   "versao": 2
