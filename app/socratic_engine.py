@@ -32,6 +32,10 @@ try:
         consultar_conclusao,
         registrar_conclusao,
     )
+    from app.drive_backup import (
+        drive_backup_configurado,
+        enviar_json_para_drive,
+    )
     from app.indexar_fontes import NIVEL_COMPLEMENTAR, NIVEL_PRIMARIA, buscar_fontes, buscar_fontes_camadas
     from app.rubric_evaluator import (
         FATOR_NIVEL,
@@ -51,6 +55,10 @@ except ImportError:
         ConclusaoJaRegistradaError,
         consultar_conclusao,
         registrar_conclusao,
+    )
+    from drive_backup import (
+        drive_backup_configurado,
+        enviar_json_para_drive,
     )
     from indexar_fontes import NIVEL_COMPLEMENTAR, NIVEL_PRIMARIA, buscar_fontes, buscar_fontes_camadas
     from rubric_evaluator import (
@@ -262,6 +270,7 @@ class SocraticEngine:
         modelos_por_estagio: Optional[Dict[int, str]] = None,
         pasta_logs_override: Optional[Path] = None,
         usar_registro_remoto: Optional[bool] = None,
+        usar_backup_drive: Optional[bool] = None,
     ) -> None:
         self.base_dir = base_dir or Path(__file__).resolve().parent.parent
         self.caminhos = resolver_caminhos_uc(self.base_dir, uc)
@@ -277,6 +286,12 @@ class SocraticEngine:
             if usar_registro_remoto is None
             else bool(usar_registro_remoto)
         )
+        self.usar_backup_drive: bool = (
+            (pasta_logs_override is None)
+            if usar_backup_drive is None
+            else bool(usar_backup_drive)
+        )
+        self.ultimo_backup_drive: Optional[Dict[str, Any]] = None
 
         self.perfis_cfg: Dict[str, Any] = yaml.safe_load(
             self.caminho_perfis.read_text(encoding="utf-8")
@@ -1570,6 +1585,16 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
             sessao_id=self.sessao.sessao_id,
             usar_remoto=self.usar_registro_remoto,
         )
+        if self.usar_backup_drive and drive_backup_configurado():
+            try:
+                self.ultimo_backup_drive = enviar_json_para_drive(
+                    uc=self.uc,
+                    caso_id=self.sessao.caso_id,
+                    caminho_json=caminho,
+                    pasta_logs=self.pasta_logs,
+                )
+            except Exception:
+                self.ultimo_backup_drive = None
         return caminho
 
     def finalizar_e_salvar_sessao(self, parecer_final: Optional[str] = None) -> Path:
@@ -1603,6 +1628,16 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
                 sessao_id=self.sessao.sessao_id,
                 usar_remoto=self.usar_registro_remoto,
             )
+            if self.usar_backup_drive and drive_backup_configurado():
+                try:
+                    self.ultimo_backup_drive = enviar_json_para_drive(
+                        uc=self.uc,
+                        caso_id=self.sessao.caso_id,
+                        caminho_json=caminho,
+                        pasta_logs=self.pasta_logs,
+                    )
+                except Exception:
+                    self.ultimo_backup_drive = None
         return caminho
 
 

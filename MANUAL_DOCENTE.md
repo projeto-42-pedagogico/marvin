@@ -1,6 +1,6 @@
-# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.5 Multi-UC)
+# Manual Docente — Projeto 42 (Tutor Socrático "Marvin" — v3.0.7 Multi-UC)
 
-Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.5)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, **4 entrypoints dedicados** para deploy multi-app na branch `main` do Streamlit Cloud, otimização de tokens, bloqueio de reenvio pós-Etapa 6 por `(UC, caso_id, RA)` com isenção de `202601`/`202602`, blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
+Guia operacional completo para operar, auditar, publicar e expandir o **Projeto 42 (v3.0.7)** nas **4 Unidades Curriculares (`Perfilagem`, `Geof_HC`, `Geof_Amb`, `Geof_Mar`)** — avaliação socrática por processo (**80% processo / 20% síntese final**, nota de **0,00 a 10,00**, curadoria hierárquica em **2 camadas** sobre `98_MATERIAL`, **4 entrypoints dedicados** para deploy multi-app na branch `main` do Streamlit Cloud, otimização de tokens, bloqueio blindado pós-Etapa 6 por `(UC, caso_id, RA)` com persistência GitHub SHA-256 e isenção de `202601`/`202602`, **backup automático de JSONs finalizados no Google Drive**, pasta **`scripts/`** de operação recorrente, blocos de turno `# <TURNO>` com ordenação alfabética PT-BR no Painel do Professor e importação direta em 4 colunas no **Moodle PT-BR**).
 
 ---
 
@@ -27,6 +27,7 @@ projeto_42/
 │   ├── uc_paths.py                     # Resolvedor central (PROJETO42_UC, fontes_slides, material_central)
 │   ├── turma_loader.py                 # Leitor universal de turmas UNIFESP (.csv/.xlsx) + CLI --gerar-secrets
 │   ├── conclusoes_store.py             # Bloqueio durável pós-Etapa 6 por (UC, caso, RA) + sync GitHub SHA-256
+│   ├── drive_backup.py                 # Backup automático de JSONs finalizados no Google Drive (Apps Script)
 │   ├── indexar_fontes.py               # Curador em 2 camadas (Slides da UC + acervo 98_MATERIAL via BM25)
 │   ├── well_context.py                 # Carregador PDF dinâmico (170 DPI), LAS, DLIS e fórmulas LaTeX
 │   ├── rubric_evaluator.py             # Modelos Pydantic e cálculo determinístico 0,00–10,00
@@ -39,6 +40,7 @@ projeto_42/
 │   ├── main_geof_mar.py                # Entrypoint dedicado Streamlit Cloud — UC Geof_Mar
 │   └── pages/
 │       └── painel_professor.py         # Painel docente protegido por ?docente=1 + DOCENTE_SENHA
+├── scripts/                            # Utilitários operacionais (publicar_main, bloqueio CLI, reindex, diário)
 └── uc/
     ├── Perfilagem/                     # poco_exercicio_01 (perfil_poco.pdf + fórmulas LaTeX)
     ├── Geof_HC/                        # exploracao_multimetodo_01 (enunciado.pdf 170 DPI)
@@ -188,11 +190,34 @@ PROJETO42_GITHUB_BRANCH = "estado-conclusoes"   # Branch separada da main (não 
 ```
 *(LGPD: o arquivo remoto armazena exclusivamente hashes SHA-256 de `(UC, caso_id, RA)`, sem nenhum nome ou matrícula em texto claro. Se essas chaves não forem definidas, o bloqueio continua funcionando normalmente via arquivo local `uc/<UC>/logs_processo/estado/conclusoes_etapa6.json`.)*
 
-- **Painel do Professor em cada app:** acesse `<URL_DO_APP>/?docente=1` e informe `DOCENTE_SENHA` na barra lateral. Além das tabelas de **Notas** e **Feedbacks da Etapa 6** em **ordem alfabética PT-BR (A–Z)** (ou **separadas por bloco de turno** `VESPERTINO`, `NOTURNO`, etc., quando definidos), o painel conta com a seção autenticada **`🔓 Controle de Conclusões e Desbloqueio Pontual`** para consultar o status de um RA ou liberá-lo para refazer um caso em caso de problema técnico real (preservando os logs anteriores).
+Para ativar o **backup automático de todos os `.JSON` finalizados no Google Drive** (enviado imediatamente após cada conclusão da Etapa 6, sem jamais travar o aluno em caso de indisponibilidade de rede), adicione também nos Secrets:
+```toml
+PROJETO42_DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/SEU_DEPLOYMENT_ID/exec"
+PROJETO42_DRIVE_SECRET = "seu_segredo_compartilhado_forte"
+```
+
+- **Painel do Professor em cada app:** acesse `<URL_DO_APP>/?docente=1` e informe `DOCENTE_SENHA` na barra lateral. Além das tabelas de **Notas** e **Feedbacks da Etapa 6** em **ordem alfabética PT-BR (A–Z)** (ou **separadas por bloco de turno** `VESPERTINO`, `NOTURNO`, etc., quando definidos), o painel oferece:
+  - **`🔓 Controle de Conclusões e Desbloqueio Pontual — Etapa 6`**: status da persistência GitHub, botões **🔍 Testar Conexão GitHub** e **🔄 Sincronizar Conclusões Locais → GitHub**, consulta de status e desbloqueio pontual de RA preservando os logs anteriores.
+  - **`☁️ Backup Automático no Google Drive`**: status sanitizado da integração (sem expor URL completa nem segredo), botão **🔍 Testar Conexão Google Drive** (`action="ping"`) e botão **☁️ Enviar JSONs Locais → Google Drive** para reenviar entregas salvas no container atual.
 
 ---
 
-## 6. Evolução de Enunciados PDF e Criação de Novas UCs
+## 6. Utilitários Operacionais Recorrentes (`scripts/`)
+
+Consulte a tabela completa em `scripts/README.md`:
+
+- **Publicar na `main` com travas LGPD/PAT/secrets e confirmação `s/N`:**
+  `./scripts/publicar_main.sh "feat: mensagem" arquivo1 arquivo2`
+- **Registrar manualmente bloqueios na branch `estado-conclusoes` (hashes SHA-256):**
+  `./scripts/registrar_bloqueio_ra.py --uc Geof_Mar --ras 188001 188002` (aceita `--dry-run`)
+- **Reindexar slides e biblioteca `98_MATERIAL` de 1 ou todas as UCs:**
+  `./scripts/reindexar_uc.sh Geof_Mar` ou `./scripts/reindexar_uc.sh todas`
+- **Registrar entrada datada no diário operacional fora do Git (`~/backups_projeto42/DIARIO_OPERACOES.md`):**
+  `./scripts/diario_operacoes.sh "Backup e conferência da turma Geof_Mar"`
+
+---
+
+## 7. Evolução de Enunciados PDF e Criação de Novas UCs
 
 - **Substituir `enunciado.pdf` por versão com figuras/mapas:** basta sobrescrever `uc/<UC>/casos/<caso_id>/enunciado.pdf`. O visualizador (`_renderizar_paginas_pdf_170dpi` em `app/main.py`) usa `@st.cache_data` indexado por `caminho + mtime` e renderiza automaticamente todas as páginas em 170 DPI no computador e no `popover` do celular, sem editar código.
 - **Adicionar uma 5ª UC futura (`uc/<Nova_UC>/`):**

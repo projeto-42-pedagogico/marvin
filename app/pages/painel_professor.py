@@ -39,6 +39,12 @@ from app.conclusoes_store import (
     remover_conclusao,
     sincronizar_conclusoes_locais_para_github,
 )
+from app.drive_backup import (
+    diagnosticar_drive,
+    obter_resumo_config_drive,
+    obter_ultimo_status_drive,
+    sincronizar_jsons_locais_para_drive,
+)
 from app.turma_loader import (
     carregar_turma_autorizada,
     chave_ordenacao_ptbr,
@@ -576,6 +582,80 @@ def _renderizar_controle_bloqueios_docente(caminhos: CaminhosUC) -> None:
                     )
 
 
+def _renderizar_backup_drive_docente(caminhos: CaminhosUC) -> None:
+    """
+    Seção autenticada do Painel do Professor para diagnosticar o webhook do
+    Google Apps Script e reenviar JSONs finalizados locais para o Google Drive.
+    Nunca exibe a URL completa do webhook nem o valor de PROJETO42_DRIVE_SECRET.
+    """
+    resumo_drive = obter_resumo_config_drive()
+    ultimo_st = obter_ultimo_status_drive(caminhos.pasta_logs)
+    estado_cfg = (
+        f"Sim (`{resumo_drive['origem_resumo']}`)"
+        if resumo_drive["configurado"]
+        else "Não"
+    )
+    host_info = (
+        f" • Host: `{resumo_drive['host_webhook']}`"
+        if resumo_drive.get("host_webhook")
+        else ""
+    )
+
+    with st.expander(
+        f"☁️ Backup Automático no Google Drive ({'Ativo' if resumo_drive['configurado'] else 'Não configurado'})",
+        expanded=False,
+    ):
+        st.markdown(
+            f"**Integração configurada:** {estado_cfg}{host_info} • "
+            f"Webhook URL: **{'Sim' if resumo_drive['url_configurada'] else 'Não'}** • "
+            f"Segredo: **{'Sim' if resumo_drive['secret_configurado'] else 'Não'}**"
+        )
+        if ultimo_st:
+            st_code = int(ultimo_st.get("http_status") or 0)
+            st_msg = str(ultimo_st.get("mensagem") or "").strip()
+            st_op = str(ultimo_st.get("operacao") or "").strip()
+            st_iso = str(ultimo_st.get("atualizado_em_iso") or "")[:19].replace("T", " ")
+            if not ultimo_st.get("ok"):
+                st.error(
+                    f"⚠️ **Último erro Google Drive** (`{st_op}` • HTTP `{st_code}` • `{st_iso} UTC`): {st_msg}"
+                )
+            else:
+                st.caption(
+                    f"Última operação Google Drive OK (`{st_op}` • HTTP `{st_code}` • `{st_iso} UTC`): {st_msg}"
+                )
+
+        col_d1, col_d2 = st.columns(2)
+        with col_d1:
+            testar_drive_btn = st.button(
+                "🔍 Testar Conexão Google Drive",
+                key=f"btn_testar_drive_{caminhos.nome}",
+                **_STRETCH_KW,
+            )
+        with col_d2:
+            sync_drive_btn = st.button(
+                "☁️ Enviar JSONs Locais → Google Drive",
+                key=f"btn_sync_drive_{caminhos.nome}",
+                **_STRETCH_KW,
+            )
+
+        if testar_drive_btn:
+            diag = diagnosticar_drive(pasta_logs=caminhos.pasta_logs)
+            if diag["ok"]:
+                st.success(f"✅ {diag['mensagem']}")
+            else:
+                st.error(f"❌ Falha na conexão Google Drive: {diag['mensagem']}")
+
+        if sync_drive_btn:
+            res_sync = sincronizar_jsons_locais_para_drive(
+                uc=caminhos.nome,
+                pasta_logs=caminhos.pasta_logs,
+            )
+            if res_sync["ok"]:
+                st.success(f"✅ {res_sync['mensagem']}")
+            else:
+                st.error(f"❌ {res_sync['mensagem']}")
+
+
 def renderizar_painel_professor(
     modo_atual: Optional[str] = None,
     uc: Optional[str] = None,
@@ -626,6 +706,7 @@ def renderizar_painel_professor(
     blocos_uc = _obter_sequencia_blocos(turma_ref, df, df_etapa6)
 
     _renderizar_controle_bloqueios_docente(caminhos)
+    _renderizar_backup_drive_docente(caminhos)
 
     if checkpoints_ativos:
         with st.expander(
