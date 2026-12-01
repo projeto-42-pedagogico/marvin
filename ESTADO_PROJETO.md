@@ -1,9 +1,9 @@
 # Estado Atual do Projeto 42 — Tutor Socrático "Marvin" (v3.0.8)
 
-**Última atualização:** 2026-11-27 (Versão v3.0.8 Concluída — Consolidador de Notas do Google Drive `scripts/consolidar_notas_drive.py` + Revisão Integral do `MANUAL_DOCENTE.md` para Operação Autônoma por Terceiros + Sincronização de `scripts/README.md`)  
+**Última atualização:** 2026-11-27 (Migração para Ecossistema Guarda-Chuva `projeto-42-pedagogico` — `/home/fabio/dev/agentes/projeto_42/marvin` ↔ `git@github.com:projeto-42-pedagogico/marvin.git` + Multi-Root Workspace `projeto_42.code-workspace` sobre v3.0.8)  
 **Referência Arquitetural:** `MANUAL_DOCENTE.md` (v3.0.8), `PLANO_MESTRE.md` e `AGENTS.md`  
-**Branch / Último Commit:** `main` (Versão v3.0.8 na árvore de trabalho — sem `git push`)  
-**Fase Operacional Atual:** Arquitetura v3.0.8 Validada nas 4 UCs → Pronta para publicação controlada via `./scripts/publicar_main.sh` e operação autônoma completa (Streamlit Cloud + GitHub SHA-256 + Google Drive + Consolidação Offline)
+**Repositório / Branch:** `git@github.com:projeto-42-pedagogico/marvin.git` • branch `main` (alterações locais de documentação/referências — sem `git push`)  
+**Fase Operacional Atual:** Arquitetura v3.0.8 Validada nas 4 UCs em `/home/fabio/dev/agentes/projeto_42/marvin` → Pronta para publicação controlada via `./scripts/publicar_main.sh` e convivência isolada com o subprojeto irmão `deep_thought`
 
 ---
 
@@ -158,10 +158,16 @@
    - **(e) Auditoria programática de documentação:** Verificado que **100% dos 5 scripts em `scripts/`** constam com sintaxe exata em `MANUAL_DOCENTE.md` e `scripts/README.md`.
    - **(f) Regressão Zero nos 4 Entrypoints:** `AppTest` aprovado em `app/main_perfilagem.py`, `app/main_geof_hc.py`, `app/main_geof_amb.py` e `app/main_geof_mar.py`.
 
+### Registro de Validação — Migração Guarda-Chuva `projeto-42-pedagogico/marvin` (2026-11-27)
+1. **Multi-Root Workspace:** Criado `/home/fabio/dev/agentes/projeto_42/projeto_42.code-workspace` mapeando os subprojetos irmãos `marvin` e `deep_thought`.
+2. **Auditoria de Referências Antigas em `marvin/`:** Atualizadas as referências obsoletas (`agentes/projeto_42` sem `/marvin` e `faperosi/Projeto_42`) em `AGENTS.md`, `README.md`, `MANUAL_DOCENTE.md`, `ESTADO_PROJETO.md`, `.streamlit/secrets.toml.example`, `scripts/README.md` e no fallback CLI `REPO_PADRAO` de `scripts/registrar_bloqueio_ra.py`, mantendo `app/`, `uc/`, `requirements.txt` e o venv `/home/fabio/venvs/projeto42` **100% intocados**.
+3. **Integridade do Marvin e Symlinks:** Confirmados `git remote -v` (`git@github.com:projeto-42-pedagogico/marvin.git`), smoke test `import app.uc_paths as u; print(u.listar_ucs())` (`['Geof_Amb', 'Geof_HC', 'Geof_Mar', 'Perfilagem']`), integridade dos 8 symlinks para `/mnt/c/Users/Fabio/WORK/98_MATERIAL` e registro em `~/backups_projeto42/DIARIO_OPERACOES.md`.
+
 ---
 
 ## 6. Próximos Passos Planejados
 
-- **Publicar a Versão v3.0.8 na branch `main`** usando `./scripts/publicar_main.sh` (em janela sem turma respondendo e com JSONs salvos).
+- **Conferir nos 4 apps do Streamlit Community Cloud:** atualizar `PROJETO42_GITHUB_REPO = "projeto-42-pedagogico/marvin"` nos Secrets e confirmar que `PROJETO42_GITHUB_TOKEN` (e `~/backups_projeto42/git_fine-grained_PAT`) foi emitido com `Resource owner = projeto-42-pedagogico` e permissão `Contents: Read and Write` em `marvin`.
+- **Publicar os ajustes de documentação de `marvin/` na branch `main`** usando `./scripts/publicar_main.sh` (em janela sem turma respondendo) e prosseguir com a estruturação do subprojeto irmão `/home/fabio/dev/agentes/projeto_42/deep_thought`.
 - **No pós-aula:** baixar a pasta da UC em `Projeto42_Entregas` no Google Drive e rodar `./scripts/consolidar_notas_drive.py --entrada <pasta> --uc <UC> --turma-csv <arquivo_turma>` para fechar notas e auditoria.
 - *(Opcional)* Passar OCR nos 4 PDFs ilustrados de `SLIDES/Geof_Mar` (`Intro_Geofisica_Mar.pdf`, `Batimetria.pdf`, `sonografia.pdf`, `Geofísica_Acústica_Marinha.pdf`) caso deseje busca textual linha a linha também nessas lâminas visuais.

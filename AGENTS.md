@@ -1,6 +1,6 @@
 # AGENTS.md — Protocolo Operacional do Projeto 42 (Tutor Socrático "Marvin" — v3.0)
 
-Este documento define as regras obrigatórias para qualquer agente ou engenheiro que atuar neste repositório (`/home/fabio/dev/agentes/projeto_42`), estruturado em **4 Unidades Curriculares (`uc/Perfilagem`, `uc/Geof_HC`, `uc/Geof_Amb`, `uc/Geof_Mar`)** com curadoria bibliográfica em 2 camadas sobre `/mnt/c/Users/Fabio/WORK/98_MATERIAL`.
+Este documento define as regras obrigatórias para qualquer agente ou engenheiro que atuar neste repositório (`/home/fabio/dev/agentes/projeto_42/marvin` ↔ `git@github.com:projeto-42-pedagogico/marvin.git`), estruturado em **4 Unidades Curriculares (`uc/Perfilagem`, `uc/Geof_HC`, `uc/Geof_Amb`, `uc/Geof_Mar`)** com curadoria bibliográfica em 2 camadas sobre `/mnt/c/Users/Fabio/WORK/98_MATERIAL`.
 
 ## Regras Operacionais Obrigatórias
 

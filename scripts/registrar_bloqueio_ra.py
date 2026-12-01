@@ -33,7 +33,7 @@ from app.well_context import WellContextLoader
 
 UCS_VALIDAS = ("Perfilagem", "Geof_HC", "Geof_Amb", "Geof_Mar")
 PAT_PADRAO = "~/backups_projeto42/git_fine-grained_PAT"
-REPO_PADRAO = "faperosi/Projeto_42"
+REPO_PADRAO = "projeto-42-pedagogico/marvin"
 
 
 def _carregar_pat(pat_file: str) -> tuple[str, str]:

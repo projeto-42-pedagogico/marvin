@@ -1,6 +1,6 @@
-# Projeto 42 — Tutor Socrático "Marvin" (v3.0.3 — 4 UCs + Curadoria em 2 Camadas)
+# Projeto 42 — Tutor Socrático "Marvin" (v3.0.8 — `projeto-42-pedagogico/marvin`)
 
-Tutor socrático multimodal voltado à avaliação formativa por processo com arquitetura **Multi-UC** compartilhando um único motor em `app/` para **4 Unidades Curriculares da UNIFESP / Instituto do Mar**:
+Subprojeto **Marvin** (`/home/fabio/dev/agentes/projeto_42/marvin` ↔ `git@github.com:projeto-42-pedagogico/marvin.git`) do ecossistema guarda-chuva **Projeto 42**. Tutor socrático multimodal voltado à avaliação formativa por processo com arquitetura **Multi-UC** compartilhando um único motor em `app/` para **4 Unidades Curriculares da UNIFESP / Instituto do Mar**:
 
 | UC (`PROJETO42_UC`) | Disciplina | Caso Principal | Main file path (Streamlit Cloud) | URLs Oficiais de Produção |
 | :--- | :--- | :--- | :--- | :--- |
@@ -14,7 +14,7 @@ Prioriza o **processo de raciocínio (80% / 8,00 pts)** sobre a **síntese final
 ## Documentação Principal
 - **Operação das 4 UCs, Curadoria `98_MATERIAL`, Moodle e Deploy:** [MANUAL_DOCENTE.md](MANUAL_DOCENTE.md)
 - **Especificação Arquitetural Base:** [PLANO_MESTRE.md](PLANO_MESTRE.md)
-- **Estado Atual e Validações (v3.0.3):** [ESTADO_PROJETO.md](ESTADO_PROJETO.md)
+- **Estado Atual e Validações (v3.0.8):** [ESTADO_PROJETO.md](ESTADO_PROJETO.md)
 - **Protocolo Operacional e LGPD:** [AGENTS.md](AGENTS.md)
 
 ## Comandos Rápidos (Ambiente `/home/fabio/venvs/projeto42`)

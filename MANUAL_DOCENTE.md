@@ -28,7 +28,7 @@ O **Marvin** é um tutor socrático avaliativo baseado em máquina de estados de
 
 ### 1.2 As 4 Unidades Curriculares e seus Entrypoints de Produção
 
-O Streamlit Community Cloud exige uma tripla única `(Repository, Branch, Main file path)` por aplicativo. Por isso, o repositório (`faperosi/Projeto_42`, branch `main`) mantém **um único motor em `app/`** e **4 entrypoints dedicados** (cada um pré-fixa `PROJETO42_UC` antes de executar `run_app()`):
+O Streamlit Community Cloud exige uma tripla única `(Repository, Branch, Main file path)` por aplicativo. Por isso, o repositório (`projeto-42-pedagogico/marvin`, branch `main`) mantém **um único motor em `app/`** e **4 entrypoints dedicados** (cada um pré-fixa `PROJETO42_UC` antes de executar `run_app()`):
 
 | UC (`PROJETO42_UC`) | Disciplina | Main file path | Caso Principal | URL Estudantes | URL Painel Docente |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -86,8 +86,8 @@ No Streamlit Community Cloud, vá em **Manage app → Settings → Secrets** (ou
 | `PROJETO42_UC` | Opcional nos `main_*.py` | `app/uc_paths.py` | Define a UC ativa (`"Perfilagem"`, `"Geof_HC"`, `"Geof_Amb"` ou `"Geof_Mar"`). Nos 4 entrypoints `app/main_*.py`, já vem pré-fixada. |
 | `PROJETO42_MODO` | **Sim** | `app/main.py`, `app/socratic_engine.py` | `"teste_docente"` (10 questões, login livre), `"piloto_turma"` (10 questões, login por RA) ou `"producao_real"` (18 questões, login por RA). |
 | `TURMA_AUTORIZADA_CSV` | **Sim** (em nuvem) | `app/turma_loader.py` | Bloco CSV multilinha com os RAs e nomes autorizados da turma (suporta blocos `# VESPERTINO` e `# NOTURNO`). |
-| `PROJETO42_GITHUB_TOKEN` | Recomendada | `app/conclusoes_store.py` | Fine-Grained PAT do GitHub com `Contents: Read and Write` no repositório `faperosi/Projeto_42` (fallback: `GITHUB_TOKEN`). |
-| `PROJETO42_GITHUB_REPO` | Recomendada | `app/conclusoes_store.py` | Repositório destino no formato `owner/repo`, ex.: `"faperosi/Projeto_42"` (fallback: `GITHUB_REPO`). |
+| `PROJETO42_GITHUB_TOKEN` | Recomendada | `app/conclusoes_store.py` | Fine-Grained PAT do GitHub com `Contents: Read and Write` no repositório `projeto-42-pedagogico/marvin` (fallback: `GITHUB_TOKEN`). |
+| `PROJETO42_GITHUB_REPO` | Recomendada | `app/conclusoes_store.py` | Repositório destino no formato `owner/repo`, ex.: `"projeto-42-pedagogico/marvin"` (fallback: `GITHUB_REPO`). |
 | `PROJETO42_GITHUB_BRANCH` | Opcional | `app/conclusoes_store.py` | Branch dedicada da trava pós-Etapa 6. Padrão: `"estado-conclusoes"`. |
 | `PROJETO42_DRIVE_WEBHOOK_URL` | Recomendada | `app/drive_backup.py` | URL `/exec` do Web App do Google Apps Script (`"https://script.google.com/macros/s/EXEMPLO_ID/exec"`). |
 | `PROJETO42_DRIVE_SECRET` | Recomendada | `app/drive_backup.py` | Segredo compartilhado validado pelo Apps Script para aceitar `ping` e `upload` (`"segredo_drive_ficticio_2026"`). |
@@ -101,7 +101,7 @@ PROJETO42_UC = "Geof_Mar"
 PROJETO42_MODO = "piloto_turma"
 
 PROJETO42_GITHUB_TOKEN = "github_pat_SEU_TOKEN_CONTENTS_READ_WRITE"
-PROJETO42_GITHUB_REPO = "faperosi/Projeto_42"
+PROJETO42_GITHUB_REPO = "projeto-42-pedagogico/marvin"
 PROJETO42_GITHUB_BRANCH = "estado-conclusoes"
 
 PROJETO42_DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/SEU_DEPLOYMENT_ID/exec"
@@ -147,7 +147,8 @@ ra,nome_completo
 2. Preencha:
    - **Token name:** ex. `projeto42-estado-conclusoes`
    - **Expiration:** escolha a validade adequada ao semestre (anote a data de vencimento no diário operacional).
-   - **Repository access:** **Only select repositories** → selecione apenas `faperosi/Projeto_42`.
+   - **Resource owner:** selecione a organização **`projeto-42-pedagogico`**.
+   - **Repository access:** **Only select repositories** → selecione apenas `projeto-42-pedagogico/marvin`.
    - **Repository permissions → Contents:** **Access: Read and write** (obrigatório para criar/atualizar a branch `estado-conclusoes`). Todas as demais permissões permanecem `No access`.
 3. Copie o token gerado (`github_pat_...`) imediatamente e:
    - Salve-o localmente **fora do Git** em `~/backups_projeto42/git_fine-grained_PAT` com permissão restrita:
@@ -343,7 +344,7 @@ Acesse `<URL_DO_APP>/?docente=1`, informe `DOCENTE_SENHA` na barra lateral e cli
 
 ## 5. Catálogo Completo de Scripts (`scripts/`)
 
-Todos os utilitários da pasta `scripts/` são executáveis (`chmod +x`) e devem ser acionados a partir da raiz do repositório (`/home/fabio/dev/agentes/projeto_42`).
+Todos os utilitários da pasta `scripts/` são executáveis (`chmod +x`) e devem ser acionados a partir da raiz do repositório (`/home/fabio/dev/agentes/projeto_42/marvin`).
 
 ### 5.1 Tabela-Resumo de Todos os Scripts
 
@@ -433,7 +434,7 @@ Todos os utilitários da pasta `scripts/` são executáveis (`chmod +x`) e devem
     --ras <RA1> [RA2 ...] \
     [--caso <CASO_ID>] \
     [--pat-file ~/backups_projeto42/git_fine-grained_PAT] \
-    [--repo faperosi/Projeto_42] \
+    [--repo projeto-42-pedagogico/marvin] \
     [--branch estado-conclusoes] \
     [--sessao-id registro_manual_cli] \
     [--pasta-logs <DIR>] \
@@ -519,7 +520,7 @@ Todos os utilitários da pasta `scripts/` são executáveis (`chmod +x`) e devem
 | **Botão ou correção nova não apareceu após `git push`** | Cache/worker antigo no Streamlit Community Cloud. | No painel do Streamlit Cloud, clique em **Manage app → ⋮ → Reboot app** *(apenas quando não houver turma respondendo no momento)*. |
 | **Drive retorna `HTTP 404` ou `Resposta HTML de erro`** | URL incorreta (não termina em `/exec`), implantação antiga removida ou Web App sem acesso `"Qualquer pessoa"`. | Confira se `PROJETO42_DRIVE_WEBHOOK_URL` termina em `/exec`, verifique no Apps Script se **Quem pode acessar** está como **Qualquer pessoa**, e confirme que a versão do app está em `v3.0.7a+` (correção do cabeçalho `Host` no redirect 302). Teste com **🔍 Testar Conexão Google Drive**. |
 | **Drive retorna `unauthorized` / segredo inválido** | Divergência entre `SHARED_SECRET` no `Código.gs` e `PROJETO42_DRIVE_SECRET` nos Secrets, ou edição do `Código.gs` sem publicar **Nova versão**. | No Apps Script, abra **Implantar → Gerenciar implantações → Editar → Nova versão → Implantar**; confira espaços extras no Secret do Streamlit Cloud e clique em **🔍 Testar Conexão Google Drive**. |
-| **GitHub retorna `HTTP 401` ou `HTTP 403`** | Fine-Grained PAT expirado ou sem permissão `Contents: Read and Write` no repositório `faperosi/Projeto_42`. | Gere novo PAT seguindo a **Seção 2.4**, atualize `~/backups_projeto42/git_fine-grained_PAT` e `PROJETO42_GITHUB_TOKEN` nos 4 apps, e valide com **🔍 Testar Conexão GitHub**. |
+| **GitHub retorna `HTTP 401` ou `HTTP 403`** | Fine-Grained PAT expirado, emitido para o `Resource owner` errado ou sem permissão `Contents: Read and Write` no repositório `projeto-42-pedagogico/marvin`. | Gere novo PAT seguindo a **Seção 2.4** (com `Resource owner = projeto-42-pedagogico`), atualize `~/backups_projeto42/git_fine-grained_PAT` e `PROJETO42_GITHUB_TOKEN` nos 4 apps, e valide com **🔍 Testar Conexão GitHub**. |
 | **Painel Docente mostra "Nenhuma sessão finalizada" após dias sem uso** | O Streamlit Community Cloud reiniciou/hibernou o container efêmero. | **Seus dados não foram perdidos:** os `.json` permanentes estão na pasta **`Projeto42_Entregas`** do Google Drive e os bloqueios continuam ativos na branch **`estado-conclusoes`** do GitHub. Baixe os JSONs do Drive e consolide com `./scripts/consolidar_notas_drive.py`. |
 | **Preciso bloquear manualmente alunos que já entregaram (ex.: backfill)** | Entregas anteriores à ativação do GitHub ou recuperadas do Drive. | Rode `./scripts/registrar_bloqueio_ra.py --uc <UC> --ras <RA1> <RA2> ...` (faça primeiro um teste com `--dry-run`). |
 | **Quero atualizar o `enunciado.pdf` ou criar uma nova UC** | Evolução de material didático. | Para atualizar PDF, basta sobrescrever `uc/<UC>/casos/<caso_id>/enunciado.pdf` e publicar via `publicar_main.sh`. Para nova UC, copie `uc/Geof_HC/` para `uc/<Nova_UC>/`, crie os symlinks `fontes_slides` e `material_central`, rode `app/indexar_fontes.py --uc <Nova_UC>` e crie `app/main_<nova_uc>.py`. |

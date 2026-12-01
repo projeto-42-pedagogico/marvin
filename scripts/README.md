@@ -42,7 +42,7 @@ Scripts padronizados para a operação recorrente das 4 Unidades Curriculares (`
   --ras <RA1> [RA2 ...] \
   [--caso <CASO_ID>] \
   [--pat-file ~/backups_projeto42/git_fine-grained_PAT] \
-  [--repo faperosi/Projeto_42] \
+  [--repo projeto-42-pedagogico/marvin] \
   [--branch estado-conclusoes] \
   [--sessao-id registro_manual_cli] \
   [--pasta-logs <DIR>] \
@@ -61,6 +61,6 @@ Scripts padronizados para a operação recorrente das 4 Unidades Curriculares (`
 
 ## Boas Práticas Rápidas
 
-- **Credenciais e notas fora do repositório:** mantenha PATs (`git_fine-grained_PAT`), listas de turma, relatórios consolidados e `DIARIO_OPERACOES.md` sempre em `~/backups_projeto42/` (nunca dentro de `/home/fabio/dev/agentes/projeto_42`).
+- **Credenciais e notas fora do repositório:** mantenha PATs (`git_fine-grained_PAT`), listas de turma, relatórios consolidados e `DIARIO_OPERACOES.md` sempre em `~/backups_projeto42/` (nunca dentro de `/home/fabio/dev/agentes/projeto_42/marvin`).
 - **Janela de publicação:** nunca faça `git push` enquanto houver turma ativa respondendo no Streamlit Community Cloud — um redeploy reinicia o container efêmero. Confirme antes que os JSONs pendentes já estão salvos no Google Drive.
 - **Simulação segura:** `scripts/registrar_bloqueio_ra.py` aceita `--dry-run` para conferir UC, caso padrão e hashes SHA-256 antes de gravar no GitHub.
