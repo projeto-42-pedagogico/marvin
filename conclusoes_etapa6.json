@@ -30,6 +30,12 @@
       "concluido_em_iso": "2026-11-27T14:51:34.483225+00:00",
       "sessao_id": "registro_manual_v306",
       "uc": "Geof_Mar"
+    },
+    "eeef171e30a8df10c85458bf70ffc21873e0a87ae3fa73d31d5827a4fa77fa82": {
+      "caso_id": "poco_exercicio_01",
+      "concluido_em_iso": "2026-12-01T19:31:39.541572+00:00",
+      "sessao_id": "eda1a6fc",
+      "uc": "Perfilagem"
     }
   },
   "versao": 2
