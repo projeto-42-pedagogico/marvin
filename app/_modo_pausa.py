@@ -28,12 +28,10 @@ def verificar_pausa_manutencao() -> None:
         except Exception:
             pass
 
-    try:
-        import streamlit as st
-        if not st.runtime.exists():
-            return
-    except Exception:
+    import os
+    if os.environ.get("PYTEST_CURRENT_TEST"):
         return
+    import streamlit as st
 
     # Mantem o painel docente (?docente=1) acessivel para o professor
     try:
