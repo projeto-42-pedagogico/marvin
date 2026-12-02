@@ -9,10 +9,10 @@
   },
   "ucs": {
     "Perfilagem": {
-      "ativo": false,
-      "ate_utc": null,
-      "ate_brt": null,
-      "motivo": "",
+      "ativo": true,
+      "ate_utc": "2026-12-03T04:27:45.907867+00:00",
+      "ate_brt": "03/12/2026 às 01:27",
+      "motivo": "Prova P2 em andamento.",
       "atualizado_em_brt": "02/12/2026 às 13:27"
     },
     "Geof_HC": {
