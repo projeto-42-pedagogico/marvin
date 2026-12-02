@@ -1,4 +1,4 @@
-# MARVIN_PAUSA_API_V2
+# MARVIN_PAUSA_API_V3
 from __future__ import annotations
 
 import json
@@ -17,9 +17,32 @@ _TTL_SUCESSO_S = 60.0
 _TTL_FALLBACK_S = 15.0
 _TIMEOUT_HTTP_S = 4.0
 
+_UC_ALIASES: dict[str, str] = {
+    "perfilagem": "Perfilagem",
+    "geof_hc": "Geof_HC",
+    "geof-hc": "Geof_HC",
+    "geofhc": "Geof_HC",
+    "hc": "Geof_HC",
+    "geof_amb": "Geof_Amb",
+    "geof-amb": "Geof_Amb",
+    "geofamb": "Geof_Amb",
+    "amb": "Geof_Amb",
+    "geof_mar": "Geof_Mar",
+    "geof-mar": "Geof_Mar",
+    "geofmar": "Geof_Mar",
+    "mar": "Geof_Mar",
+}
+
 _CACHE_LOCK = threading.Lock()
 _CACHE_DADOS: dict[str, Any] | None = None
 _CACHE_EXPIRA_EM: float = 0.0
+
+
+def _normalizar_uc(valor: str | None) -> str | None:
+    if not valor:
+        return None
+    chave = str(valor).strip().lower().replace(" ", "_")
+    return _UC_ALIASES.get(chave)
 
 
 def _coletar_mapa_config(st_mod: Any) -> dict[str, str]:
@@ -79,6 +102,14 @@ def _resolver_config_github(st_mod: Any) -> tuple[str, str, str]:
     return repo, branch, token
 
 
+def _resolver_uc_atual(st_mod: Any, uc_explicita: str | None = None) -> str | None:
+    if uc_explicita:
+        return _normalizar_uc(uc_explicita) or str(uc_explicita).strip()
+    cfg = _coletar_mapa_config(st_mod)
+    bruta = cfg.get("PROJETO42_UC") or cfg.get("UC")
+    return _normalizar_uc(bruta) or (bruta.strip() if bruta else None)
+
+
 def _ler_flag_local() -> dict[str, Any] | None:
     if not _FLAG_FILE.exists():
         return None
@@ -135,7 +166,23 @@ def _obter_dados_pausa(st_mod: Any) -> dict[str, Any] | None:
         return _CACHE_DADOS
 
 
-def verificar_pausa_manutencao() -> None:
+def _selecionar_regra(dados: dict[str, Any], uc_atual: str | None) -> dict[str, Any] | None:
+    ucs = dados.get("ucs")
+    if isinstance(ucs, dict):
+        if uc_atual:
+            uc_norm = _normalizar_uc(uc_atual) or uc_atual
+            for chave, regra in ucs.items():
+                chave_norm = _normalizar_uc(chave) or str(chave).strip()
+                if chave_norm == uc_norm and isinstance(regra, dict):
+                    return regra
+        regra_global = dados.get("global")
+        return regra_global if isinstance(regra_global, dict) else None
+
+    # Compatibilidade com formato legado (V1/V2) sem bloco "ucs"
+    return dados
+
+
+def verificar_pausa_manutencao(uc_atual: str | None = None) -> None:
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return
 
@@ -153,10 +200,15 @@ def verificar_pausa_manutencao() -> None:
         pass
 
     dados = _obter_dados_pausa(st)
-    if not dados or not dados.get("ativo", False):
+    if not dados:
         return
 
-    ate_iso = dados.get("ate_utc")
+    uc_resolvida = _resolver_uc_atual(st, uc_atual)
+    regra = _selecionar_regra(dados, uc_resolvida)
+    if not regra or not regra.get("ativo", False):
+        return
+
+    ate_iso = regra.get("ate_utc")
     if ate_iso:
         try:
             ate_dt = datetime.fromisoformat(ate_iso)
@@ -167,10 +219,11 @@ def verificar_pausa_manutencao() -> None:
         except Exception:
             pass
 
-    msg = dados.get("motivo") or "Acesso ao Marvin temporariamente pausado pelo professor."
-    ate_brt = dados.get("ate_brt") or ""
+    titulo_uc = f" ({uc_resolvida})" if uc_resolvida else ""
+    msg = regra.get("motivo") or "Acesso ao Marvin temporariamente pausado pelo professor."
+    ate_brt = regra.get("ate_brt") or ""
 
-    st.warning(f"### Marvin temporariamente indisponível\n\n{msg}")
+    st.warning(f"### Marvin{titulo_uc} temporariamente indisponível\n\n{msg}")
     if ate_brt:
         st.info(f"Previsão de retorno automático: **{ate_brt}** (horário de Brasília).")
     st.stop()
