@@ -1226,6 +1226,7 @@ def run_app(uc_padrao: Optional[str] = None) -> None:
         os.environ["PROJETO42_UC"] = uc_forcada
 
     disp_inicial = _detectar_dispositivo_user_agent()
+    from app._modo_pausa import verificar_pausa_manutencao as _marvin_pausa; _marvin_pausa()  # MARVIN_PAUSA_GUARD
     st.set_page_config(
         page_title=(
             f"Projeto 42 ({uc_forcada}) — Tutor Socrático Marvin"

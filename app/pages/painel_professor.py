@@ -1029,6 +1029,7 @@ def renderizar_painel_professor(
 
 def main() -> None:
     try:
+        from app._modo_pausa import verificar_pausa_manutencao as _marvin_pausa; _marvin_pausa()  # MARVIN_PAUSA_GUARD
         st.set_page_config(
             page_title="Projeto 42 — Painel do Professor",
             layout="wide",
