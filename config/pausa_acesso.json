@@ -5,41 +5,41 @@
     "ate_utc": null,
     "ate_brt": null,
     "motivo": "",
-    "atualizado_em_brt": "02/12/2026 às 13:27"
+    "atualizado_em_brt": "03/12/2026 às 10:29"
   },
   "ucs": {
     "Perfilagem": {
-      "ativo": true,
-      "ate_utc": "2026-12-03T04:27:45.907867+00:00",
-      "ate_brt": "03/12/2026 às 01:27",
-      "motivo": "Prova P2 em andamento.",
-      "atualizado_em_brt": "02/12/2026 às 13:27"
+      "ativo": false,
+      "ate_utc": null,
+      "ate_brt": null,
+      "motivo": "",
+      "atualizado_em_brt": "03/12/2026 às 10:29"
     },
     "Geof_HC": {
       "ativo": false,
       "ate_utc": null,
       "ate_brt": null,
       "motivo": "",
-      "atualizado_em_brt": "02/12/2026 às 13:27"
+      "atualizado_em_brt": "03/12/2026 às 10:29"
     },
     "Geof_Amb": {
       "ativo": false,
       "ate_utc": null,
       "ate_brt": null,
       "motivo": "",
-      "atualizado_em_brt": "02/12/2026 às 13:27"
+      "atualizado_em_brt": "03/12/2026 às 10:29"
     },
     "Geof_Mar": {
       "ativo": false,
       "ate_utc": null,
       "ate_brt": null,
       "motivo": "",
-      "atualizado_em_brt": "02/12/2026 às 13:27"
+      "atualizado_em_brt": "03/12/2026 às 10:29"
     }
   },
   "ativo": false,
   "ate_utc": null,
   "ate_brt": null,
   "motivo": "",
-  "atualizado_em_brt": "02/12/2026 às 13:27"
+  "atualizado_em_brt": "03/12/2026 às 10:29"
 }
