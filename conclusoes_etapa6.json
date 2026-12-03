@@ -13,6 +13,12 @@
       "sessao_id": "9f7786fb",
       "uc": "Perfilagem"
     },
+    "7e938d30a8e34594dd4a75b8120b5fbbd58f6e97a2184a804a764d0ee90a124e": {
+      "caso_id": "investigacao_ambiental_01",
+      "concluido_em_iso": "2026-12-03T19:39:48.269462+00:00",
+      "sessao_id": "b93acd1a",
+      "uc": "Geof_Amb"
+    },
     "affb732b0187c4941462538ab5f701a5ef7db1d77aff743450903b9634bd5338": {
       "caso_id": "levantamento_marinho_01",
       "concluido_em_iso": "2026-11-27T14:51:36.281590+00:00",
