@@ -85,6 +85,7 @@ class RegistroTurno(BaseModel):
     questao_concluida_neste_turno: bool = False
     curvas_e_unidades_citadas: List[str] = Field(default_factory=list)
     justificativa_avaliacao: str = ""
+    nivel_compreensao: int = Field(default=2, ge=1, le=4)
 
 
 class RegistroQuestao(BaseModel):
@@ -151,6 +152,7 @@ class AvaliacaoSessao(BaseModel):
     nota_resultado: float = 0.0
     nota_total: float = 0.0
     parecer_sintetico: str = ""
+    nivel_compreensao_predominante: Optional[int] = None
 
     @model_validator(mode="after")
     def _sincronizar_identificadores(self) -> "AvaliacaoSessao":
@@ -222,6 +224,7 @@ class RubricEvaluator:
         questao_concluida_neste_turno: bool = False,
         curvas_e_unidades_citadas: Optional[List[str]] = None,
         justificativa_avaliacao: str = "",
+        nivel_compreensao: int = 2,
     ) -> None:
         proximo_num = len(sessao.turnos) + 1
         sessao.turnos.append(
@@ -243,9 +246,13 @@ class RubricEvaluator:
                 questao_concluida_neste_turno=questao_concluida_neste_turno,
                 curvas_e_unidades_citadas=curvas_e_unidades_citadas or [],
                 justificativa_avaliacao=justificativa_avaliacao,
+                nivel_compreensao=max(1, min(4, int(nivel_compreensao))),
             )
         )
         sessao.estagio_final_alcancado = max(sessao.estagio_final_alcancado, estagio_id)
+        niveis = [t.nivel_compreensao for t in sessao.turnos if getattr(t, "nivel_compreensao", None)]
+        if niveis:
+            sessao.nivel_compreensao_predominante = max(1, min(4, round(sum(niveis) / len(niveis))))
 
     def consolidar_avaliacao(
         self,
@@ -335,6 +342,7 @@ class RubricEvaluator:
             "resultado_final_2",
             "nota_processo_8",
             "nota_total_10",
+            "nivel_compreensao_1a4",
             "etapa6_preenchida",
             "fim_iso",
         ]
@@ -354,6 +362,7 @@ class RubricEvaluator:
             sessao.evidencias["resultado_final"].nota_obtida,
             sessao.nota_processo,
             sessao.nota_total,
+            sessao.nivel_compreensao_predominante or "",
             sessao.avaliacao_aplicativo is not None,
             sessao.fim_iso or "",
         ]

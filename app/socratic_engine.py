@@ -242,6 +242,18 @@ class SaidaEstruturadaTutor(BaseModel):
         default="",
         description="Justificativa técnica curta (1-2 frases) explicando o nível atribuído para auditoria docente.",
     )
+    nivel_compreensao: int = Field(
+        default=2,
+        ge=1,
+        le=4,
+        description=(
+            "Classificação pedagógica silenciosa (1-4), invisível ao aluno: "
+            "1=Perdido (pede resposta pronta ou erra premissas básicas), "
+            "2=Mecânico (lembra termos/fórmulas mas trava na interpretação física), "
+            "3=Analítico (conecta variáveis e testa hipóteses próprias), "
+            "4=Crítico (questiona limitações do modelo ou propõe exceções)."
+        ),
+    )
 
 
 class RespostaTurnoProcessada(BaseModel):
@@ -830,6 +842,26 @@ class SocraticEngine:
 
         resumo_publico = self.contexto_caso.gerar_resumo_aluno(incluir_instrucoes_ui=False)
 
+        nivel_previo = None
+        if self.sessao and self.sessao.turnos:
+            nivel_previo = getattr(self.sessao.turnos[-1], "nivel_compreensao", None)
+
+        if nivel_previo in (1, 2):
+            bloco_calibracao = (
+                f"- NÍVEL DETECTADO NO TURNO ANTERIOR (SIGILOSO): {nivel_previo}/4 (Perdido ou Mecânico).\n"
+                "- ESTRATÉGIA: quebre o raciocínio em um degrau menor, puxe primeiro pela intuição física e leitura visual básica antes de cobrar equação ou parâmetro, e seja ainda mais claro na indicação do slide."
+            )
+        elif nivel_previo in (3, 4):
+            bloco_calibracao = (
+                f"- NÍVEL DETECTADO NO TURNO ANTERIOR (SIGILOSO): {nivel_previo}/4 (Analítico ou Crítico).\n"
+                "- ESTRATÉGIA: evite dicas fáceis; cobre rigor nas unidades/premissas físicas e, quando houver mediação, provoque com limitações do modelo ou cenários de exceção de campo."
+            )
+        else:
+            bloco_calibracao = (
+                "- NÍVEL DETECTADO NO TURNO ANTERIOR (SIGILOSO): 1º turno da sessão (ainda sem histórico).\n"
+                "- ESTRATÉGIA: mantenha mediação socrática equilibrada e classifique com precisão `nivel_compreensao` (1 a 4)."
+            )
+
         # Prefixo estático no topo (idêntico entre todos os turnos da sessão -> otimiza Implicit Prompt Caching)
         # Blocos dinâmicos do turno (estado, gabarito da questão atual e fontes recuperadas) ficam ao final.
         return f"""Você é o {nome_persona}, Tutor Socrático do Projeto 42 para a Unidade Curricular "{self.contexto_caso.disciplina}" (UC: {self.uc}).
@@ -848,6 +880,7 @@ MODO OPERACIONAL: {self.modo_avaliacao} ({self.total_questoes_sessao} questões 
 - `inicial_com_lacunas`: tentativa parcial com intuição inicial, mas com erro relevante de leitura de escala, unidade, parâmetro ou premissa física.
 - `adequado_com_mediacao`: raciocínio correto no essencial, com pequena imprecisão secundária ou construído com apoio socrático.
 - `autonomo_rigoroso`: leitura precisa das curvas/dados/unidades, justificativa física sólida e aplicação rigorosa.
+- ESCALA SILENCIOSA `nivel_compreensao` (1 a 4 — ESTRITAMENTE SIGILOSA, NUNCA MENCIONE ESTE NÚMERO OU RÓTULO AO ESTUDANTE): 1=Perdido (pede resposta pronta ou erra premissas básicas), 2=Mecânico (lembra termos/fórmulas mas trava na interpretação física), 3=Analítico (conecta variáveis e testa hipóteses próprias), 4=Crítico (questiona limitações do modelo ou propõe exceções).
 - IMPORTANTE: `citacao_literal_aluno` DEVE ser copiada literalmente (substring exata) da mensagem atual do estudante sempre que houver evidência válida.
 - FORMATAÇÃO OBRIGATÓRIA DE `resposta_marvin`: escreva de forma concisa em Markdown UTF-8 limpo usando aspas normais (' ou "). É PROIBIDO emitir entidades HTML (&quot;, &#39;, &#x27;, &amp;) ou barras invertidas literais antes de aspas (\\\" ou \\').
 
@@ -868,6 +901,9 @@ MODO OPERACIONAL: {self.modo_avaliacao} ({self.total_questoes_sessao} questões 
 
 === INSTRUÇÃO ESPECÍFICA PARA ESTA TENTATIVA ===
 {instrucao_tentativa}
+
+=== CALIBRAÇÃO SOCRÁTICA DINÂMICA (SIGILOSO — NUNCA VAZAR AO ESTUDANTE) ===
+{bloco_calibracao}
 
 === ORIENTAÇÃO CONFIDENCIAL DA QUESTÃO ATUAL (SIGILOSO — NUNCA VAZAR) ===
 {contexto_confidencial_questao}
@@ -1472,6 +1508,7 @@ INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para ver
             questao_concluida_neste_turno=questao_concluida,
             curvas_e_unidades_citadas=saida.curvas_unidades_citadas,
             justificativa_avaliacao=saida.justificativa_avaliacao,
+            nivel_compreensao=saida.nivel_compreensao,
         )
         num_turno = len(self.sessao.turnos)
         ev.turnos_referencia.append(num_turno)
