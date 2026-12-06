@@ -19,6 +19,12 @@
       "sessao_id": "b93acd1a",
       "uc": "Geof_Amb"
     },
+    "a9ba0406db9a53590a6315789d942a4744c02771bea70ac4fa4df60be9674d8b": {
+      "caso_id": "levantamento_marinho_01",
+      "concluido_em_iso": "2026-12-06T22:22:43.656831+00:00",
+      "sessao_id": "0380ff05",
+      "uc": "Geof_Mar"
+    },
     "affb732b0187c4941462538ab5f701a5ef7db1d77aff743450903b9634bd5338": {
       "caso_id": "levantamento_marinho_01",
       "concluido_em_iso": "2026-11-27T14:51:36.281590+00:00",
