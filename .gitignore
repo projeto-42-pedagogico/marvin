@@ -21,3 +21,4 @@ uc/*/logs_processo/checkpoints/*.json
 uc/*/logs_processo/estado/
 uc/*/relatorios/*.csv
 uc/*/relatorios/*.xlsx
+*:Zone.Identifier

@@ -163,6 +163,15 @@
 2. **Auditoria de Referências Antigas em `marvin/`:** Atualizadas as referências obsoletas (`agentes/projeto_42` sem `/marvin` e `faperosi/Projeto_42`) em `AGENTS.md`, `README.md`, `MANUAL_DOCENTE.md`, `ESTADO_PROJETO.md`, `.streamlit/secrets.toml.example`, `scripts/README.md` e no fallback CLI `REPO_PADRAO` de `scripts/registrar_bloqueio_ra.py`, mantendo `app/`, `uc/`, `requirements.txt` e o venv `/home/fabio/venvs/projeto42` **100% intocados**.
 3. **Integridade do Marvin e Symlinks:** Confirmados `git remote -v` (`git@github.com:projeto-42-pedagogico/marvin.git`), smoke test `import app.uc_paths as u; print(u.listar_ucs())` (`['Geof_Amb', 'Geof_HC', 'Geof_Mar', 'Perfilagem']`), integridade dos 8 symlinks para `/mnt/c/Users/Fabio/WORK/98_MATERIAL` e registro em `~/backups_projeto42/DIARIO_OPERACOES.md`.
 
+
+### Registro de Validação — Ponte Pedagógica Ford → Marvin `diagnostico_ford.json` (2026-12-08)
+1. **Leitor Anonimizado `SHA-256` (`app/diagnostico_ford.py` e `app/uc_paths.py`):**
+   - Contrato Pydantic v2 `DiagnosticoFordLote` (`schema_version="1.0"`, `chave_hash="ra_digitos"`, zero PII em conformidade LGPD), `gerar_hash_aluno`, busca `O(1)` com cache em memória invalidado por `(st_mtime_ns, st_size)` sobre `uc/<UC>/config/diagnostico_ford.json` e formatador `montar_bloco_ford`.
+2. **Injeção Socrática e Calibração Silenciosa (`app/socratic_engine.py`):**
+   - Carregamento automático do diagnóstico na inicialização/retomada de sessão, *seed* de `nivel_inicial_sugerido` (`1` a `4`) no 1º turno (evoluindo nos turnos seguintes pelo `nivel_compreensao` medido ao vivo), preservação integral da saudação `"Olá!"` e do prefixo estático para *Implicit Prompt Caching*, e fallback transparente (`MODO PADRÃO`) quando o estudante não possui diagnóstico prévio.
+3. **Suíte Automatizada (`tests/test_diagnostico_ford.py`):**
+   - Cobertura 100% offline de aluno com diagnóstico, aluno que gabaritou, fallback sem arquivo/hash/JSON inválido e invalidação de cache por `mtime`, além da bateria `--dry-run` (Cenários A e B).
+
 ---
 
 ## 6. Próximos Passos Planejados

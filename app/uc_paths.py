@@ -55,6 +55,7 @@ class CaminhosUC:
     arquivo_turma_autorizada: Path
     arquivo_turma_exemplo: Path
     arquivo_rubrica: Path
+    arquivo_diagnostico_ford: Path
 
 
 def listar_ucs(base_dir: Optional[Path] = None) -> List[str]:
@@ -168,4 +169,5 @@ def resolver_caminhos_uc(
         arquivo_turma_autorizada=pasta_config / "turma_autorizada.csv",
         arquivo_turma_exemplo=pasta_config / "turma_exemplo.csv",
         arquivo_rubrica=_resolver_arquivo_rubrica(raiz, arquivo_perfis),
+        arquivo_diagnostico_ford=pasta_config / "diagnostico_ford.json",
     )

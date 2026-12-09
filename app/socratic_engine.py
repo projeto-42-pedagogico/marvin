@@ -48,6 +48,7 @@ try:
         calcular_nota_questao,
         sanitizar_identificador,
     )
+    from app.diagnostico_ford import DiagnosticoAluno, carregar_diagnostico_aluno, montar_bloco_ford
     from app.uc_paths import resolver_caminhos_uc
     from app.well_context import ContextoCasoCarregado, WellContextLoader
 except ImportError:
@@ -72,6 +73,7 @@ except ImportError:
         calcular_nota_questao,
         sanitizar_identificador,
     )
+    from diagnostico_ford import DiagnosticoAluno, carregar_diagnostico_aluno, montar_bloco_ford
     from uc_paths import resolver_caminhos_uc
     from well_context import ContextoCasoCarregado, WellContextLoader
 
@@ -283,6 +285,7 @@ class SocraticEngine:
         pasta_logs_override: Optional[Path] = None,
         usar_registro_remoto: Optional[bool] = None,
         usar_backup_drive: Optional[bool] = None,
+        caminho_diagnostico_ford_override: Optional[Path] = None,
     ) -> None:
         self.base_dir = base_dir or Path(__file__).resolve().parent.parent
         self.caminhos = resolver_caminhos_uc(self.base_dir, uc)
@@ -290,6 +293,11 @@ class SocraticEngine:
         self.caminho_perfis = self.caminhos.arquivo_perfis
         self.caminho_guardrails = self.caminhos.arquivo_guardrails
         self.caminho_rubrica = self.caminhos.arquivo_rubrica
+        self.caminho_diagnostico_ford: Path = (
+            Path(caminho_diagnostico_ford_override)
+            if caminho_diagnostico_ford_override is not None
+            else self.caminhos.arquivo_diagnostico_ford
+        )
         self.arquivo_indice = self.caminhos.arquivo_indice_fontes
         self.pasta_casos = self.caminhos.pasta_casos
         self.pasta_logs = pasta_logs_override or self.caminhos.pasta_logs
@@ -365,6 +373,7 @@ class SocraticEngine:
         # Estado determinístico da sessão ativa (sem duplicidade)
         self.contexto_caso: Optional[ContextoCasoCarregado] = None
         self.sessao: Optional[AvaliacaoSessao] = None
+        self.diagnostico_aluno: Optional[DiagnosticoAluno] = None
         self.estagio_atual: int = 1
         self.questao_atual_no_estagio: int = 1
         self.tentativas_pergunta_atual: int = 0
@@ -475,7 +484,16 @@ class SocraticEngine:
         self.sessao_concluida = False
         self.ultimo_parecer = ""
         self._mensagens_ui_cache = []
+        self._atualizar_diagnostico_sessao(ra_efetivo, email_aluno)
         return self.sessao
+
+    def _atualizar_diagnostico_sessao(self, ra_ou_id: str, email_aluno: str = "") -> None:
+        """Carrega (em O(1) via SHA-256) o diagnóstico prévio do Ford para o estudante atual."""
+        self.diagnostico_aluno = carregar_diagnostico_aluno(
+            self.caminho_diagnostico_ford,
+            ra_ou_identificador=ra_ou_id,
+            email_fallback=email_aluno,
+        )
 
     def _caminho_checkpoint(self, ra_matricula: str, caso_id: str) -> Path:
         ra_limpo = sanitizar_identificador(ra_matricula)
@@ -563,6 +581,10 @@ class SocraticEngine:
 
         self.contexto_caso = self.loader.carregar_caso(caso_id)
         self.sessao = AvaliacaoSessao.model_validate(dados["sessao"])
+        self._atualizar_diagnostico_sessao(
+            self.sessao.ra_matricula or self.sessao.aluno_id or ra_matricula,
+            self.sessao.email_aluno,
+        )
         if "encerrada_antecipadamente" in dados:
             self.sessao.encerrada_antecipadamente = bool(dados.get("encerrada_antecipadamente"))
         if "estagio_encerramento_antecipado" in dados:
@@ -634,6 +656,10 @@ class SocraticEngine:
 
         self.contexto_caso = self.loader.carregar_caso(caso_id)
         self.sessao = AvaliacaoSessao.model_validate(dados)
+        self._atualizar_diagnostico_sessao(
+            self.sessao.ra_matricula or self.sessao.aluno_id,
+            self.sessao.email_aluno,
+        )
         self.estagio_atual = int(dados.get("estagio_final_alcancado", 6))
         self.questao_atual_no_estagio = max(1, self.questoes_no_estagio_atual or 1)
         self.sessao_concluida = True
@@ -843,17 +869,26 @@ class SocraticEngine:
         resumo_publico = self.contexto_caso.gerar_resumo_aluno(incluir_instrucoes_ui=False)
 
         nivel_previo = None
+        origem_nivel = "turno_anterior"
         if self.sessao and self.sessao.turnos:
             nivel_previo = getattr(self.sessao.turnos[-1], "nivel_compreensao", None)
+        elif self.diagnostico_aluno and self.diagnostico_aluno.nivel_inicial_sugerido in (1, 2, 3, 4):
+            nivel_previo = int(self.diagnostico_aluno.nivel_inicial_sugerido)
+            origem_nivel = "seed_diagnostico_ford"
 
+        rotulo_origem_nivel = (
+            "NÍVEL INICIAL SUGERIDO NO 1º TURNO (SIGILOSO)"
+            if origem_nivel == "seed_diagnostico_ford"
+            else "NÍVEL DETECTADO NO TURNO ANTERIOR (SIGILOSO)"
+        )
         if nivel_previo in (1, 2):
             bloco_calibracao = (
-                f"- NÍVEL DETECTADO NO TURNO ANTERIOR (SIGILOSO): {nivel_previo}/4 (Perdido ou Mecânico).\n"
+                f"- {rotulo_origem_nivel}: {nivel_previo}/4 (Perdido ou Mecânico).\n"
                 "- ESTRATÉGIA: quebre o raciocínio em um degrau menor, puxe primeiro pela intuição física e leitura visual básica antes de cobrar equação ou parâmetro, e seja ainda mais claro na indicação do slide."
             )
         elif nivel_previo in (3, 4):
             bloco_calibracao = (
-                f"- NÍVEL DETECTADO NO TURNO ANTERIOR (SIGILOSO): {nivel_previo}/4 (Analítico ou Crítico).\n"
+                f"- {rotulo_origem_nivel}: {nivel_previo}/4 (Analítico ou Crítico).\n"
                 "- ESTRATÉGIA: evite dicas fáceis; cobre rigor nas unidades/premissas físicas e, quando houver mediação, provoque com limitações do modelo ou cenários de exceção de campo."
             )
         else:
@@ -861,6 +896,7 @@ class SocraticEngine:
                 "- NÍVEL DETECTADO NO TURNO ANTERIOR (SIGILOSO): 1º turno da sessão (ainda sem histórico).\n"
                 "- ESTRATÉGIA: mantenha mediação socrática equilibrada e classifique com precisão `nivel_compreensao` (1 a 4)."
             )
+        bloco_ford = montar_bloco_ford(self.uc, self.diagnostico_aluno)
 
         # Prefixo estático no topo (idêntico entre todos os turnos da sessão -> otimiza Implicit Prompt Caching)
         # Blocos dinâmicos do turno (estado, gabarito da questão atual e fontes recuperadas) ficam ao final.
@@ -915,6 +951,8 @@ INSTRUÇÃO DE USO PRIMÁRIO: Use PRIMEIRAMENTE estas fontes para saber exatamen
 === FONTES COMPLEMENTARES — BIBLIOTECA 98_MATERIAL (`secundaria_complementar`) ===
 INSTRUÇÃO DE USO COMPLEMENTAR: Use POSTERIORMENTE estas fontes apenas para verificar a assertividade técnica da resposta do estudante e sugerir melhorias conceituais/aprofundamentos conectados aos temas dos slides, NUNCA exigindo conteúdo ou cálculos que não foram dados nos slides de aula.
 {bloco_refs_complementares}
+
+{bloco_ford}
 """
 
     @staticmethod
