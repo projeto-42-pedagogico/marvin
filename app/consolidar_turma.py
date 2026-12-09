@@ -46,6 +46,10 @@ from app.turma_loader import (
 from app.uc_paths import resolver_caminhos_uc
 
 
+NIVEL_COMPREENSAO_VALIDOS: Tuple[int, ...] = (1, 2, 3, 4)
+FAIXAS_NIVEL_FINAL: Tuple[str, ...] = ("Nível 1", "Nível 2", "Nível 3", "Nível 4", "N/D")
+
+
 @dataclass
 class SessaoCarregada:
     origem: str
@@ -269,10 +273,88 @@ def _formatar_feedback_moodle(dados: Dict[str, Any], modo: str) -> str:
     )
 
 
+def extrair_niveis_compreensao(dados: Dict[str, Any]) -> List[int]:
+    """
+    Extrai de forma segura (sem falhar em sessões legadas) os valores válidos (1..4)
+    de `nivel_compreensao` ao longo dos turnos da sessão.
+    """
+    if not isinstance(dados, dict):
+        return []
+    turnos = dados.get("turnos")
+    if not isinstance(turnos, list):
+        return []
+
+    niveis: List[int] = []
+    for turno in turnos:
+        if not isinstance(turno, dict) or "nivel_compreensao" not in turno:
+            continue
+        bruto = turno.get("nivel_compreensao")
+        if bruto is None or isinstance(bruto, bool):
+            continue
+        if isinstance(bruto, int):
+            if bruto in NIVEL_COMPREENSAO_VALIDOS:
+                niveis.append(bruto)
+        elif isinstance(bruto, float):
+            if bruto.is_integer() and int(bruto) in NIVEL_COMPREENSAO_VALIDOS:
+                niveis.append(int(bruto))
+        elif isinstance(bruto, str):
+            txt = bruto.strip()
+            if txt in {"1", "2", "3", "4"}:
+                niveis.append(int(txt))
+    return niveis
+
+
+def resumir_compreensao_sessao(
+    dados: Dict[str, Any],
+    fallback_legado: str = "",
+) -> Dict[str, Any]:
+    """
+    Deriva `nivel_inicial`, `nivel_final` e `evolucao_nivel` a partir dos turnos:
+    - >= 2 medições: `nivel_inicial = n[0]`, `nivel_final = n[-1]`, `evolucao_nivel = "n[0] -> n[-1]"`
+    - 1 medição: `nivel_inicial = n[0]`, `nivel_final = n[0]`, `evolucao_nivel = "—"`
+    - 0 medições (sessão legada): `fallback_legado` (`""` para CSV/XLSX ou `"N/D"` para MD)
+    """
+    niveis = extrair_niveis_compreensao(dados)
+    if not niveis:
+        return {
+            "niveis": [],
+            "nivel_inicial": fallback_legado,
+            "nivel_final": fallback_legado,
+            "evolucao_nivel": fallback_legado,
+        }
+    inicial = niveis[0]
+    final = niveis[-1]
+    evolucao = f"{inicial} -> {final}" if len(niveis) >= 2 else "—"
+    return {
+        "niveis": niveis,
+        "nivel_inicial": inicial,
+        "nivel_final": final,
+        "evolucao_nivel": evolucao,
+    }
+
+
+def calcular_distribuicao_nivel_final(niveis_finais: List[Any]) -> Dict[str, int]:
+    """
+    Agrega a distribuição de estudantes por `nivel_final` nas faixas
+    `Nível 1`, `Nível 2`, `Nível 3`, `Nível 4` e `N/D`.
+    """
+    contagem: Dict[str, int] = {faixa: 0 for faixa in FAIXAS_NIVEL_FINAL}
+    for valor in niveis_finais:
+        if not isinstance(valor, bool) and isinstance(valor, int) and valor in NIVEL_COMPREENSAO_VALIDOS:
+            contagem[f"Nível {valor}"] += 1
+        elif isinstance(valor, str) and valor.strip() in {"1", "2", "3", "4"}:
+            contagem[f"Nível {int(valor.strip())}"] += 1
+        else:
+            contagem["N/D"] += 1
+    return contagem
+
+
 def _metricas_processo(dados: Dict[str, Any]) -> Dict[str, Any]:
-    ev = dados.get("evidencias", {})
-    turnos = dados.get("turnos", [])
-    questoes = dados.get("questoes_avaliadas", [])
+    ev = dados.get("evidencias") if isinstance(dados.get("evidencias"), dict) else {}
+    turnos_raw = dados.get("turnos")
+    turnos = [t for t in turnos_raw if isinstance(t, dict)] if isinstance(turnos_raw, list) else []
+    questoes_raw = dados.get("questoes_avaliadas")
+    questoes = [q for q in questoes_raw if isinstance(q, dict)] if isinstance(questoes_raw, list) else []
 
     etapas_notas = {
         i: float(ev.get(MAPA_ESTAGIO_CRITERIO[i], {}).get("nota_obtida", 0.0) or 0.0)
@@ -315,6 +397,7 @@ def _metricas_processo(dados: Dict[str, Any]) -> Dict[str, Any]:
         )
 
     tempo_min = _calcular_tempo_sessao_min(dados)
+    compreensao = resumir_compreensao_sessao(dados, fallback_legado="")
 
     return {
         "nota_total": float(dados.get("nota_total", 0.0) or 0.0),
@@ -328,6 +411,9 @@ def _metricas_processo(dados: Dict[str, Any]) -> Dict[str, Any]:
         "pedidos_atalho": pedidos_atalho,
         "total_turnos": total_turnos,
         "tempo_min": tempo_min,
+        "nivel_inicial": compreensao["nivel_inicial"],
+        "nivel_final": compreensao["nivel_final"],
+        "evolucao_nivel": compreensao["evolucao_nivel"],
         "citacoes_texto": f"{len(citacoes)} | " + "; ".join(citacoes) if citacoes else "0",
     }
 
@@ -418,6 +504,8 @@ def consolidar_turma(
     linhas_aba1: List[List[Any]] = []
     linhas_aba2: List[List[Any]] = []
     linhas_aba3: List[List[Any]] = []
+    niveis_finais_sessoes: List[Any] = []
+    niveis_finais_turma: List[Any] = []
 
     nota_ausente_str = nota_ausente.strip()
     nota_ausente_xlsx: Any = None
@@ -442,12 +530,14 @@ def consolidar_turma(
             registros_moodle_csv.append([ra, nome, nota_ausente_str, ""])
             linhas_aba1.append([
                 ra, nome, *col_turno, nota_ausente_xlsx, "", "Ausente", 0, "", caso_filtro or "",
+                "", "", "",
             ])
             linhas_aba2.append([
                 ra, nome, *col_turno, "", caso_filtro or "", "Ausente",
                 None, None, None, None, None, None, None, None,
-                0, 0, 0, 0, 0, 0, None, "0", "Ausente",
+                0, 0, 0, 0, 0, 0, None, "", "", "", "0", "Ausente",
             ])
+            niveis_finais_turma.append("")
             continue
 
         escolhida = _selecionar_sessao_por_politica(tentativas, politica=politica)
@@ -464,6 +554,9 @@ def consolidar_turma(
 
         nota_total = float(dados.get("nota_total", 0.0) or 0.0)
         feedback = _formatar_feedback_moodle(dados, escolhida.modo_avaliacao)
+        mp = _metricas_processo(dados)
+        niveis_finais_sessoes.append(mp["nivel_final"])
+        niveis_finais_turma.append(mp["nivel_final"])
 
         registros_moodle_csv.append([
             ra,
@@ -481,9 +574,11 @@ def consolidar_turma(
             len(tentativas),
             escolhida.modo_avaliacao,
             escolhida.caso_id,
+            mp["nivel_inicial"],
+            mp["nivel_final"],
+            mp["evolucao_nivel"],
         ])
 
-        mp = _metricas_processo(dados)
         encerrada_ant = bool(dados.get("encerrada_antecipadamente", False))
         etapa_parada = dados.get("estagio_encerramento_antecipado")
         flags: List[str] = []
@@ -525,6 +620,9 @@ def consolidar_turma(
             mp["pedidos_atalho"],
             mp["total_turnos"],
             mp["tempo_min"],
+            mp["nivel_inicial"],
+            mp["nivel_final"],
+            mp["evolucao_nivel"],
             mp["citacoes_texto"],
             "; ".join(flags) if flags else "OK",
         ])
@@ -585,6 +683,9 @@ def consolidar_turma(
         "Tentativas_Registradas",
         "Modo_Avaliacao",
         "Caso_ID",
+        "nivel_inicial",
+        "nivel_final",
+        "evolucao_nivel",
     ])
     for linha in linhas_aba1:
         ws1.append(linha)
@@ -614,6 +715,9 @@ def consolidar_turma(
         "Pedidos_Atalho",
         "Total_Turnos",
         "Tempo_Sessao_Min",
+        "nivel_inicial",
+        "nivel_final",
+        "evolucao_nivel",
         "Citacoes_Validadas",
         "Flags_Auditoria",
     ])
@@ -623,6 +727,44 @@ def consolidar_turma(
         ws2,
         colunas_numericas_2dec=tuple(c + off for c in (6, 7, 8, 9, 10, 11, 12, 13, 20)),
     )
+
+    # Quadro-resumo da distribuição de estudantes por nivel_final na Aba 2
+    dist_sessoes = calcular_distribuicao_nivel_final(niveis_finais_sessoes)
+    dist_turma = calcular_distribuicao_nivel_final(niveis_finais_turma)
+    total_sessoes = len(niveis_finais_sessoes)
+    linha_inicio_comp = len(linhas_aba2) + 3
+    ws2.cell(
+        row=linha_inicio_comp,
+        column=1,
+        value="Quadro-Resumo — Distribuição por Nível Final (nivel_final)",
+    ).font = Font(bold=True)
+    row_hdr_comp = linha_inicio_comp + 1
+    cab_comp = [
+        "Nivel_Final",
+        "Estudantes_Com_Sessao",
+        "Percentual_Sessoes",
+        "Total_Turma",
+    ]
+    fill_comp = PatternFill(start_color="E9EDF4", end_color="E9EDF4", fill_type="solid")
+    for idx_c, tit in enumerate(cab_comp, start=1):
+        c_hdr = ws2.cell(row=row_hdr_comp, column=idx_c, value=tit)
+        c_hdr.font = Font(bold=True)
+        c_hdr.fill = fill_comp
+
+    for offset_comp, faixa_nome in enumerate(FAIXAS_NIVEL_FINAL, start=1):
+        r_comp = row_hdr_comp + offset_comp
+        qtd_sessoes = dist_sessoes[faixa_nome]
+        pct_sessoes = round((qtd_sessoes / total_sessoes) * 100.0, 2) if total_sessoes > 0 else 0.0
+        ws2.cell(row=r_comp, column=1, value=faixa_nome)
+        ws2.cell(row=r_comp, column=2, value=qtd_sessoes)
+        c_pct = ws2.cell(row=r_comp, column=3, value=pct_sessoes)
+        c_pct.number_format = "0.00"
+        ws2.cell(row=r_comp, column=4, value=dist_turma[faixa_nome])
+
+    for col in ws2.columns:
+        col_letter = get_column_letter(col[0].column)
+        max_len = max((len(str(cell.value or "")) for cell in col), default=0)
+        ws2.column_dimensions[col_letter].width = min(max(max_len + 4, 12), 55)
 
     # Aba 3: Feedback_App_Etapa6
     ws3 = wb.create_sheet("Feedback_App_Etapa6")
