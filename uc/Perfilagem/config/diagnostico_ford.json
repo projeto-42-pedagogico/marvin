@@ -1,0 +1,1102 @@
+{
+  "schema_version": "1.0",
+  "gerado_em": "2026-12-08T20:55:58.561998-03:00",
+  "uc": "Perfilagem",
+  "avaliacao": "P2",
+  "periodo": "2026_2",
+  "chave_hash": "ra_digitos",
+  "alunos": {
+    "0ab661b7d4b42e3b4b0e94ff9995b8fcedd3847ee9a0b8a380b260f4c3ec743b": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "media",
+          "padrao_erro": "A aluna explicitou os valores de GRmin (~34) e GRmax (~148), porém utilizou um valor de GR inadequado para o reservatório limpo (94 gAPI), o que gerou um IGR e Vsh linear excessivos (~50%) e inconsistentes com um arenito limpo.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como você…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "media",
+          "padrao_erro": "GR muito alto, em qual profundidade?. A estudante tentou estimar a profundidade do reservatório e os valores de GR, mas a escolha da profundidade (anotada como 3028 m) e os limites das zonas ficaram confusos e imprecisos em relação ao gabarito oficial",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "media",
+          "padrao_erro": "A estudante explicou corretamente que os hidrocarbonetos (gás/óleo) comprimem ou retardam a propagação aumentando o Delta t e a porosidade sônica, mas a explicação sobre o efeito da argila ficou confusa e imprecisa.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "baixa",
+          "padrao_erro": "A estudante menciona a identificação do washout e aponta que o acompanhamento do calibre é essencial para evitar imprecisões no perfil sônico e de densidade, mas a explicação sobre os efeitos físicos da onda P e saltos de ciclo ficou incompleta.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "baixa",
+          "padrao_erro": "A aluna montou corretamente a estrutura da Equação de Archie utilizando os parâmetros de Humble e Rt = 200 Ω·m, porém apresentou pequenas ambiguidades e rasuras nos cálculos numéricos finais dos dígitos decimais de Sw e Shc.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+        "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: A escolha do valor de GR adotado para o arenito limpo na Questão 1 gerou um volume de argila (Vsh) superestimado e inconsistente com a litologia de reservatório limpo descrita no material de aula."
+    },
+    "11d9655c50a97606c0d51134e1d2210dc4b3005db5f29381e006681ad497526e": {
+      "nivel_inicial_sugerido": 2,
+      "topicos_deficientes": [
+        {
+          "topico": "Compactação pelo Sônico e Fator Bcp",
+          "severidade": "alta",
+          "padrao_erro": "A aluna não respondeu explicitamente à questão objetiva 2.a na transcrição fornecida.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Alternativa correta: (C) — folhelhos adjacentes com Δtsh ≈ 110 µs/ft (> 100 µs/ft), formação não compactada (pouco consolidada), correção dividindo ϕS por Bcp = c·Δtsh/100 ≈ 1,10. Se houver rasura, vale a alternativa claramente mantida. Pergunta disparadora sugerida: Poderia explicar como converteu as leituras de Raios Gama (GR) para o…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "alta",
+          "padrao_erro": "A aluna confunde as unidades e os valores litológicos do GR (confunde gAPI com polegadas e adota parâmetros incorretos para GRmin e GRmax), resultando em um cálculo de IGR e Vsh linear inadequado e inconsistente com a referência.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como você…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "alta",
+          "padrao_erro": "A aluna menciona de forma vaga a influência da argila e dos fluidos na velocidade da onda sônica, mas apresenta conceitos incorretos ao afirmar que a onda P ou S não percorre fluidos como óleo, gás ou água.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "alta",
+          "padrao_erro": "A aluna escolhe o coeficiente de Tixier justificando pelo poço estar consolidado e sem washout na região escolhida, o que contraria a análise correta da compactação obtida pelos folhelhos adjacentes (Δtsh > 100 µs/ft).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: Poderia explicar como…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "A aluna aplica corretamente a fórmula de Wyllie para a porosidade sônica bruta utilizando um valor de Δtlog de 85 µs/ft e calcula a porosidade do folhelho, mas comete erros nas etapas de correção por argila devido à propagação dos parâmetros incorretos da Q1 e rasuras.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como você justificaria a escolha entre os coeficientes de Humble e Tixier baseando-se na leitura do tempo de trânsito dos folhelhos adjacentes (Δtsh)?"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "A aluna utiliza a equação de Archie de forma estruturalmente coerente, adotando Rt próximo de 202 e os parâmetros escolhidos, chegando a Sw de 9,5% e Shc de 90,4%, mas incorre em desvios decorrentes dos valores de entrada e da escolha dos coeficientes.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "A aluna registra a leitura de resistividade de forma aproximada (RE = 202), mas omite a identificação detalhada e a discussão sistemática da separação entre as curvas AHT90, AHT60 e AHT10 para caracterizar a invasão.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como você justificaria a escolha entre os coeficientes de Humble e Tixier baseando-se na leitura do tempo de trânsito dos folhelhos adjacentes (Δtsh)?"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "A aluna identifica corretamente a presença de washout no intervalo aproximado entre 3015 e 3020 m, comparando o Caliper com o diâmetro da broca (BS), mas deixa de explicar detalhadamente os efeitos físicos do washout e da rugosidade sobre a atenuação da onda compressional e o salto de ciclo no perfil sônico.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "media",
+          "padrao_erro": "A aluna define os intervalos de folhelho e do arenito limpo de forma aceitável em torno de 3020 a 3030 m, contudo os limites das camadas apresentam imprecisões e a justificativa para a escolha da melhor região do reservatório é superficial.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida…"
+        }
+      ],
+      "topicos_fortes": [
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie"
+      ],
+      "orientacao_geral_tutor": "Considerar correta a Q2b. Foco conceitual prioritário: Confusão de unidades no cálculo do Índice de Raios Gama (IGR), adotando unidades de polegadas (in) em vez de gAPI."
+    },
+    "1960aa994fbcbc856068a401c8ef345bace36287bb7cb43965ccdfbc394f68ae": {
+      "nivel_inicial_sugerido": 2,
+      "topicos_deficientes": [
+        {
+          "topico": "Compactação pelo Sônico e Fator Bcp",
+          "severidade": "alta",
+          "padrao_erro": "A questão 2.a é de múltipla escolha e a aluna não registrou explicitamente a marcação da alternativa no corpo da prova manuscrita transcrita (ou optou por modelo divergente na justificativa da Q4), não pontuando neste item objetivo.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Alternativa correta: (C) — folhelhos adjacentes com Δtsh ≈ 110 µs/ft (> 100 µs/ft), formação não compactada (pouco consolidada), correção dividindo ϕS por Bcp = c·Δtsh/100 ≈ 1,10. Se houver rasura, vale a alternativa claramente mantida. Pergunta disparadora sugerida: Poderia explicar como a leitura do GR na profundidade de 3025 metros…"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "alta",
+          "padrao_erro": "A estudante escolhe os coeficientes de Tixier justificando que o poço é bem compactado e consolidado, o que entra em contradição com a premissa física dos folhelhos adjacentes não compactados (Delta t_sh > 100 us/ft) trabalhada na disciplina, resultando em escolha incoerente com o contexto geológico do poço.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: Poderia explicar como a…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "media",
+          "padrao_erro": "A estudante aplica a fórmula correta de IGR e calcula o Vsh linear, além de empregar o modelo de Larionov para rochas terciárias. Contudo, cometeu um equívoco ao ler os valores de GR na escala do perfil (adotando leituras numéricas na escala de calibração em vez dos valores em gAPI), resultando em IGR e Vsh linear subestimados em torno de 10,45%, embora mantendo a consistência metodológica.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como você…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "A estudante compara o Caliper e o BS, apontando que o Caliper aumenta para a direita em regiões de desmoronamento, mas deixa de detalhar a importância específica do calibre e do washout sobre a atenuação da onda P e a prevenção de saltos de ciclo no perfil sônico.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "media",
+          "padrao_erro": "A argila aumenta o dT. Explica corretamente a influência da presença de hidrocarbonetos aumentando o tempo de trânsito (Delta t) e elevando a porosidade sônica, embora a explicação sobre o efeito da argila tenha ficado um pouco invertida na redação sobre o fluxo de fluidos",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "A estudante calcula corretamente a porosidade sônica bruta de Wyllie, a porosidade do folhelho e as correções subsequentes (Vsh e compactação com Bcp = 1,13 derivado de seu Delta t de folhelho lido). Apresenta pequenos desvios numéricos decorrentes da leitura gráfica do Delta t do folhelho (113 us/ft) e do log (84 us/ft), mas demonstra excelente domínio estrutural das fórmulas.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como você justificaria a escolha dos coeficientes de Tixier sabendo que o delta t do folhelho adjacente foi superior a 100 microsegundos por pé?"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "Aplica corretamente a equação de Archie e realiza os cálculos de Sw e Shc utilizando tanto a porosidade sônica quanto a porosidade combinada NPHI-RHOZ, adotando Rt = 200 ohm.m. Há um pequeno desvio por ter empregado os coeficientes de Tixier escolhidos no item anterior, mas a mecânica de cálculo está correta e coerente.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "baixa",
+          "padrao_erro": "Identifica adequadamente o reservatório arenítico principal e seleciona a profundidade representativa de 3025 m próxima ao GR mínimo, embora os limites de camada descritos na justificativa textual contenham pequenos deslizes de escrita nos intervalos numéricos.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "baixa",
+          "padrao_erro": "Identifica corretamente a curva AHT90 como a representante da zona virgem com Rt de aproximadamente 200 ohm.m e comenta a separação das curvas rasas e profundas indicativa de invasão.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como você justificaria a escolha dos coeficientes de Tixier sabendo que o delta t do folhelho adjacente foi superior a 100 microsegundos por pé?"
+        }
+      ],
+      "topicos_fortes": [
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: A escolha dos coeficientes de Tixier para um arenito com folhelhos adjacentes apresentando delta t_sh superior a 100 microsegundos por pé diverge da premissa de arenito pouco consolidado estabelecida no material da disciplina."
+    },
+    "1af830e01a4d368964f0b671ce02edfe6f9415899dca55127564adf88825e4b0": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "alta",
+          "padrao_erro": "A estudante menciona o CALIPER e BS, mas omitiu a comparação visual detalhada entre as curvas, a identificação do washout localizado e a explicação física de como a rugosidade ou o desmoronamento atenuam a onda P e causam salto de ciclo no sônico.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "alta",
+          "padrao_erro": "A estudante calculou com GR = 22 gAPI, situando-se no limite mínimo e fora da melhor região representativa do reservatório (~3025 m), onde o GR de referência é de aproximadamente 40 gAPI. O zoneamento litológico completo das três zonas não foi descrito no texto.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Como a…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "alta",
+          "padrao_erro": "A estudante realizou os cálculos da porosidade sônica considerando o Vsh, mas deixou de redigir a explicação conceitual detalhada sobre os efeitos físicos da argila e dos hidrocarbonetos (óleo/gás) sobre o tempo de trânsito e a otimismo de ϕS.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "media",
+          "padrao_erro": "A estudante utilizou corretamente as fórmulas de IGR e Vsh Linear, além de citar a equação de Larionov para Terciárias. No entanto, adotou GR = 22 gAPI (confundindo o valor de GRmin com o valor log), o que zerou o IGR e o Vsh de forma inadequada para o ponto central do reservatório.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Por que você…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "baixa",
+          "padrao_erro": "A estudante aplicou corretamente as fórmulas de Wyllie para ϕS, ϕS,sh e ϕS,corr, além de utilizar Bcp = 1,10. Houve uma pequena variação nos valores de entrada decorrente da leitura do DTCO (94 µs/ft), mas o encadeamento lógico e a propagação matemática estiveram consistentes.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como a presença de hidrocarbonetos afeta o tempo de trânsito compressional no perfil sônico e de que forma isso influencia a porosidade calculada?"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "baixa",
+          "padrao_erro": "A estudante utilizou a equação de Archie de forma correta e substituiu Rt = 200 Ω·m juntamente com a porosidade calculada e os parâmetros de Humble. Houve um pequeno desvio numérico no resultado final de Sw devido à propagação da porosidade da Q3, mas o método algébrico foi plenamente atendido.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: A aluna utilizou o valor de GR_min (22 gAPI) diretamente como o valor de GR lido no ponto representativo do reservatório (3025 m), resultando em IGR e Vsh nulos."
+    },
+    "1cca02cb8979ad18697a9e240a77053d527b2a55e42f51fb6baf5559b48a0f4d": {
+      "nivel_inicial_sugerido": 4,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "O aluno aplicou a equação de Archie estruturalmente de forma correta, adotando os parâmetros e coeficientes coerentes (Humble). No entanto, substituiu na fórmula de F um valor de porosidade aproximado diferente da porosidade sônica corrigida calculada no passo anterior (usou 0,25 em vez de ~0,235), gerando um resultado numérico de Sw = 67% e Shc = 33%. Conforme as regras da rubrica para erro…",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "baixa",
+          "padrao_erro": "Explicou corretamente o aumento do tempo de trânsito devido à argila e aos fluidos, embora tenha gerado leve confusão conceitual na última frase ao citar a porosidade como 'diminuta' na presença de hidrocarbonetos.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "baixa",
+          "padrao_erro": "Calculou corretamente a porosidade sônica bruta de Wyllie (25,8%), a porosidade do folhelho adjacente (58,2%) e as correções por argila e compactação (Vsh e Bcp). Houve pequenos desvios algebricamente propagados do Vsh da Q1, mantendo excelente consistência interna.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como a separação entre as curvas AHT90, AHT60 e AHT10 confirma a presença de filtrado de lama na zona invadida?"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "baixa",
+          "padrao_erro": "Explicitou GRmin, GRmax e GR adotado, calculou IGR corretamente e aplicou o modelo de Larionov (com pequeno desvio no termo operacional decodificado como [ILEGÍVEL], mas mantendo coerência interna e resultado próximo).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Ceyan, por…"
+        }
+      ],
+      "topicos_fortes": [
+        "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+        "Zoneamento Litológico pela Curva GR",
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Uso de aproximação numérica de porosidade (0,25) na Equação de Archie que diferiu ligeiramente do valor calculado na questão anterior (~0,235)."
+    },
+    "273af91e74fd4357bef929777d598721cb31bdc38f72f40392afc897adef4c28": {
+      "nivel_inicial_sugerido": 1,
+      "topicos_deficientes": [
+        {
+          "topico": "Compactação pelo Sônico e Fator Bcp",
+          "severidade": "alta",
+          "padrao_erro": "A prova do estudante não apresenta marcação na questão objetiva 2.a (deixada em branco na seção de múltipla escolha).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Alternativa correta: (C) — folhelhos adjacentes com Δtsh ≈ 110 µs/ft (> 100 µs/ft), formação não compactada (pouco consolidada), correção dividindo ϕS por Bcp = c·Δtsh/100 ≈ 1,10. Se houver rasura, vale a alternativa claramente mantida. Pergunta disparadora sugerida: Como voce determinou o valor de GRmin igual a 20 gAPI no calculo do IGR…"
+        },
+        {
+          "topico": "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+          "severidade": "alta",
+          "padrao_erro": "A prova do estudante não apresenta marcação na questão objetiva 2.b (deixada em branco na seção de múltipla escolha).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Alternativa correta: (B) — a água intersticial suporta parte da sobrecarga, há maior atenuação/atraso da primeira chegada compressional elevando o Δt medido, e sem dividir por Bcp a ϕS fica superestimada (otimista). Se houver rasura, vale a alternativa claramente mantida. Pergunta disparadora sugerida: Por que voce utilizou o valor de 20…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "alta",
+          "padrao_erro": "O estudante não incluiu as explicações físicas sobre os efeitos da argila e dos hidrocarbonetos no tempo de trânsito sônico (Delta_t).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "alta",
+          "padrao_erro": "O estudante não apresentou as leituras das curvas AHT90/nem a interpretação da invasão de filtrado de lama na questão 4.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como voce determinou o valor de GRmin igual a 20 gAPI no calculo do IGR da Questao 1?"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "alta",
+          "padrao_erro": "O estudante não apresentou a comparação entre o CALIPER e o BS e não discutiu a importância do calibre para o perfil sônico nas respostas manuscritas.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "alta",
+          "padrao_erro": "O estudante não realizou o zoneamento litológico completo pela curva GR na resposta manuscrita.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Como…"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "alta",
+          "padrao_erro": "O estudante indicou apenas 'Humble' na letra (b) sem apresentar a devida justificativa conectada à compactação avaliada na questão 2.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: Por que voce utilizou o valor…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "alta",
+          "padrao_erro": "O estudante adotou GRmin incorreto ([ILEGÍVEL] = 20 gAPI em vez de 30 gAPI) e obteve IGR = 0 e Vsh = 0%, distanciando-se do gabarito (IGR ≈ 0,111; Vsh Larionov ≈ 2,74%).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Por que voce…"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "O estudante utilizou a fórmula de Archie com m = 2,15, n = 2, Rw = 0,11 e a = 0,62, mas substituiu Rt = 20 Ω·m (valor incorreto, pois o exigido é Rt = 200 Ω·m) e utilizou uma porosidade intermediária diferente (phi = 28,34), resultando em Sw e Shc incorretos.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "baixa",
+          "padrao_erro": "O estudante adotou DTCO = 94 µs/ft e Δtsh = 110 µs/ft, calculando a porosidade sônica bruta (28,8%), de folhelho (40,8%) e aplicando o fator Bcp (1,10) de forma coerente com os passos metodológicos, embora com pequenos desvios numéricos.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como voce determinou o valor de GRmin igual a 20 gAPI no calculo do IGR da Questao 1?"
+        }
+      ],
+      "topicos_fortes": [],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Utilizacao de GRmin = 20 gAPI na Questao 1, divergindo do valor padrao de 30 gAPI especificado nas convencioes de aula."
+    },
+    "325f9de8de2429eba4bf7f89fb30469fea184b105cf48accd5cde83a7ecfb27c": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "REGRA OBRIGATÓRIA DE Rt APLICADA: Na equação de Archie, a estudante substituiu incorretamente Rt = 20 Ω·m (provavelmente confundindo com AHT10 ou adotando uma escala equivocada) em vez do valor exigido obrigatoriamente de Rt = 200 Ω·m para a profundidade de 3025 m. Conforme a rubrica, ao substituir valor diferente de 200 Ω·m.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "A estudante lê as curvas de resistividade e identifica AHT90 como Rt, porém comete um pequeno desvio numérico na leitura de AHT10 (lendo 1,5 Ω·m em vez de 20 Ω·m) e descreve a invasão de forma sucinta.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como você chegou ao valor de Rt igual a 20 Ω·m na Questão 4, considerando a leitura da trilha de resistividade profunda em 3025 m?"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "A estudante menciona corretamente que no intervalo de 3000 m a 3020 m o Caliper se sobrepõe ao BS indicando poço calibrado, mas omite a identificação detalhada e localizada do washout moderado entre ~3013 e ~3019 m, além de explicar de forma superficial a importância do calibre para evitar atenuação da onda P e salto de ciclo no sônico.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "baixa",
+          "padrao_erro": "A estudante separa satisfatoriamente o reservatório arenítico principal e os folhelhos superior e inferior utilizando a curva GR, situando os limites e a região de análise de forma aceitável, embora com pequenos desvios nas profundidades adotadas em relação ao gabarito oficial.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Por…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "baixa",
+          "padrao_erro": "A estudante calcula corretamente a porosidade bruta de Wyllie (ϕs ≈ 24,3%) e a porosidade do folhelho, aplicando a correção por Vsh e compactação. No entanto, adota um valor de Bcp ligeiramente divergente (1,15 em vez de 1,10), o que impacta o valor final da porosidade corrigida.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Por que o fator Bcp utilizado no seu cálculo difere do valor obtido diretamente a partir do Δtsh dos folhelhos adjacentes?"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "baixa",
+          "padrao_erro": "A estudante apresenta os parâmetros GR, GRmin e GRmax explicitamente, calcula o IGR e aplica os modelos de Vsh linear e Larionov de forma correta e consistente, obtendo os valores esperados para arenito limpo.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como você…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Divergência no fator de correção por compactação Bcp adotado pela aluna (1,15) em relação ao valor analítico padrão do material (1,10)."
+    },
+    "4178bd8b783dae25719411d11d12f509fd8c79fafa624696c208b3ab3c51db15": {
+      "nivel_inicial_sugerido": 2,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "alta",
+          "padrao_erro": "Só a formula está correta (dada na prova). Utiliza valores de GR incompatíveis com a escala do perfil (GR = 13, GR_min = 12, GR_max = 19), o que resulta em IGR e Vsh distorcidos em relação ao gabarito (GR ~40, GRmin = 30, GRmax = 120 gAPI). A fórmula foi aplicada, mas com parâmetros de leitura incorretos",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como você…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "alta",
+          "padrao_erro": "O estudante omitiu a explicação conceitual sobre como a presença de argila e de hidrocarbonetos influenciam o Delta t e o valor calculado de phi_s.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "alta",
+          "padrao_erro": "O estudante não indicou nem justificou a escolha entre os coeficientes de Humble ou Tixier no item correspondente da Questão 4.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: Como você obteve o valor de…"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "alta",
+          "padrao_erro": "Escreve a fórmula de Archie e inicia a substituição, mas deixa o cálculo final incompleto e marcado como ilegível, não calculando Sw nem Shc.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "Calcula a porosidade bruta de Wyllie e a correção por volume de argila utilizando valores lidos de Delta t_log e Delta t_sh que divergem do gabarito (Delta t_log = 95,5 e Delta t_sh = 208 µs/ft). O método algébrico está estruturado, mas os erros de leitura propagam-se nos resultados.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Por que o cálculo final de saturação de água (Sw) na Questão 4 foi deixado incompleto e quais valores de resistividade você utilizaria se recalculasse o item?"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "media",
+          "padrao_erro": "O estudante não apresenta o zoneamento litológico completo em três zonas (folhelho superior, reservatório arenítico e folhelho inferior) solicitado na Questão 1, saltando diretamente para os cálculos de IGR e Vsh.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Por…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "Explica que a separação entre curvas rasas e profundas indica diferentes invasões e identifica corretamente a curva AHT90 como representativa de R_t, mas omite as leituras numéricas das curvas AHT90, AHT60 e AHT10.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Por que o cálculo final de saturação de água (Sw) na Questão 4 foi deixado incompleto e quais valores de resistividade você utilizaria se recalculasse o item?"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "O estudante identifica o trecho de alargamento do poço (washout) entre 3010 e 3030 m, mas com leitura imprecisa em relação ao intervalo real (~3013 a ~3019 m) e menciona o efeito sobre o tempo de trânsito de forma genérica ('sobretudo em aumento Delta t').",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Utilização de leituras numéricas de Raios Gama e tempos de trânsito (GR = 13 gAPI, Delta t_sh = 208 µs/ft) incompatíveis com as escalas e dados reais do perfil composto fornecido."
+    },
+    "45c667ab9555ee2590e57c447d498b55d10b6260f68475450b83019503f98c5d": {
+      "nivel_inicial_sugerido": 2,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "alta",
+          "padrao_erro": "A fórmula é dada na prova, leu valores errados no perfil. A estudante aplicou corretamente a fórmula do IGR, mas utilizou valores de GR incorretos e desconectados do perfil (GR = 12, GRmin = 5, GRmax = 18), obtendo IGR = 0,538 e Vsh linear = 0,538. Não calculou o Vsh por Larionov e os parâmetros adotados divergiram significativamente da escala padrão do poço",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como voce…"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não respondeu ao item sobre a escolha entre os coeficientes de Humble ou Tixier e a devida justificativa conectada com a compactação da Q2.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: De que maneira a escolha do…"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "alta",
+          "padrao_erro": "A estudante iniciou a montagem da equação de Archie com os coeficientes de Humble, mas não concluiu o cálculo numérico da saturação de água (Sw) e da saturação de hidrocarbonetos (Shc).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "alta",
+          "padrao_erro": "A estudante mencionou genericamente 'Indica folhelhos, arenito' no final da Q1, mas falhou em separar explicitamente as três zonas exigidas (folhelho superior, reservatório arenítico principal e folhelho inferior) e não indicou a profundidade representativa escolhida (como 3025 m) para os cálculos subsequentes.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: De que…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "A estudante calculou corretamente a porosidade sônica bruta de Wyllie (com valor substituído de 95,5 us/ft resultando em ~29,96%) e a porosidade do folhelho adjacente Zs,sh, além de estruturar a correção por compactação e volume de argila. No entanto, o cálculo numérico final ficou incompleto e dependente de parâmetros inconsistentes da Q1.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: De que maneira a escolha do coeficiente de Humble se conecta diretamente com a constatacao de descompactacao feita na Questao 2?"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "baixa",
+          "padrao_erro": "A estudante identificou corretamente que o CALIPER se afasta do diâmetro da broca, indicando alargamento, e mencionou a importância de acompanhar o calibre para evitar interpretações equivocadas. No entanto, não detalhou especificamente o trecho de washout localizado nem explicou o efeito físico da atenuação da onda P e do salto de ciclo no perfil sônico.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "baixa",
+          "padrao_erro": "A estudante identificou corretamente que a curva AHT90 representa a zona virgem (Rt) e explicou a ocorrência de invasão de filtrado entre as curvas rasas e profundas, embora tenha mencionado de forma sucinta a causa da resistividade.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como voce obteve os valores de GRmin igual a 5 e GRmax igual a 18 na Questao 1 frente a escala do perfil?"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Utilizacao de parametros de GR descolados da escala padrao da trilha (GR=12, GRmin=5, GRmax=18) na Questao 1."
+    },
+    "569d04c3595e7399bb89f71a464074df3313d04258c7e0c39e96bdf2d8ad2984": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "alta",
+          "padrao_erro": "A aluna escolheu incorretamente os coeficientes de Tixier justificando que se trata de arenito consolidado, o que contradiz diretamente a constatação anterior de que os folhelhos adjacentes possuem Delta t sh de 110 microssegundos por pé (indicativo de arenito não consolidado).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: Como a escolha da profundidade…"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "Utilizou corretamente o valor de Rt de 200 ohm.m e a equação de Archie estruturada com os parâmetros corretos, propagando o valor de porosidade obtido anteriormente e chegando a Sw = 6,5% e Shc = 93,5%. Houve perda parcial devido ao uso incorreto dos coeficientes de Tixier (em vez de Humble) decorrente da incoerência na escolha teórica.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "media",
+          "padrao_erro": "Explicou parcialmente o efeito dos hidrocarbonetos mencionando que a velocidade da onda S e o tempo de trânsito são alterados, mas faltou detalhar com clareza o efeito físico específico da argila retendo água intersticial e aumentando o tempo de trânsito Delta t.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "media",
+          "padrao_erro": "A aluna adotou GR_max = 112,5 API e GR_min = 45 API, calculando um GR de topo/zona de 52,5 API e selecionando a profundidade de 3020 m. Embora esteja próxima do reservatório, a profundidade de 3020 m está na porção superior/intermediária do arenito, ligeiramente fora da melhor região central do reservatório limpo (~3025 m), e os limites de camadas não foram totalmente detalhados em três zonas…",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "A aluna leu DTCO = 105 µs/ft (valor um pouco acima da referência de 90 µs/ft devido à escolha da profundidade em 3020 m) e calculou corretamente a porosidade bruta de Wyllie (37,1%) e a aparente do folhelho (41%). Realizou as correções de argila e compactação, embora o uso do valor de DTCO ligeiramente deslocado tenha gerado valores numéricos finais de porosidade acima da faixa central do…",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como a escolha da profundidade de 3020 m influenciou a leitura do tempo de trânsito DTCO em comparação com a porção central do reservatório em 3025 m?"
+        }
+      ],
+      "topicos_fortes": [
+        "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+        "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Contradição conceitual na Questão 4.b: a aluna justificou a escolha dos coeficientes de Tixier (arenito consolidado) apesar de ter calculado corretamente o fator de compactação Bcp com base em Dtsh = 110 us/ft (arenito pouco consolidado)."
+    },
+    "67a5c7b33e688ce50671db5f1bdfd377d4ee1cf2122dce5ec0f266365cb45d2f": {
+      "nivel_inicial_sugerido": 2,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "alta",
+          "padrao_erro": "Sem cálculo de Sw. A estudante iniciou a aplicação da equação de Archie e substituiu Rt = 20 Ω·m (valor incorreto, pois o gabarito exige Rt = 200 Ω·m), o que limita a atribuição de pontuação plena conforme as regras da rubrica",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não apresenta explicitamente o zoneamento litológico em três zonas (folhelho superior, reservatório e folhelho inferior) na resposta da Questão 1, focando apenas nos cálculos.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Como a…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não detalhou satisfatoriamente os efeitos físicos específicos da argila e dos hidrocarbonetos sobre o tempo de trânsito (Δt) e a porosidade sônica nas respostas da Questão 3.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "alta",
+          "padrao_erro": "A estudante utilizou valores de GRmin inconsistentes nos cálculos (GR = 22, GRmin = 22), resultando em IGR igual a zero e zerando o Vsh linear, embora tenha tentado aplicar a fórmula de Larionov.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: estudante…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "A estudante menciona a importância do Caliper e do BS, mas a explicação sobre o efeito do washout e da rugosidade no tempo de trânsito sônico e no salto de ciclo ficou incompleta e confusa na transcrição.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "A estudante calculou a porosidade sônica bruta de Wyllie e aplicou a correção de compactação com Bcp = 1,10, obtendo 26,2%, mas com pequenos desvios nos valores intermediários de leitura de DTCO.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como a escolha de GRmin = 22 gAPI influenciou diretamente o seu cálculo do Índice de Raios Gama (IGR) e do volume de argila?"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "A estudante identificou corretamente a curva AHT90 como a representativa da zona virgem (Rt) e comentou parcialmente sobre a invasão do filtrado de lama.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como a escolha de GRmin = 22 gAPI influenciou diretamente o seu cálculo do Índice de Raios Gama (IGR) e do volume de argila?"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "baixa",
+          "padrao_erro": "Não apenas por ser siliciclástico, também se leva em conta a compactação. A estudante escolheu adequadamente os coeficientes de Humble, justificando pela natureza siliciclástica da formação e pelo grau de consolidação",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: estudante, por que você adotou…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Uso de leitura incorreta de Rt = 20 Ω·m em vez de 200 Ω·m na Equação de Archie, distorcendo o cálculo final de saturação de água em relação ao gabarito da disciplina."
+    },
+    "862eb2bc7d0f7512470c6e48f1e1f99c48327ad0354b5012451b0219b174ff8e": {
+      "nivel_inicial_sugerido": 4,
+      "topicos_deficientes": [
+        {
+          "topico": "Compactação pelo Sônico e Fator Bcp",
+          "severidade": "alta",
+          "padrao_erro": "O aluno não marcou nenhuma das alternativas objetivas na Prova P2 para o item 2.a na transcrição fornecida.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Alternativa correta: (C) — folhelhos adjacentes com Δtsh ≈ 110 µs/ft (> 100 µs/ft), formação não compactada (pouco consolidada), correção dividindo ϕS por Bcp = c·Δtsh/100 ≈ 1,10. Se houver rasura, vale a alternativa claramente mantida. Pergunta disparadora sugerida: Por que a ausência do fator de compactação Bcp elevaria a porosidade…"
+        },
+        {
+          "topico": "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+          "severidade": "alta",
+          "padrao_erro": "O aluno não marcou nenhuma das alternativas objetivas na Prova P2 para o item 2.b na transcrição fornecida.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Alternativa correta: (B) — a água intersticial suporta parte da sobrecarga, há maior atenuação/atraso da primeira chegada compressional elevando o Δt medido, e sem dividir por Bcp a ϕS fica superestimada (otimista). Se houver rasura, vale a alternativa claramente mantida. Pergunta disparadora sugerida: Como a escolha da leitura de…"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "O estudante substituiu Rt = 26 ohm m com base na sua leitura gráfica pontual (divergindo do valor de referência oficial de 200 ohm m). Conforme a regra obrigatória da rubrica, como utilizou um Rt diferente de 200 ohm m, o critério é pontuado no nível Satisfatório (0,75), com toda a cadeia de cálculo algébrico de Archie (F, R0, Sw e Shc) executada corretamente de forma coerente com o valor lido.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "media",
+          "padrao_erro": "Explicou corretamente que a presença de argilas e hidrocarbonetos aumenta o tempo de trânsito e superestima a porosidade, mas deixou de aprofundar a diferenciação específica entre os impactos de óleo e gás no perfil sônico.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "Fez as leituras das resistividades em 3028 m (AHT90 approx 26 ohm m, AHT60 approx 20 ohm m, AHT10 approx 10 ohm m), indicou corretamente AHT90 como Rt e explicou o perfil de invasão do filtrado.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como a escolha da leitura de resistividade profunda em 26 ohm m influenciou o cálculo da saturação de água em comparação à zona virgem de alta resistividade?"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "baixa",
+          "padrao_erro": "Zoneamento litológico realizado em três zonas coerentes (folhelho superior, reservatório arenítico e folhelho inferior). A profundidade escolhida (3028 m) está dentro do reservatório limpo, embora com limite de base ligeiramente deslocado (3028 m em vez de 3025 m).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Como a…"
+        }
+      ],
+      "topicos_fortes": [
+        "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+        "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+        "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: O estudante não marcou as alternativas objetivas nos itens 2.a e 2.b da Prova P2, embora tenha demonstrado compreensão conceitual na justificativa da Questão 4."
+    },
+    "8a65d0cbfd1e552a85d7f1d019d11f350fe0bb4f272d9c5ed1df3952f8f0017a": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "VERIFICAÇÃO OBRIGATÓRIA DE Rt: O estudante substituiu Rt = 20 Ω·m (enquanto o gabarito oficial exige Rt = 200 Ω·m para o intervalo principal em 3025 m). Conforme a rubrica, como o valor de Rt difere de 200 Ω·m.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "O estudante identifica corretamente que CALIPER > BS indica alargamento e possível washout, destacando a importância para o sônico, mas não detalha explicitamente a profundidade exata do washout moderado nem descreve a atenuação da onda P ou o salto de ciclo.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "baixa",
+          "padrao_erro": "Explica satisfatoriamente que a argila aumenta a água associada e o tempo de trânsito, e menciona que óleo e gás também elevam o Delta t e superestimam a porosidade sônica.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "baixa",
+          "padrao_erro": "Lê corretamente as curvas, identifica AHT90 como resistividade da zona virgem (Rt) devido à maior profundidade de investigação, embora utilize um valor numérico de Rt na conta que difere do gabarito oficial.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Poderia explicar o impacto da adoção do fator de compactação Bcp = 1,10 nos folhelhos adjacentes sobre o cálculo final da porosidade sônica?"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "baixa",
+          "padrao_erro": "Calcula corretamente a porosidade de Wyllie (phi_s = 22,09%), a porosidade do folhelho (phi_s,sh = 40,82%) e aplica as correções de Vsh e fator de compactação Bcp = 1,10 com passos claros.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Poderia explicar o impacto da adoção do fator de compactação Bcp = 1,10 nos folhelhos adjacentes sobre o cálculo final da porosidade sônica?"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "baixa",
+          "padrao_erro": "Informa explicitamente GRmin (30 gAPI), GRmax (120 gAPI) e adota GR = 35 gAPI (dentro da tolerância), calculando o volume de argila de forma consistente, embora tenha utilizado Vsh = 0,0107 direto.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como você…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "baixa",
+          "padrao_erro": "Realiza o zoneamento litológico dividindo os folhelhos e o reservatório e escolhe a profundidade de 3025 m (região de baixo GR e resistividade elevada), alinhando-se aos limites aceitáveis do gabarito.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Divergência na leitura da curva de resistividade profunda (AHT90), adotando 20 Ohm.m em vez da leitura nominal do gabarito de 200 Ohm.m na profundidade de 3025 m."
+    },
+    "8edbb13ed757f2b93a70eb34af1511b70e43089ada9aafacba1c35a289244b3e": {
+      "nivel_inicial_sugerido": 2,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "alta",
+          "padrao_erro": "A fórmula é dada na prova, utilizou valores errados de gAPI. O aluno aplica a fórmula de IGR conceitualmente, porém utiliza parâmetros GRmin e GRmax completamente equivocados (12 e 19 gAPI), resultando em valores sem coerência geológica com o perfil composto fornecido",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Julio, por…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "alta",
+          "padrao_erro": "O estudante identifica equivocadamente a curva AHT10 (curva rasa) como a representação da zona virgem (Rt), demonstrando confusão conceitual sobre perfis de resistividade e invasão.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como você explica a obtenção de uma porosidade sônica bruta superior a 100% e com unidade de microssegundos por pé na Questão 3?"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "alta",
+          "padrao_erro": "O estudante confunde os valores e limites da curva GR (atribui GR_min = 12 e GR_max = 19 gAPI, valores incorretos e invertidos em relação ao folhelho e arenito limpo) e escolhe a profundidade 3030 m baseada em premissas incorretas.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Como…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "alta",
+          "padrao_erro": "O estudante tenta calcular a porosidade de Wyllie, porém utiliza um DTCO incorreto lido na trilha (195 µs/ft) e atribui unidades erradas de µs/ft para a porosidade adimensional, além de cometer erros na propagação da correção de Vsh.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como você explica a obtenção de uma porosidade sônica bruta superior a 100% e com unidade de microssegundos por pé na Questão 3?"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "alta",
+          "padrao_erro": "O estudante explica superficialmente que a argila reduz a velocidade e aumenta o tempo de trânsito, mas omite completamente a influência dos hidrocarbonetos sobre o Delta t.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "O estudante aplica a equação de Archie com a fórmula estrutural correta, porém substitui valores inconsistentes (Rt adotado como 20 Ω·m em vez de 200 Ω·m e porosidade equivocada), gerando unidades finais incorretas (Ω·m em vez de adimensional/fração).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "baixa",
+          "padrao_erro": "O estudante compara corretamente as curvas CALIPER e BS, identificando o poço em calibre na maior parte do trecho e o washout entre 3010 e 3020 m. Contudo, explica de forma incompleta a importância física do calibre para o sônico, focando apenas na localização do desmoronamento.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Atribuição de unidades incorretas (us/ft) para valores de porosidade sônica na Questão 3"
+    },
+    "98ba5890e4d965f8e603b2c6f58e018003eec67acb3200e5fde9ebf72da57a7e": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "alta",
+          "padrao_erro": "O aluno indicou a escolha dos coeficientes, mas não apresentou o desenvolvimento numérico completo do cálculo de F, R0, Sw e Shc na Questão 4(a).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "alta",
+          "padrao_erro": "O estudante omitiu a separação explícita das zonas litológicas por GR no corpo da resposta da Questão 1, embora tenha abordado outras partes da prova. Houve perda parcial por não detalhar os limites e a escolha do reservatório.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Quais…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "media",
+          "padrao_erro": "O estudante não apresentou os cálculos explícitos de IGR e Vsh (Linear e Larionov) nem informou GRmin, GRmax e GR adotado na Questão 1.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como você…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "Mas o que se entende quando o filtrado invade? Alguma inferencia sobre a permeabilidade?. O aluno identificou corretamente a curva AHT90 como representativa de Rt e indicou a invasão de filtrado pela separação das curvas, mas omitiu os valores numéricos lidos de AHT90, AHT60 e AHT10",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Quais valores de GRmin e GRmax você adotou para calcular o IGR na Questão 1?"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "Utilizou o dt=70us/ft, mas não está na profundidade do hidrocarboneto. Leu a escala erroneamente, o valor marcado seria 80 us/ft. O estudante desenvolveu o cálculo de Wyllie e a porosidade aparente do folhelho, utilizando um valor de Δtlog ≈ 95 µs/ft (com trecho [ILEGÍVEL]), além de estruturar as correções por Vsh e compactação, embora tenha deixado alguns passos finais incompletos",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Quais valores de GRmin e GRmax você adotou para calcular o IGR na Questão 1?"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "media",
+          "padrao_erro": "Por que Humble?. O estudante escolheu corretamente os coeficientes de Humble, fundamentando-se na consolidação da formação abordada na questão anterior",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: Como você obteve o valor de…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "O aluno identificou que o perfil CALIPER se afasta do diâmetro da broca indicando alargamento e explicou genericamente que isso afeta a leitura, mas focou na densidade e resistividade em vez de detalhar especificamente os efeitos sobre a onda P e o salto de ciclo no perfil sônico.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "media",
+          "padrao_erro": "O aluno explicou corretamente que a presença de argila aumenta o tempo de trânsito e superestima a porosidade, além de mencionar que o fluido/hidrocarboneto altera a transmissão sônica, mas faltou detalhar a diferença específica entre óleo e gás.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: O estudante omitiu os cálculos explícitos de IGR e Vsh (Linear e Larionov) solicitados na Questão 1, apresentando apenas justificativas qualitativas superficiais."
+    },
+    "c3a5667c752ee9eb4a4680c27170698b6839573fea77f51e576def4857635d28": {
+      "nivel_inicial_sugerido": 4,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "Calculou a porosidade sônica bruta (phi_s = 31%) e a porosidade no folhelho (phi_s,sh = 48,3%) adotando profundidade de folhelho ligeiramente deslocada (3040 m), mas com boa aplicação metodológica. Houve pequeno tropeço algébrico na aplicação direta combinada de Bcp e Vsh nas linhas seguintes.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Diego, por que você optou por utilizar a profundidade de 3040 m para estimar o Delta_t_sh do folhelho em vez de utilizar os folhelhos imediatamente adjacentes ao topo ou à base do reservatório em 3025 m?"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "O estudante indicou a curva AHT90 como representativa da zona virgem, mas cometeu confusão na citação numérica exata da profundidade de leitura e nas magnitudes lidas das curvas de resistividade.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como a alteração do valor de Rt de 200 Ohm.m para 15 Ohm.m impactou diretamente o resultado final da saturação de água (Sw) calculada pela equação de Archie?"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "Aplicou corretamente a equação de Archie estruturalmente e utilizou os coeficientes de Humble. No entanto, o valor de Rt adotado nos cálculos apresentou desvio em relação à referência de 200 Ohm.m, recebendo crédito parcial proporcional pela coerência do método propagado.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "O estudante identifica corretamente os trechos de desmoronamento (washout) como {3012 ~ 3018 m | 3020 ~ 3023 m} e reconhece a importância do controle do calibre do poço. Contudo, faltou detalhar especificamente o mecanismo físico sobre o perfil sônico (atenuação da onda P, aumento do delta_t e salto de ciclo).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "baixa",
+          "padrao_erro": "Informou explicitamente os parâmetros GRmin (28 API), GRmax (135 API) e GR lido (37,5 API), calculando corretamente o IGR (0,088) e aplicando os modelos linear (8%) e de Larionov (2%) com consistência interna excelente.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como a…"
+        }
+      ],
+      "topicos_fortes": [
+        "Zoneamento Litológico pela Curva GR",
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Apesar dos valores incorretos do Bcp e do Rt fez uma boa avaliação. Foco conceitual prioritário: Uso de profundidades de folhelho adjacente ligeiramente deslocadas (3040 m em vez de 3030-3050 m) para a leitura de Delta_t_sh no cálculo da porosidade sônica."
+    },
+    "de45037c775dcb76f9b180be4e73f8b2aaa264b7b7386dba5b5c7db838850c4b": {
+      "nivel_inicial_sugerido": 2,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "alta",
+          "padrao_erro": "Sem cálculo de Sw. A estudante não concluiu os cálculos numéricos finais de Sw e Shc na Equação de Archie na folha de resposta, interrompendo o raciocínio após a indicação dos coeficientes de Tixier. Recebe crédito parcial mínimo pelos passos estruturais conhecidos",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "alta",
+          "padrao_erro": "A estudante escolheu os coeficientes de Tixier (a = 0,81; m = 2,00), o que contraria a conclusão correta obtida por ela própria na Q2.a de que o arenito é pouco consolidado (onde o recomendado seria Humble). Houve inconsistência interna entre a Q2 e a Q4.b.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: Por que você optou pelos…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "media",
+          "padrao_erro": "A estudante tentou separar as zonas (folhelho superior, reservatório e base), mas escolheu a profundidade de 3015 m, que se encontra na transição/topo do reservatório e não na sua melhor porção limpa (referência gabarito: ~3025 m), resultando em leituras de GR atípicas (GR ≈ 22,5 - 25 gAPI).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Como a…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "media",
+          "padrao_erro": "A estudante aplicou corretamente a fórmula de IGR e tentou o modelo de Larionov para rochas antigas, explicitando os parâmetros adotados (GR = 25, GRmin = 22,5, GRmax = 120). Contudo, devido à escolha da profundidade em 3015 m, os valores base diferem substancialmente da referência oficial (GR ≈ 40 gAPI em 3025 m), gerando um Vsh subestimado e inconsistente com a região central do reservatório.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Por que você…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "media",
+          "padrao_erro": "A estudante realizou o cálculo da porosidade sônica de Wyllie utilizando o valor de DTCO lido em 3015 m (Dtlog ≈ 82 µs/ft), obtendo ϕS ≈ 19,85%, e aplicou etapas de correção por argila. No entanto, houve pequenos desvios metodológicos na aplicação combinada da compactação (adotando Bcp = 1,0 incorretamente no trecho c/ compactação apesar de acertar na Q2) propagados pela escolha da profundidade.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como a escolha da profundidade de 3015 m influenciou os valores de GR e porosidade sônica calculados em comparação com a base do reservatório?"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "A estudante identificou corretamente a curva AHT90 como a melhor resistividade (zona virgem) e mencionou o uso de lama base água. Porém, a explicação da separação das curvas rasas e profundas indicando invasão ficou incompleta.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como a escolha da profundidade de 3015 m influenciou os valores de GR e porosidade sônica calculados em comparação com a base do reservatório?"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "A estudante compara CALIPER e BS e menciona a instabilidade mecânica e o washout com valores de 14 a 15 in, além de explicar corretamente que o poço em calibre ou com desmoronamento afeta o sinal acústico do sônico. No entanto, sua escolha de profundidade na Q1 foi na borda (3015 m) e sua descrição do efeito sobre o Δt ficou parcialmente incompleta.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "media",
+          "padrao_erro": "A estudante explicou corretamente o efeito da argila (contém água estrutural/adsorvida, gerando maior lentidão acústica e elevando o Δt, o que superestima a porosidade sônica), mas omitiu a explicação detalhada sobre os efeitos físicos específicos dos hidrocarbonetos (óleo e gás) na resposta dissertativa da Q3.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Contradição interna na escolha dos coeficientes de Archie na Q4.b: a estudante adotou Tixier para arenito consolidado após classificar corretamente o poço como pouco consolidado na Q2.a."
+    },
+    "e2264411171eb577b0951b3c6a689a88c88d51a59a2ac966a02d6a3804d1d2d3": {
+      "nivel_inicial_sugerido": 2,
+      "topicos_deficientes": [
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não apresentou as leituras das curvas AHT90/, não identificou Rt e não discutiu a invasão de filtrado no poço.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Na Questão 4, você utilizou 20 ohm.m no denominador da equação de Archie. Qual curva do perfil composto corresponde a esse valor e por que não foi utilizada a resistividade profunda (AHT90)?"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não indicou nem justificou a escolha entre os coeficientes de Humble ou Tixier.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: estudante, por que você adotou…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não realiza o zoneamento litológico em três zonas (folhelho superior, reservatório e folhelho inferior) e utiliza um valor de GR mínimo inconsistente no cálculo subsequente.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Na…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "alta",
+          "padrao_erro": "A estudante tenta calcular o IGR, mas adota GR = 22 gAPI (abaixo do GRmin de referência) e define Vsh linear de forma truncada como zero, sem aplicar o modelo de Larionov.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: estudante…"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "alta",
+          "padrao_erro": "A estudante inicia a substituição na equação de Archie com os valores de Rw e a porosidade obtida, mas substitui Rt por um valor incorreto (20) e o cálculo fica incompleto e ilegível ao final.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "alta",
+          "padrao_erro": "A estudante menciona genericamente que argila e hidrocarbonetos afetam o tempo de trânsito e a porosidade, mas deixa de detalhar o efeito físico específico de cada um deles (aumento do Δt e impacto do tipo de fluido).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "A estudante menciona que o calibre serve para observar desmoronamentos quando BS ultrapassa CALIPER, mas não detalha a comparação quantitativa do intervalo nem discute a atenuação da onda P ou o salto de ciclo no sônico.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "baixa",
+          "padrao_erro": "Calcula corretamente a porosidade sônica bruta de Wyllie (com Δt_log = 94 us/ft dando ~28,84%) e a porosidade do folhelho (~40,82%), além de aplicar o Bcp = 1,10. Contudo, desconsidera o termo de Vsh na correção final.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Na Questão 4, você utilizou 20 ohm.m no denominador da equação de Archie. Qual curva do perfil composto corresponde a esse valor e por que não foi utilizada a resistividade profunda (AHT90)?"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: A aluna utilizou um valor de GR_min (22 gAPI) inferior ao mínimo real observado no intervalo e divergente do referencial da disciplina."
+    },
+    "e452259b0a27e819d2b53a5aaa53ad80b530607b5207ce9ebec61ba869ba72ee": {
+      "nivel_inicial_sugerido": 4,
+      "topicos_deficientes": [
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "A fórmula e os passos algébricos de Archie foram aplicados corretamente, utilizando a porosidade sônica corrigida e os coeficientes de Humble. No entanto, devido à adoção de Rt = 40 Ω·m (em vez do gabarito oficial de Rt = 200 Ω·m), o valor final de Sw sofreu o desvio decorrente dessa leitura gráfica, recebendo crédito parcial por erro numérico propagado consistente.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "A estudante leu AHT90 como cerca de 40 ohm.m (o valor de referência correto era 200 ohm.m para a zona virgem), resultando em um desvio na leitura gráfica da resistividade profunda, mas compreendeu adequadamente o conceito físico de invasão.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como você explica a diferença entre a leitura de resistividade profunda de 40 ohm.m obtida graficamente por você e o valor de 200 ohm.m indicado no gabarito oficial para a profundidade de 3025 m?"
+        }
+      ],
+      "topicos_fortes": [
+        "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+        "Zoneamento Litológico pela Curva GR",
+        "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+        "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: A leitura da resistividade profunda (Rt) em 3025 m foi estimada pela aluna em cerca de 40 ohm.m, enquanto a leitura oficial do gabarito para a mesma porção do reservatório aponta aproximadamente 200 ohm.m."
+    },
+    "f104eb895a847a4f9da8da6ebbb2311c3846ef239e625082d7b63a85a22f71d0": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "alta",
+          "padrao_erro": "A aluna não detalha textualmente os efeitos físicos da argila e dos hidrocarbonetos sobre o Delta_t e a porosidade sônica no espaço reservado da questão.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "media",
+          "padrao_erro": "A aluna adota GRmin incorreto (22 gAPI em vez de 30 gAPI) e conclui IGR = 0, adotando Vsh = 0 de forma inconsistente com os dados do perfil, o que zera o cálculo de argilosidade e gera erro conceitual na aplicação do modelo.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Por que na…"
+        },
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "A aluna não registra explicitamente as leituras das curvas de resistividade AHT90/nem discute a invasão de filtrado no corpo da prova.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Como a alteração do parâmetro GRmin de 30 para 22 gAPI impactou o cálculo do volume de argila na Questão 1?"
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "A aluna inicia o cálculo de Archie utilizando a fórmula correta, porém substitui Rt = 20 ohms.m (valor divergente do padrão obrigatório de 200 ohms.m para a zona virgem em 3025 m), resultando em um valor incorreto de saturação. Conforme regra mandatória, o uso de Rt incorreto limita a pontuação ao nível satisfatório parcial.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "media",
+          "padrao_erro": "A aluna menciona a transição entre arenito argiloso e arenito limpo, mas não apresenta de forma clara e estruturada o zoneamento completo em três zonas (folhelho superior, reservatório e folhelho inferior) e não explicita a profundidade exata escolhida (3025 m), embora realize os cálculos na sequência.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida: Como a…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "baixa",
+          "padrao_erro": "A aluna identifica corretamente o washout associado à variação entre CALIPER e BS e menciona que ocorre em arenitos pouco consolidados, explicando a perda de acoplamento, mas deixa de detalhar explicitamente o efeito físico sobre a atenuação da onda P e o salto de ciclo.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "baixa",
+          "padrao_erro": "A aluna calcula corretamente a porosidade sônica bruta de Wyllie (com Delta_t_log = 94 us/ft lido do gráfico), obtendo 28,8%, e aplica corretamente a correção de compactação e Vsh propagado. Há pequeno desvio na leitura do Delta_t_log em relação ao gabarito, mas o método algébrico está coerente.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como a alteração do parâmetro GRmin de 30 para 22 gAPI impactou o cálculo do volume de argila na Questão 1?"
+        },
+        {
+          "topico": "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+          "severidade": "baixa",
+          "padrao_erro": "Não indicou, mas utilizou Humble no cálculo de Sw. A aluna não indica nem justifica a escolha entre os coeficientes de Humble ou Tixier na Questão 4",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Escolhe Humble (a = 0,62; m = 2,15; n = 2,0) justificando pela Q2.a: Δtsh ≈ 110 µs/ft (> 100) implica arenito pouco consolidado (não compactado) e Humble foi calibrado para arenitos pouco consolidados/friáveis, enquanto Tixier (a = 0,81; m = 2,00) é para arenitos consolidados. Pergunta disparadora sugerida: Por que na Questão 4 foi…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: A aluna utilizou um valor de GRmin divergente (22 gAPI) em relação à referência de aula e ao gabarito (30 gAPI), resultando em um índice IGR zerado indevidamente."
+    },
+    "f11a7a8e5e6b320ba3b27c76d220e8222d36a8f186da546b443a9b943b01c2a1": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
+          "severidade": "media",
+          "padrao_erro": "O estudante relata que não é possível diferenciar as curvas e não aponta claramente qual delas representa Rt, embora mencione de forma genérica o conceito de invasão de lama.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê AHT90 ≈ 200 Ω·m, AHT60 ≈ 50 Ω·m e AHT10 ≈ 20 Ω·m em ~3025 m ( Pergunta disparadora sugerida: Explique de que maneira a ausencia de compactacao afeta diretamente o tempo de transito compressional e a porosidade sônica calculada."
+        },
+        {
+          "topico": "Cálculo de Sw e Shc pela Equação de Archie",
+          "severidade": "media",
+          "padrao_erro": "REGRA OBRIGATÓRIA DE Rt: O estudante adotou Rt = 40 ohm.m em vez da referência exigida de Rt = 200 ohm.m. Conforme a rubrica, por utilizar um valor incorreto de Rt.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
+          "severidade": "media",
+          "padrao_erro": "O estudante identifica corretamente que BS é o diâmetro da broca e Caliper o do poço, e cita trechos de desmoronamento entre 3013 a 3018 m. No entanto, a explicação sobre a importância do calibre para o sônico ficou incompleta e com trechos ilegíveis.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Compara CALIPER e BS (12,25 in) no intervalo 2975–3055 m, identifica o washout moderado entre ~3013 e ~3019 m (CALIPER ~14–15 in) e o poço em calibre no restante (incluindo 3025 m). Explica que washout/rugosidade atenua a onda P, aumenta indevidamente o Δt e favorece salto de ciclo, tornando o Caliper indispensável para o sônico.…"
+        },
+        {
+          "topico": "Zoneamento Litológico pela Curva GR",
+          "severidade": "baixa",
+          "padrao_erro": "O estudante escolheu a profundidade de 3026 m, que está dentro do reservatório arenítico limpo, realizando a leitura adequada na curva GR, embora não tenha detalhado explicitamente as três zonas completas no texto dissertativo.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Separa folhelho superior (~2972–2998 m; GR ~110–130 gAPI), reservatório arenítico principal (~2998–3029 m; GR ~30–60 gAPI; resistividade crescente até ~200 Ω·m em 3025–3028 m) e folhelho inferior (~3029–3055 m; GR ~115–145 gAPI), escolhendo a melhor região do reservatório (~3022–3029 m, ref. 3025 m). Pergunta disparadora sugerida…"
+        },
+        {
+          "topico": "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
+          "severidade": "baixa",
+          "padrao_erro": "Calcula corretamente a porosidade sônica bruta (Phi_s = 0,258), a aparente do folhelho (Phi_s,sh = 0,408) e a corrigida por Vsh (Phi_s,corr = 0,24882) utilizando o valor de DTCO = 90 us/ft na profundidade escolhida.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Explique de que maneira a ausencia de compactacao afeta diretamente o tempo de transito compressional e a porosidade sônica calculada."
+        },
+        {
+          "topico": "Efeitos Físicos da Argila e dos Hidrocarbonetos sobre Δt e ϕS",
+          "severidade": "baixa",
+          "padrao_erro": "Explica corretamente que o som propaga mais rápido em meios sólidos e compactados e mais devagar em materiais porosos e/ou com hidrocarbonetos e gás, influenciando o Delta t e a porosidade sônica.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: (i) Argila retém água intersticial, reduz a velocidade do som e aumenta Δt, deixando ϕS otimista sem correção por Vsh; (ii) hidrocarbonetos têm Δt muito maior que a água (água ≈ 189 µs/ft; óleo ≈ 238 µs/ft; gás ≈ 706 µs/ft), logo ao assumir Δtf = 189 µs/ft o retardamento acústico torna ϕS otimista (ligeiramente para óleo e fortemente…"
+        },
+        {
+          "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
+          "severidade": "baixa",
+          "padrao_erro": "Informa explicitamente GRmin = 29, GRmax = 118 e GR = 31 gAPI, calculando corretamente IGR = 0,0225 e Vsh linear e Larionov com consistência interna e dentro da tolerância metodológica.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (≈30 gAPI), GRmax (≈120 gAPI) e GR adotado (≈40 gAPI em 3025 m) e calcula IGR = (GR − GRmin)/(GRmax − GRmin) ≈ 0,111, Vsh linear ≈ 11,1% e Vsh Larionov (Terciárias ≈ 2,74%; Rochas Antigas também aceita, com ressalva) concluindo arenito limpo (Vsh < 10% em Larionov). Pergunta disparadora sugerida: Como voce…"
+        }
+      ],
+      "topicos_fortes": [
+        "Compactação pelo Sônico e Fator Bcp",
+        "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+      ],
+      "orientacao_geral_tutor": "Foco conceitual prioritário: Adocao de Rt = 40 ohm.m na Questao 4, divergemdo do valor de referencia de 200 ohm.m estabelecido no gabarito oficial para a profundidade de 3025 m."
+    }
+  }
+}
