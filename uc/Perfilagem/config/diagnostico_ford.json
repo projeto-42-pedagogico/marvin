@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
-  "gerado_em": "2026-12-08T20:55:58.561998-03:00",
+  "gerado_em": "2026-12-11T10:27:14.990321-03:00",
   "uc": "Perfilagem",
-  "avaliacao": "P2",
+  "avaliacao": "P2 + SUB",
   "periodo": "2026_2",
   "chave_hash": "ra_digitos",
   "alunos": {
     "0ab661b7d4b42e3b4b0e94ff9995b8fcedd3847ee9a0b8a380b260f4c3ec743b": {
-      "nivel_inicial_sugerido": 3,
+      "nivel_inicial_sugerido": 2,
       "topicos_deficientes": [
         {
           "topico": "Cálculo de IGR e Vsh (Linear e Larionov) com GRmin, GRmax e GR",
@@ -38,6 +38,54 @@
           "severidade": "baixa",
           "padrao_erro": "A aluna montou corretamente a estrutura da Equação de Archie utilizando os parâmetros de Humble e Rt = 200 Ω·m, porém apresentou pequenas ambiguidades e rasuras nos cálculos numéricos finais dos dígitos decimais de Sw e Shc.",
           "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Perfil Sônico, Subcompactação (Δtsh > 100 µs/ft) e Fator Bcp",
+          "severidade": "alta",
+          "padrao_erro": "A estudante assinalou a alternativa (B), incorreta segundo o gabarito oficial (C), que estabelece a necessidade de correção por compactação para toda a sequência siliciclástica (Δtsh > 100 µs/ft em ambos os reservatórios).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Questão objetiva (alternativas A a E). Gabarito oficial: alternativa (C) — folhelhos adjacentes apresentam Δtsh > 100 µs/ft (≈ 130 µs/ft, faixa 125–140 µs/ft), indicando formação não compactada (pouco consolidada) em ambos os reservatórios A e B; fisicamente, a água intersticial suporta parte da sobrecarga e atrasa a onda P, elevando o…"
+        },
+        {
+          "topico": "Q4(a,b-parcial) — Leituras Sônicas (Δtlog, Δtsh) e Cálculo de φS Bruta e φS,sh",
+          "severidade": "alta",
+          "padrao_erro": "O item não foi desenvolvido. O espaço destinado à Questão 4 foi riscado com um traço diagonal, contendo apenas rascunhos numéricos isolados sem relação com leituras sônicas ou com a equação de Wyllie.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê Δtlog nas profundidades de A e B (±2 µs/ft na escala invertida 240–40 µs/ft) e Δtsh nos folhelhos adjacentes (ref. 130 µs/ft; faixa aceita 125–140 µs/ft) e calcula com Δtma = 55,5 µs/ft e Δtf = 189 µs/ft (denominador = 133,5 µs/ft): - φS,sh = (130 − 55,5)/133,5 = = 0,5581 (55,81%; faixa 52,06%–63,30% para Δtsh 125–140 µs/ft)…"
+        },
+        {
+          "topico": "Q4(b,c) — Correção por Argilosidade (φS,corr), Fator Bcp e Porosidade Final (φS,cp+Vsh) em A e B",
+          "severidade": "alta",
+          "padrao_erro": "Não houve cálculo das correções por argilosidade (φS,corr), do fator de compactação Bcp ou da porosidade corrigida final (φS,cp+Vsh) para nenhum dos reservatórios.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula a porosidade corrigida pela argilosidade φS,corr = φS − Vsh · φS,sh, o fator de compactação Bcp = (c · Δtsh)/100 = (1,0 × 130)/100 = 1,30 (aceito 1,25–1,40 coerente com Δtsh adotado) e a porosidade final φS,cp+Vsh = φS,corr / Bcp nos dois reservatórios: (1) Reservatório A (330 m, Vsh,Lar = 0,0259): φS,corr = 0,3258 − (0,0259 ×…"
+        },
+        {
+          "topico": "Cálculo de F, R0, Sw e Shc (Equação de Archie) nos Reservatórios A e B",
+          "severidade": "alta",
+          "padrao_erro": "O item não foi respondido. A estudante não aplicou a equação de Archie nem calculou F, R0, Sw e Shc para os reservatórios solicitados.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Com Rw = 0,10 Ω·m, Humble (a = 0,62; m = 2,15; n = 2,0) e φS,cp+Vsh obtida na Questão 4, calcula F = a/φ^m, R0 = F·Rw, Sw = (R0/Rt)^(1/n) = √(R0/Rt) e Shc = 1 − Sw em AMBOS os reservatórios: (1) Reservatório A (ref. 330 m | φ = 0,2395 | Rt = 175 Ω·m): F = 13,39; R0 = 1,339 Ω·m; Sw = 0,0875 (8,75%); Shc = 0,9125 (91,25%); (2) Reservatório…"
+        },
+        {
+          "topico": "Leitura de SN e DIR, Escolha de Rt = DIR e Diagnóstico de Invasão em A e B",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não realizou as leituras de SN e DIR nos Reservatórios A e B, focando-se em um intervalo fora do contexto (407 m). Embora cite o termo 'invasão do filtrado da lama', não explicitou a atribuição Rt = DIR nem explicou o mecanismo de deslocamento de hidrocarbonetos pela lama condutiva nos reservatórios de interesse.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê as curvas SN (sólida) e DIR (tracejada) nos Reservatórios A (330 m: SN ≈ 81 Ω·m, DIR ≈ 175 Ω·m) e B (371 m: SN ≈ 75 Ω·m, DIR ≈ 180 Ω·m; ou núcleo 364 m com dobra de escala / wrap-around: SN ≈ 84 Ω·m, DIR ≈ 280 Ω·m = 2,8 × 100), identifica DIR como Rt (maior profundidade de investigação, representando a zona virgem) e explica que DIR >…"
+        },
+        {
+          "topico": "Escolha e Justificativa dos Coeficientes de Archie (Humble vs Tixier)",
+          "severidade": "media",
+          "padrao_erro": "A estudante selecionou o modelo de Tixier justificando-o pela menor argilosidade e suposta maior consolidação dos arenitos, mantendo relativa coerência qualitativa com o erro da Questão 2, porém sem especificar os valores numéricos dos parâmetros (a = 0,81; m = 2,0; n = 2,0) nem justificar a partir da avaliação de Δtsh > 100 µs/ft.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Indica os coeficientes de Humble (a = 0,62; m = 2,15; n = 2,0) e justifica que ambos os reservatórios pertencem a uma sequência de arenitos pouco consolidados (não compactados), conforme demonstrado por Δtsh ≈ 130 µs/ft (> 100 µs/ft) na Questão 2, enquanto Tixier (a = 0,81; m = 2,00; n = 2,0) destina-se a arenitos consolidados. Conceder…"
+        },
+        {
+          "topico": "Parâmetros GRmin/GRmax, Leituras de GR e Cálculo de IGR = Vsh,lin em A e B",
+          "severidade": "media",
+          "padrao_erro": "A estudante estruturou e calculou o IGR e Vsh,lin para ambos os reservatórios aplicando a expressão correta. Contudo, adotou valores díspares e afastados da linha de base para GRmin e GRmax em cada reservatório (Min = 17 e Max = 125 em A; Min = 12 e Max = 135 em B, contra as referências de 25 e 110 GAPI) e leu GR = 20 GAPI em 330 m (fora da tolerância de ±2 GAPI frente ao valor de referência de…",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (ref. 25 GAPI no núcleo limpo de B) e GRmax (ref. 110 GAPI no folhelho puro F3, ~382–390 m; aceito 100–115 GAPI se lido coerentemente nos folhelhos F), escolhe profundidades representativas limpas nos Reservatórios A (~325–337 m) e B (~353–377 m), informa GR lido e calcula IGR = Vsh,lin = (GR − GRmin)/(GRmax…"
+        },
+        {
+          "topico": "Modelo de Larionov Coerente com a Compactação (Terciárias) nos Reservatórios A e B",
+          "severidade": "media",
+          "padrao_erro": "A estudante aplicou corretamente o modelo de Larionov Terciárias no Reservatório A e, de forma coerente com sua interpretação assinalada na Questão 2 (onde considerou B consolidado), aplicou Larionov para rochas consolidadas no Reservatório B. O desenvolvimento algébrico exponencial foi conduzido com exatidão com base nos valores de IGR obtidos no item anterior.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Seleciona o modelo de Larionov para rochas Terciárias / pouco consolidadas, Vsh,Lar = 0,083 · (2^(3,7 · IGR) − 1), em coerência com Δtsh > 100 µs/ft da Questão 2, e calcula Vsh,Lar nos dois reservatórios: (1) Reservatório A (330 m, IGR = 0,1059): Vsh,Lar = 0,083 · (2^0,3918 − 1) = 0,083 × 0,3120 = 0,0259 (2,59%); (2) Reservatório B (371…"
         }
       ],
       "topicos_fortes": [
@@ -45,9 +93,10 @@
         "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
         "Cálculos de ϕS (Wyllie), ϕS,sh e ϕS corrigida (Vsh e Compactação)",
         "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
-        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+        "Zoneamento Litológico (Folhelhos F vs Arenitos A e B) e Principal Reservatório"
       ],
-      "orientacao_geral_tutor": "Foco conceitual prioritário: A escolha do valor de GR adotado para o arenito limpo na Questão 1 gerou um volume de argila (Vsh) superestimado e inconsistente com a litologia de reservatório limpo descrita no material de aula."
+      "orientacao_geral_tutor": "[P2] Foco conceitual prioritário: A escolha do valor de GR adotado para o arenito limpo na Questão 1 gerou um volume de argila (Vsh) superestimado e inconsistente com a litologia de reservatório limpo descrita no material de aula.\n[SUB] Foco conceitual prioritário: Definição de valores locais de GRmin (17 e 12 GAPI) e GRmax (125 e 135 GAPI) divergentes da linha de base global da sequência estratigráfica (25 e 110 GAPI)."
     },
     "11d9655c50a97606c0d51134e1d2210dc4b3005db5f29381e006681ad497526e": {
       "nivel_inicial_sugerido": 2,
@@ -176,7 +225,7 @@
       "orientacao_geral_tutor": "Foco conceitual prioritário: A escolha dos coeficientes de Tixier para um arenito com folhelhos adjacentes apresentando delta t_sh superior a 100 microsegundos por pé diverge da premissa de arenito pouco consolidado estabelecida no material da disciplina."
     },
     "1af830e01a4d368964f0b671ce02edfe6f9415899dca55127564adf88825e4b0": {
-      "nivel_inicial_sugerido": 3,
+      "nivel_inicial_sugerido": 2,
       "topicos_deficientes": [
         {
           "topico": "Qualidade do Poço (CALIPER vs BS) e Importância para o Sônico",
@@ -213,15 +262,59 @@
           "severidade": "baixa",
           "padrao_erro": "A estudante utilizou a equação de Archie de forma correta e substituiu Rt = 200 Ω·m juntamente com a porosidade calculada e os parâmetros de Humble. Houve um pequeno desvio numérico no resultado final de Sw devido à propagação da porosidade da Q3, mas o método algébrico foi plenamente atendido.",
           "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula F = a/ϕ^m, R0 = F·Rw e Sw = (R0/Rt)^(1/n) com Rw = 0,11 Ω·m, Rt = 200 Ω·m (valor conhecido desde o início da prova para o intervalo 3025–3028 m) e a porosidade da Q3 (ou NPHI/RHOZ), e Shc = 1 − Sw. Referência com Humble e ϕS,cp+Vsh = 22,48%: Sw ≈ 9,19% e Shc ≈ 90,81% (Tixier: 9,39% / 90,61%). Outras porosidades aceitas: 19,37%…"
+        },
+        {
+          "topico": "Modelo de Larionov Coerente com a Compactação (Terciárias) nos Reservatórios A e B",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não apresentou o desenvolvimento do cálculo de Vsh de Larionov para rochas terciárias nos reservatórios A e B na folha de respostas.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Seleciona o modelo de Larionov para rochas Terciárias / pouco consolidadas, Vsh,Lar = 0,083 · (2^(3,7 · IGR) − 1), em coerência com Δtsh > 100 µs/ft da Questão 2, e calcula Vsh,Lar nos dois reservatórios: (1) Reservatório A (330 m, IGR = 0,1059): Vsh,Lar = 0,083 · (2^0,3918 − 1) = 0,083 × 0,3120 = 0,0259 (2,59%); (2) Reservatório B (371…"
+        },
+        {
+          "topico": "Q4(a,b-parcial) — Leituras Sônicas (Δtlog, Δtsh) e Cálculo de φS Bruta e φS,sh",
+          "severidade": "alta",
+          "padrao_erro": "Não há registros de resolução da Questão 4(a,b-parcial) na transcrição fornecida da prova da estudante.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê Δtlog nas profundidades de A e B (±2 µs/ft na escala invertida 240–40 µs/ft) e Δtsh nos folhelhos adjacentes (ref. 130 µs/ft; faixa aceita 125–140 µs/ft) e calcula com Δtma = 55,5 µs/ft e Δtf = 189 µs/ft (denominador = 133,5 µs/ft): - φS,sh = (130 − 55,5)/133,5 = = 0,5581 (55,81%; faixa 52,06%–63,30% para Δtsh 125–140 µs/ft)…"
+        },
+        {
+          "topico": "Q4(b,c) — Correção por Argilosidade (φS,corr), Fator Bcp e Porosidade Final (φS,cp+Vsh) em A e B",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não desenvolveu as correções de argilosidade (phi S,corr), fator de compactação Bcp e porosidade final (phi S,cp+Vsh) para os reservatórios A e B.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula a porosidade corrigida pela argilosidade φS,corr = φS − Vsh · φS,sh, o fator de compactação Bcp = (c · Δtsh)/100 = (1,0 × 130)/100 = 1,30 (aceito 1,25–1,40 coerente com Δtsh adotado) e a porosidade final φS,cp+Vsh = φS,corr / Bcp nos dois reservatórios: (1) Reservatório A (330 m, Vsh,Lar = 0,0259): φS,corr = 0,3258 − (0,0259 ×…"
+        },
+        {
+          "topico": "Leitura de SN e DIR, Escolha de Rt = DIR e Diagnóstico de Invasão em A e B",
+          "severidade": "alta",
+          "padrao_erro": "A Questão 5 inicia na página 4, mas não há respostas ou leituras desenvolvidas pela estudante para SN, DIR, Rt e invasão.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê as curvas SN (sólida) e DIR (tracejada) nos Reservatórios A (330 m: SN ≈ 81 Ω·m, DIR ≈ 175 Ω·m) e B (371 m: SN ≈ 75 Ω·m, DIR ≈ 180 Ω·m; ou núcleo 364 m com dobra de escala / wrap-around: SN ≈ 84 Ω·m, DIR ≈ 280 Ω·m = 2,8 × 100), identifica DIR como Rt (maior profundidade de investigação, representando a zona virgem) e explica que DIR >…"
+        },
+        {
+          "topico": "Escolha e Justificativa dos Coeficientes de Archie (Humble vs Tixier)",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não indicou nem justificou os coeficientes de Archie (Humble vs Tixier) na Questão 5(b).",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Indica os coeficientes de Humble (a = 0,62; m = 2,15; n = 2,0) e justifica que ambos os reservatórios pertencem a uma sequência de arenitos pouco consolidados (não compactados), conforme demonstrado por Δtsh ≈ 130 µs/ft (> 100 µs/ft) na Questão 2, enquanto Tixier (a = 0,81; m = 2,00; n = 2,0) destina-se a arenitos consolidados. Conceder…"
+        },
+        {
+          "topico": "Cálculo de F, R0, Sw e Shc (Equação de Archie) nos Reservatórios A e B",
+          "severidade": "alta",
+          "padrao_erro": "A estudante não realizou os cálculos de F, R0, Sw e Shc utilizando a equação de Archie para os reservatórios A e B.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Com Rw = 0,10 Ω·m, Humble (a = 0,62; m = 2,15; n = 2,0) e φS,cp+Vsh obtida na Questão 4, calcula F = a/φ^m, R0 = F·Rw, Sw = (R0/Rt)^(1/n) = √(R0/Rt) e Shc = 1 − Sw em AMBOS os reservatórios: (1) Reservatório A (ref. 330 m | φ = 0,2395 | Rt = 175 Ω·m): F = 13,39; R0 = 1,339 Ω·m; Sw = 0,0875 (8,75%); Shc = 0,9125 (91,25%); (2) Reservatório…"
+        },
+        {
+          "topico": "Parâmetros GRmin/GRmax, Leituras de GR e Cálculo de IGR = Vsh,lin em A e B",
+          "severidade": "alta",
+          "padrao_erro": "A estudante iniciou a questão na página 3, mas o trecho apresenta rasura e ilegibilidade severa, sem completar os cálculos de IGR e Vsh linear para ambos os reservatórios A e B.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (ref. 25 GAPI no núcleo limpo de B) e GRmax (ref. 110 GAPI no folhelho puro F3, ~382–390 m; aceito 100–115 GAPI se lido coerentemente nos folhelhos F), escolhe profundidades representativas limpas nos Reservatórios A (~325–337 m) e B (~353–377 m), informa GR lido e calcula IGR = Vsh,lin = (GR − GRmin)/(GRmax…"
         }
       ],
       "topicos_fortes": [
         "Compactação pelo Sônico e Fator Bcp",
         "Efeito Físico da Falta de Compactação sobre ϕS de Wyllie",
         "Leituras AHT90/AHT60/AHT10, Rt e Interpretação da Invasão",
-        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
+        "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2",
+        "Zoneamento Litológico (Folhelhos F vs Arenitos A e B) e Principal Reservatório",
+        "Perfil Sônico, Subcompactação (Δtsh > 100 µs/ft) e Fator Bcp"
       ],
-      "orientacao_geral_tutor": "Foco conceitual prioritário: A aluna utilizou o valor de GR_min (22 gAPI) diretamente como o valor de GR lido no ponto representativo do reservatório (3025 m), resultando em IGR e Vsh nulos."
+      "orientacao_geral_tutor": "[P2] Foco conceitual prioritário: A aluna utilizou o valor de GR_min (22 gAPI) diretamente como o valor de GR lido no ponto representativo do reservatório (3025 m), resultando em IGR e Vsh nulos.\n[SUB] Foco conceitual prioritário: Ausência completa de desenvolvimento nos cálculos de argilosidade, porosidade sônica e saturação de água nas questões discursivas."
     },
     "1cca02cb8979ad18697a9e240a77053d527b2a55e42f51fb6baf5559b48a0f4d": {
       "nivel_inicial_sugerido": 4,
@@ -262,7 +355,7 @@
       "orientacao_geral_tutor": "Foco conceitual prioritário: Uso de aproximação numérica de porosidade (0,25) na Equação de Archie que diferiu ligeiramente do valor calculado na questão anterior (~0,235)."
     },
     "273af91e74fd4357bef929777d598721cb31bdc38f72f40392afc897adef4c28": {
-      "nivel_inicial_sugerido": 1,
+      "nivel_inicial_sugerido": 2,
       "topicos_deficientes": [
         {
           "topico": "Compactação pelo Sônico e Fator Bcp",
@@ -323,10 +416,55 @@
           "severidade": "baixa",
           "padrao_erro": "O estudante adotou DTCO = 94 µs/ft e Δtsh = 110 µs/ft, calculando a porosidade sônica bruta (28,8%), de folhelho (40,8%) e aplicando o fator Bcp (1,10) de forma coerente com os passos metodológicos, embora com pequenos desvios numéricos.",
           "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Na profundidade escolhida na Q1 (ref. 3025 m; DTCO ≈ 90 µs/ft, Terc. ≈ 22,38%). Concede Pergunta disparadora sugerida: Como voce determinou o valor de GRmin igual a 20 gAPI no calculo do IGR da Questao 1?"
+        },
+        {
+          "topico": "Parâmetros GRmin/GRmax, Leituras de GR e Cálculo de IGR = Vsh,lin em A e B",
+          "severidade": "alta",
+          "padrao_erro": "O estudante deixou a Questão 3 sem desenvolvimento numérico legível, impossibilitando a avaliação das leituras de GR, IGR e Vsh linear.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (ref. 25 GAPI no núcleo limpo de B) e GRmax (ref. 110 GAPI no folhelho puro F3, ~382–390 m; aceito 100–115 GAPI se lido coerentemente nos folhelhos F), escolhe profundidades representativas limpas nos Reservatórios A (~325–337 m) e B (~353–377 m), informa GR lido e calcula IGR = Vsh,lin = (GR − GRmin)/(GRmax…"
+        },
+        {
+          "topico": "Modelo de Larionov Coerente com a Compactação (Terciárias) nos Reservatórios A e B",
+          "severidade": "alta",
+          "padrao_erro": "Ausência de resolução para o cálculo de Vsh de Larionov nos reservatórios A e B devido à ilegibilidade/omissão na folha de respostas.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Seleciona o modelo de Larionov para rochas Terciárias / pouco consolidadas, Vsh,Lar = 0,083 · (2^(3,7 · IGR) − 1), em coerência com Δtsh > 100 µs/ft da Questão 2, e calcula Vsh,Lar nos dois reservatórios: (1) Reservatório A (330 m, IGR = 0,1059): Vsh,Lar = 0,083 · (2^0,3918 − 1) = 0,083 × 0,3120 = 0,0259 (2,59%); (2) Reservatório B (371…"
+        },
+        {
+          "topico": "Q4(a,b-parcial) — Leituras Sônicas (Δtlog, Δtsh) e Cálculo de φS Bruta e φS,sh",
+          "severidade": "alta",
+          "padrao_erro": "Não há registros numéricos legíveis para o cálculo da porosidade sônica bruta (Wyllie) e da porosidade do folhelho na Questão 4.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê Δtlog nas profundidades de A e B (±2 µs/ft na escala invertida 240–40 µs/ft) e Δtsh nos folhelhos adjacentes (ref. 130 µs/ft; faixa aceita 125–140 µs/ft) e calcula com Δtma = 55,5 µs/ft e Δtf = 189 µs/ft (denominador = 133,5 µs/ft): - φS,sh = (130 − 55,5)/133,5 = = 0,5581 (55,81%; faixa 52,06%–63,30% para Δtsh 125–140 µs/ft)…"
+        },
+        {
+          "topico": "Q4(b,c) — Correção por Argilosidade (φS,corr), Fator Bcp e Porosidade Final (φS,cp+Vsh) em A e B",
+          "severidade": "alta",
+          "padrao_erro": "As correções por argilosidade e compactação (Bcp) não foram desenvolvidas pelo estudante na Questão 4.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula a porosidade corrigida pela argilosidade φS,corr = φS − Vsh · φS,sh, o fator de compactação Bcp = (c · Δtsh)/100 = (1,0 × 130)/100 = 1,30 (aceito 1,25–1,40 coerente com Δtsh adotado) e a porosidade final φS,cp+Vsh = φS,corr / Bcp nos dois reservatórios: (1) Reservatório A (330 m, Vsh,Lar = 0,0259): φS,corr = 0,3258 − (0,0259 ×…"
+        },
+        {
+          "topico": "Leitura de SN e DIR, Escolha de Rt = DIR e Diagnóstico de Invasão em A e B",
+          "severidade": "alta",
+          "padrao_erro": "A leitura das curvas de resistividade e a interpretação da invasão de filtrado não foram apresentadas na Questão 5.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê as curvas SN (sólida) e DIR (tracejada) nos Reservatórios A (330 m: SN ≈ 81 Ω·m, DIR ≈ 175 Ω·m) e B (371 m: SN ≈ 75 Ω·m, DIR ≈ 180 Ω·m; ou núcleo 364 m com dobra de escala / wrap-around: SN ≈ 84 Ω·m, DIR ≈ 280 Ω·m = 2,8 × 100), identifica DIR como Rt (maior profundidade de investigação, representando a zona virgem) e explica que DIR >…"
+        },
+        {
+          "topico": "Escolha e Justificativa dos Coeficientes de Archie (Humble vs Tixier)",
+          "severidade": "alta",
+          "padrao_erro": "O estudante não indicou nem justificou a escolha dos coeficientes de Archie na Questão 5.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Indica os coeficientes de Humble (a = 0,62; m = 2,15; n = 2,0) e justifica que ambos os reservatórios pertencem a uma sequência de arenitos pouco consolidados (não compactados), conforme demonstrado por Δtsh ≈ 130 µs/ft (> 100 µs/ft) na Questão 2, enquanto Tixier (a = 0,81; m = 2,00; n = 2,0) destina-se a arenitos consolidados. Conceder…"
+        },
+        {
+          "topico": "Cálculo de F, R0, Sw e Shc (Equação de Archie) nos Reservatórios A e B",
+          "severidade": "alta",
+          "padrao_erro": "O cálculo de F, R0, Sw e Shc ficou incompleto e ilegível, contendo apenas o início de uma fórmula sem substituição numérica.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Com Rw = 0,10 Ω·m, Humble (a = 0,62; m = 2,15; n = 2,0) e φS,cp+Vsh obtida na Questão 4, calcula F = a/φ^m, R0 = F·Rw, Sw = (R0/Rt)^(1/n) = √(R0/Rt) e Shc = 1 − Sw em AMBOS os reservatórios: (1) Reservatório A (ref. 330 m | φ = 0,2395 | Rt = 175 Ω·m): F = 13,39; R0 = 1,339 Ω·m; Sw = 0,0875 (8,75%); Shc = 0,9125 (91,25%); (2) Reservatório…"
         }
       ],
-      "topicos_fortes": [],
-      "orientacao_geral_tutor": "Foco conceitual prioritário: Utilizacao de GRmin = 20 gAPI na Questao 1, divergindo do valor padrao de 30 gAPI especificado nas convencioes de aula."
+      "topicos_fortes": [
+        "Zoneamento Litológico (Folhelhos F vs Arenitos A e B) e Principal Reservatório",
+        "Perfil Sônico, Subcompactação (Δtsh > 100 µs/ft) e Fator Bcp"
+      ],
+      "orientacao_geral_tutor": "[P2] Foco conceitual prioritário: Utilizacao de GRmin = 20 gAPI na Questao 1, divergindo do valor padrao de 30 gAPI especificado nas convencioes de aula.\n[SUB] A entrega apresenta excelente desempenho nas questões objetivas 1 e 2, demonstrando compreensão conceitual correta. No entanto, as questões dissertativas de cálculo (3, 4 e 5) encontram-se em branco ou ilegíveis no material manuscrito. Não há indícios de uso de métodos inadequados ou desalinhados com o material da disciplina."
     },
     "325f9de8de2429eba4bf7f89fb30469fea184b105cf48accd5cde83a7ecfb27c": {
       "nivel_inicial_sugerido": 3,
@@ -1097,6 +1235,58 @@
         "Escolha dos Coeficientes de Archie (Humble vs Tixier) Conectada à Q2"
       ],
       "orientacao_geral_tutor": "Foco conceitual prioritário: Adocao de Rt = 40 ohm.m na Questao 4, divergemdo do valor de referencia de 200 ohm.m estabelecido no gabarito oficial para a profundidade de 3025 m."
+    },
+    "f2e7ea0a8c2909249d81ec3cfd3d70ad012a9acd4399e9a61fba94b31bf220b5": {
+      "nivel_inicial_sugerido": 3,
+      "topicos_deficientes": [
+        {
+          "topico": "Leitura de SN e DIR, Escolha de Rt = DIR e Diagnóstico de Invasão em A e B",
+          "severidade": "media",
+          "padrao_erro": "O estudante tentou explicar o conceito de invasão e a escolha de Rt, mas o texto apresenta trechos ilegíveis e incompletos na interpretação física da separação entre SN e DIR.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê as curvas SN (sólida) e DIR (tracejada) nos Reservatórios A (330 m: SN ≈ 81 Ω·m, DIR ≈ 175 Ω·m) e B (371 m: SN ≈ 75 Ω·m, DIR ≈ 180 Ω·m; ou núcleo 364 m com dobra de escala / wrap-around: SN ≈ 84 Ω·m, DIR ≈ 280 Ω·m = 2,8 × 100), identifica DIR como Rt (maior profundidade de investigação, representando a zona virgem) e explica que DIR >…"
+        },
+        {
+          "topico": "Modelo de Larionov Coerente com a Compactação (Terciárias) nos Reservatórios A e B",
+          "severidade": "media",
+          "padrao_erro": "Aplicou o modelo de Larionov para rochas terciárias coerentemente com o IGR calculado, embora tenha apresentado um pequeno desvio numérico e trecho ilegível na resolução do Reservatório B.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Seleciona o modelo de Larionov para rochas Terciárias / pouco consolidadas, Vsh,Lar = 0,083 · (2^(3,7 · IGR) − 1), em coerência com Δtsh > 100 µs/ft da Questão 2, e calcula Vsh,Lar nos dois reservatórios: (1) Reservatório A (330 m, IGR = 0,1059): Vsh,Lar = 0,083 · (2^0,3918 − 1) = 0,083 × 0,3120 = 0,0259 (2,59%); (2) Reservatório B (371…"
+        },
+        {
+          "topico": "Parâmetros GRmin/GRmax, Leituras de GR e Cálculo de IGR = Vsh,lin em A e B",
+          "severidade": "media",
+          "padrao_erro": "O estudante realizou os cálculos e substituiu valores, mas adotou leituras de GRmin e GRmax ligeiramente divergentes do gabarito oficial (GRmin = 23, GRmax = 105), mantendo porém a coerência metodológica.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Informa explicitamente GRmin (ref. 25 GAPI no núcleo limpo de B) e GRmax (ref. 110 GAPI no folhelho puro F3, ~382–390 m; aceito 100–115 GAPI se lido coerentemente nos folhelhos F), escolhe profundidades representativas limpas nos Reservatórios A (~325–337 m) e B (~353–377 m), informa GR lido e calcula IGR = Vsh,lin = (GR − GRmin)/(GRmax…"
+        },
+        {
+          "topico": "Escolha e Justificativa dos Coeficientes de Archie (Humble vs Tixier)",
+          "severidade": "media",
+          "padrao_erro": "Indicou a utilização dos coeficientes de Humble com justificativa parcial baseada na baixa consolidação da formação rochosa, com trechos de caligrafia borrada.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Indica os coeficientes de Humble (a = 0,62; m = 2,15; n = 2,0) e justifica que ambos os reservatórios pertencem a uma sequência de arenitos pouco consolidados (não compactados), conforme demonstrado por Δtsh ≈ 130 µs/ft (> 100 µs/ft) na Questão 2, enquanto Tixier (a = 0,81; m = 2,00; n = 2,0) destina-se a arenitos consolidados. Conceder…"
+        },
+        {
+          "topico": "Q4(a,b-parcial) — Leituras Sônicas (Δtlog, Δtsh) e Cálculo de φS Bruta e φS,sh",
+          "severidade": "media",
+          "padrao_erro": "Calculou a porosidade sônica bruta utilizando a equação de Wyllie, adotando leituras de tempo de trânsito sônico ligeiramente diferenciadas nas trilhas, mas demonstrando bom domínio do procedimento.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Lê Δtlog nas profundidades de A e B (±2 µs/ft na escala invertida 240–40 µs/ft) e Δtsh nos folhelhos adjacentes (ref. 130 µs/ft; faixa aceita 125–140 µs/ft) e calcula com Δtma = 55,5 µs/ft e Δtf = 189 µs/ft (denominador = 133,5 µs/ft): - φS,sh = (130 − 55,5)/133,5 = = 0,5581 (55,81%; faixa 52,06%–63,30% para Δtsh 125–140 µs/ft)…"
+        },
+        {
+          "topico": "Q4(b,c) — Correção por Argilosidade (φS,corr), Fator Bcp e Porosidade Final (φS,cp+Vsh) em A e B",
+          "severidade": "baixa",
+          "padrao_erro": "Calculou os fatores de compactação Bcp (com valores lidos de delta t sh nas proximidades) e aplicou as correções de argilosidade e divisão por Bcp de forma correta e estruturada.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Calcula a porosidade corrigida pela argilosidade φS,corr = φS − Vsh · φS,sh, o fator de compactação Bcp = (c · Δtsh)/100 = (1,0 × 130)/100 = 1,30 (aceito 1,25–1,40 coerente com Δtsh adotado) e a porosidade final φS,cp+Vsh = φS,corr / Bcp nos dois reservatórios: (1) Reservatório A (330 m, Vsh,Lar = 0,0259): φS,corr = 0,3258 − (0,0259 ×…"
+        },
+        {
+          "topico": "Cálculo de F, R0, Sw e Shc (Equação de Archie) nos Reservatórios A e B",
+          "severidade": "baixa",
+          "padrao_erro": "Aplicou a equação de Archie de forma adequada para o cálculo do fator de formação, resistividade R0, saturação de água Sw e saturação de hidrocarbonetos Shc em ambos os reservatórios, com pequenas rasuras algébricas devidamente solucionadas.",
+          "recomendacao_ford": "Guiar o estudante por perguntas graduais para reconstruir: Com Rw = 0,10 Ω·m, Humble (a = 0,62; m = 2,15; n = 2,0) e φS,cp+Vsh obtida na Questão 4, calcula F = a/φ^m, R0 = F·Rw, Sw = (R0/Rt)^(1/n) = √(R0/Rt) e Shc = 1 − Sw em AMBOS os reservatórios: (1) Reservatório A (ref. 330 m | φ = 0,2395 | Rt = 175 Ω·m): F = 13,39; R0 = 1,339 Ω·m; Sw = 0,0875 (8,75%); Shc = 0,9125 (91,25%); (2) Reservatório…"
+        }
+      ],
+      "topicos_fortes": [
+        "Zoneamento Litológico (Folhelhos F vs Arenitos A e B) e Principal Reservatório",
+        "Perfil Sônico, Subcompactação (Δtsh > 100 µs/ft) e Fator Bcp"
+      ],
+      "orientacao_geral_tutor": "A entrega do estudante Tallis estudante Limas apresenta alto grau de consistência pedagógica e alinhamento com o material da disciplina (98_MATERIAL). O aluno demonstrou excelente compreensão teórico-prática ao acertar as questões objetivas e estruturar corretamente os cálculos de petrofísica, incluindo o modelo de Larionov, a correção sônica de Wyllie com o fator Bcp e a equação de Archie. Os pequenos desvios numéricos observados decorrem exclusivamente de leituras visuais nas trilhas do poço…"
     }
   }
 }
