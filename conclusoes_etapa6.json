@@ -7,6 +7,12 @@
       "sessao_id": "registro_manual_v306",
       "uc": "Geof_Mar"
     },
+    "4f67d3410f7a74f1f81c2ccd035254c045fa5074d301c909d3aaf59dc3ed4ed4": {
+      "caso_id": "levantamento_marinho_01",
+      "concluido_em_iso": "2026-12-11T18:56:24.298087+00:00",
+      "sessao_id": "0acf636d",
+      "uc": "Geof_Mar"
+    },
     "7c155077928508616e4211d08cc0a5ae1130a40143d4a80b30f8dbfb04bbb840": {
       "caso_id": "poco_exercicio_01",
       "concluido_em_iso": "2026-12-01T16:47:04.610721+00:00",
